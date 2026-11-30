@@ -97,7 +97,7 @@
   var cible = document.getElementById("cosmos-cible");
   if (!cible || calme) return;
   var mots = ["--theme temps-reel", "--cible npu", "--orbite gpu", "--sonde network-on-chip",
-              "--theme ordonnancement", "--lang c", "--shell linux", "--algo dichotomie", "--modele cnn"];
+              "--theme ordonnancement", "--lang c", "--shell linux", "--algo dichotomie", "--sim npsim", "--modele cnn"];
   var m = 0, k = mots[0].length, efface = true;
   function taper() {
     if (efface) {

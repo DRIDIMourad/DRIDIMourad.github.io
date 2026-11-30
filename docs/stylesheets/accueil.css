@@ -213,6 +213,9 @@ body:has(.accueil) .md-grid { max-width: 76rem; }
 .cosmos-sprite .led { animation: clignote 1.6s steps(1) infinite; }
 .cosmos-sprite .helice { transform-box: fill-box; transform-origin: center; animation: tourne 2.5s linear infinite; }
 .cosmos-sprite .paquet { animation: paquet 4s ease-in-out infinite; }
+/* NPSIM : le curseur de temps avance tick par tick */
+.cosmos-sprite .paquet-temps { animation: tick 4s steps(5) infinite; }
+@keyframes tick { from { transform: translateX(-16px); } to { transform: translateX(24px); } }
 @keyframes paquet {
   0%, 100% { transform: translate(0, 0); }
   25% { transform: translate(0, -14px); }

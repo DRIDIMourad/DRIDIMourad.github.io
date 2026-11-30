@@ -20,15 +20,15 @@
 {#- Thèmes : (id, titre, description, lien ou "", orbite 1-3, angle de départ, nom court sur la planète).
     2 + 4 + 4 planètes décalées de 45° : les noms ne se chevauchent jamais pendant la rotation. -#}
 {% set themes = [
-  ("npu", "NPU", "Accélérateurs de réseaux de neurones : architectures, simulation tick par tick avec NPSIM et TP sur le NPU du MCX N947.", "research/npsim/", 1, 0, "NPU"),
+  ("npu", "NPU", "Accélérateurs de réseaux de neurones : architectures systoliques, quantification, et TP sur le NPU du MCX N947.", "units/ia-embarquee/cours/cours2/", 1, 0, "NPU"),
   ("gpu", "GPU", "Nouveaux modèles de tâches pour exécuter des réseaux de neurones profonds temps réel sur GPU.", "research/", 1, 180, "GPU"),
   ("noc", "Network on Chip", "Routeurs NoC pour la criticité mixte et modèles de communication sur puce (DTFM, ECTM).", "research/", 2, 45, "NoC"),
-  ("temps", "Temps réel", "Garantir qu'un calcul, même une inférence d'IA, se termine avant son échéance.", "research/", 2, 135, "Temps réel"),
+  ("temps", "Systèmes temps réel", "Garantir qu'un calcul, même une inférence d'IA, se termine avant son échéance.", "research/", 2, 135, "Systèmes temps réel"),
   ("ordo", "Ordonnancement", "Analyse d'ordonnançabilité conjointe des tâches et des messages, systèmes à criticité mixte.", "research/", 2, 225, "Ordonnancement"),
   ("ia", "Intelligence artificielle", "Entraîner, quantifier puis exécuter des CNN sur microcontrôleur, sans PC ni cloud.", "units/ia-embarquee/", 2, 315, "IA"),
   ("linux", "Linux", "Le terminal, les outils et la chaîne de compilation croisée au quotidien.", "", 3, 0, "Linux"),
-  ("c", "Développement C", "Programmer au plus près du matériel : pointeurs, registres, mémoire et interruptions.", "units/ia-embarquee/cours/cours1/", 3, 90, "Langage C"),
-  ("dicho", "Recherche dichotomique", "Couper l'intervalle en deux à chaque étape : trouver un élément en log₂(n) comparaisons.", "", 3, 180, "Dichotomie"),
+  ("c", "Algorithmique et programmation C", "Structures de contrôle, tableaux, pointeurs, et les grandes méthodes comme la recherche dichotomique.", "", 3, 90, "Algo & C"),
+  ("npsim", "Simulateur NPSIM", "Simulateur CPU–NPU précis au tick près, pour analyser l'ordonnancement des applications CNN temps réel.", "research/npsim/", 3, 180, "NPSIM"),
   ("embarque", "Systèmes embarqués", "Cartes, capteurs et FreeRTOS : de la LED qui clignote à la flotte de drones.", "units/ia-embarquee/td/td1/", 3, 270, "Embarqué"),
 ] %}
 
