@@ -1,11 +1,87 @@
-/* Bandeau à motif, comme le site de référence */
+/* ===== Thème orange et noir ===== */
+:root {
+  --orange: #f97316;        /* orange vif : décor, bordures */
+  --orange-fonce: #c2410c;  /* orange lisible sur fond blanc (texte, boutons) */
+  --orange-clair: #fb923c;  /* orange lisible sur fond noir */
+  --noir: #0b0b0c;
+}
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: var(--noir);
+  --md-primary-fg-color--light: #2a2a2d;
+  --md-primary-fg-color--dark: #000;
+  --md-primary-bg-color: #fff;
+  --md-primary-bg-color--light: rgba(255, 255, 255, .75);
+  --md-accent-fg-color: var(--orange);
+  --md-accent-fg-color--transparent: rgba(249, 115, 22, .1);
+  --md-typeset-a-color: var(--orange-fonce);
+}
+[data-md-color-scheme="slate"] {
+  --md-hue: 24;
+  --md-default-bg-color: #111113;
+  --md-code-bg-color: #1c1c1f;
+  --md-primary-fg-color: #000;
+  --md-primary-fg-color--light: #1a1a1c;
+  --md-primary-fg-color--dark: #000;
+  --md-primary-bg-color: #fff;
+  --md-accent-fg-color: var(--orange-clair);
+  --md-accent-fg-color--transparent: rgba(251, 146, 60, .12);
+  --md-typeset-a-color: var(--orange-clair);
+  --md-footer-bg-color: #000;
+  --md-footer-bg-color--dark: #000;
+}
+
+/* Bandeau noir à motif orange discret, filet orange en bas */
 .md-header,
 .md-tabs {
-  background-color: #2e2a8c;
-  background-image: radial-gradient(circle at 50% 50%, rgba(255,255,255,.12) 0 6px, transparent 7px),
-                    radial-gradient(circle at 0 0, transparent 14px, rgba(255,255,255,.10) 15px 19px, transparent 20px);
+  background-color: var(--noir);
+  background-image: radial-gradient(circle at 50% 50%, rgba(249,115,22,.22) 0 2px, transparent 3px),
+                    radial-gradient(circle at 0 0, transparent 14px, rgba(249,115,22,.10) 15px 17px, transparent 18px);
   background-size: 40px 40px, 40px 40px;
 }
+.md-tabs { border-bottom: 3px solid var(--orange); }
+.md-header--shadow { box-shadow: 0 0 .2rem rgba(0,0,0,.3), 0 .2rem .4rem rgba(0,0,0,.3); }
+.md-header__topic:first-child { font-weight: 700; }
+.md-header__topic:first-child .md-ellipsis::first-letter { color: var(--orange); }
+
+/* Onglets : l'onglet actif et le survol passent en orange */
+.md-tabs__link { opacity: .8; }
+.md-tabs__item--active .md-tabs__link,
+.md-tabs__link:hover,
+.md-tabs__link:focus { color: var(--orange-clair); opacity: 1; }
+
+/* Navigation latérale : page courante en orange */
+.md-nav__item .md-nav__link--active { color: var(--md-typeset-a-color); font-weight: 600; }
+
+/* Titres : petit trait orange sous le titre de page */
+.md-typeset h1 { font-weight: 700; color: var(--md-default-fg-color); }
+.md-typeset h1::after {
+  content: ""; display: block; width: 3rem; height: 4px; margin-top: .5rem;
+  border-radius: 2px; background: var(--orange);
+}
+.md-typeset h2 { font-weight: 600; }
+
+/* Liens et boutons */
+.md-typeset a { text-underline-offset: .15em; }
+.md-typeset a:hover { color: var(--orange); }
+.md-typeset .md-button { color: var(--md-typeset-a-color); border-color: currentColor; }
+.md-typeset .md-button--primary,
+.md-typeset .md-button:hover,
+.md-typeset .md-button:focus { background: var(--orange-fonce); border-color: var(--orange-fonce); color: #fff; }
+
+/* Encadrés "info"/"note" assortis au thème */
+.md-typeset .admonition.info, .md-typeset details.info,
+.md-typeset .admonition.note, .md-typeset details.note { border-color: var(--orange); }
+.md-typeset .info > .admonition-title, .md-typeset .info > summary,
+.md-typeset .note > .admonition-title, .md-typeset .note > summary { background-color: rgba(249, 115, 22, .12); }
+.md-typeset .info > .admonition-title::before, .md-typeset .info > summary::before,
+.md-typeset .note > .admonition-title::before, .md-typeset .note > summary::before { background-color: var(--orange); }
+
+/* Pied de page noir */
+.md-footer, .md-footer-meta { background-color: var(--noir); }
+.md-footer-meta { border-top: 1px solid rgba(249, 115, 22, .35); }
+
+/* Sélection de texte et barre de défilement */
+::selection { background: rgba(249, 115, 22, .3); }
 
 /* Bloc "À propos" : photo + texte + encadré contact */
 .grid-about {
@@ -20,13 +96,15 @@
   height: 180px;
   border-radius: 50%;
   object-fit: cover;
+  border: 4px solid var(--orange);
+  box-shadow: 0 0 0 6px rgba(249, 115, 22, .15), 0 10px 25px rgba(0, 0, 0, .25);
 }
 .md-header__button.md-logo img {
   width: 2rem;
   height: 2rem;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid rgba(255, 255, 255, .85);
+  border: 2px solid var(--orange);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, .15);
 }
 
@@ -53,7 +131,7 @@
 .md-header__social-link:hover,
 .md-header__social-link:focus {
   opacity: 1;
-  background-color: rgba(255, 255, 255, .15);
+  background-color: rgba(249, 115, 22, .25);
 }
 .md-header__social-link svg {
   width: 1.1rem;
@@ -69,26 +147,26 @@
   display: flex; align-items: center; gap: 1.2rem;
   margin: 1.2rem 0 1.4rem; padding: .9rem 1.1rem;
   border-radius: 16px; color: inherit;
-  background: linear-gradient(120deg, rgba(46, 42, 140, .08), rgba(224, 138, 0, .08));
-  border: 1px solid rgba(46, 42, 140, .18);
+  background: linear-gradient(120deg, rgba(0, 0, 0, .05), rgba(249, 115, 22, .10));
+  border: 1px solid rgba(249, 115, 22, .3);
   transition: transform .25s ease, box-shadow .25s ease;
 }
 .md-typeset .livre3d-teaser:hover {
   color: inherit; transform: translateY(-3px);
-  box-shadow: 0 12px 30px rgba(46, 42, 140, .18);
+  box-shadow: 0 12px 30px rgba(249, 115, 22, .3);
 }
 .livre3d-teaser img { width: 230px; flex: none; transition: transform .35s ease; }
 .livre3d-teaser:hover img { transform: scale(1.05) rotate(-1.5deg); }
 .livre3d-teaser__texte { display: flex; flex-direction: column; gap: .3rem; }
 .livre3d-teaser__kicker {
-  font-size: .62rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #e08a00;
+  font-size: .62rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--orange-fonce);
 }
 .livre3d-teaser strong { font-size: .95rem; }
 .livre3d-teaser__bouton {
   align-self: flex-start; margin-top: .3rem; padding: .35rem .9rem; border-radius: 99px;
-  background: #2e2a8c; color: #fff; font-size: .72rem; font-weight: 700;
+  background: var(--orange-fonce); color: #fff; font-size: .72rem; font-weight: 700;
 }
-[data-md-color-scheme="slate"] .livre3d-teaser__bouton { background: #6c63ff; }
+[data-md-color-scheme="slate"] .livre3d-teaser__bouton { background: var(--orange);  color: #000; }
 @media (max-width: 600px) {
   .md-typeset .livre3d-teaser { flex-direction: column; align-items: stretch; }
   .livre3d-teaser img { width: 100%; }
