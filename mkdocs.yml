@@ -84,6 +84,7 @@ nav:
           - Cours:
               - units/ia-embarquee/cours/index.md
               - "Cours 1 : Initiation à la carte FRDM-MCXN947": units/ia-embarquee/cours/cours1/index.md
+              - "Cours 2 : Les architectures NPU": units/ia-embarquee/cours/cours2/index.md
               - "Cours 3 : La chaîne eIQ, de l'apprentissage au NPU": units/ia-embarquee/cours/cours3/index.md
           - TDs:
               - units/ia-embarquee/td/index.md
