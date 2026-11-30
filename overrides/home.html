@@ -60,8 +60,13 @@
 
     <section class="accueil__hero">
       <div class="accueil__texte">
-        <p class="accueil__kicker">Enseignant-chercheur · ESIEE Paris · LIGM</p>
-        <h1 class="accueil__nom">Mourad <span>DRIDI</span></h1>
+        <div class="accueil__entete">
+          <img class="accueil__photo" src="{{ base_url }}/assets/photo.PNG" alt="Photo de Mourad DRIDI">
+          <div>
+            <p class="accueil__kicker">Enseignant-chercheur · ESIEE Paris · LIGM</p>
+            <h1 class="accueil__nom">Mourad <span>DRIDI</span></h1>
+          </div>
+        </div>
         <p class="accueil__console" aria-hidden="true">
           <span class="accueil__invite">$</span> explorer <span class="accueil__cible" id="cosmos-cible">--theme temps-reel</span><span class="accueil__curseur">▌</span>
         </p>
@@ -74,10 +79,8 @@
         </p>
       </div>
 
-      <div class="systeme" role="group" aria-label="Mes thèmes, en orbite autour de moi">
-        <div class="systeme__soleil">
-          <img src="{{ base_url }}/assets/photo.PNG" alt="Photo de Mourad DRIDI">
-        </div>
+      <div class="systeme" role="group" aria-label="Mes thèmes de recherche et d'enseignement, en orbite">
+        <div class="systeme__soleil" aria-hidden="true"></div>
         {% for n in [1, 2, 3] %}
           <div class="orbite orbite--{{ n }}">
             {% for id, titre, desc, lien, orbite, angle, court in themes if orbite == n %}
