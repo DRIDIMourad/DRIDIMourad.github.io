@@ -20,6 +20,12 @@ Faire tourner un réseau de neurones **sur un microcontrôleur**, sans PC ni clo
 
 <div class="grid cards" markdown>
 
+-   ![La carte FRDM-MCXN947](img/cours1.svg)
+
+    **[Cours 1 : Initiation à la carte FRDM-MCXN947](cours/cours1/index.md)**
+
+    Le microcontrôleur, sa mémoire, ses broches et ses outils.
+
 -   ![Prise en main de la FRDM-MCXN947](img/td1.svg)
 
     **[TD1 : Prise en main de la carte](td/td1/index.md)**

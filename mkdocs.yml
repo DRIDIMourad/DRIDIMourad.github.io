@@ -81,6 +81,9 @@ nav:
       - units/index.md
       - IA embarquée:
           - units/ia-embarquee/index.md
+          - Cours:
+              - units/ia-embarquee/cours/index.md
+              - "Cours 1 : Initiation à la carte FRDM-MCXN947": units/ia-embarquee/cours/cours1/index.md
           - TDs:
               - units/ia-embarquee/td/index.md
               - "TD1 : Prise en main de la carte, LED, boutons et FreeRTOS": units/ia-embarquee/td/td1/index.md
