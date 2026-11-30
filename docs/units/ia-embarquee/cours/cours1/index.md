@@ -2,6 +2,13 @@
 
 **Plan :** pourquoi l'IA sur microcontrôleur · la carte · le microcontrôleur MCX N947 · la mémoire · les horloges · les entrées et sorties · les interruptions · les outils (SDK, MCUXpresso IDE, MCU-Link) · le démarrage d'un programme · organiser son programme (super-boucle, FreeRTOS) · mesurer le temps · le NPU en un coup d'œil · déboguer · ce qu'il faut retenir.
 
+[:material-microsoft-powerpoint: Télécharger les diapositives (PowerPoint)](Cours1-initiation-carte-FRDM-MCXN947.pptx){ .md-button .md-button--primary } [:material-file-pdf-box: Version PDF](Cours1-initiation-carte-FRDM-MCXN947.pdf){ .md-button }
+
+??? note "Voir les diapositives ici"
+    <object data="Cours1-initiation-carte-FRDM-MCXN947.pdf" type="application/pdf" width="100%" style="aspect-ratio: 16 / 9; min-height: 420px;">
+      <p>Votre navigateur ne peut pas afficher le PDF ici. <a href="Cours1-initiation-carte-FRDM-MCXN947.pdf">Ouvrir les diapositives</a>.</p>
+    </object>
+
 Ce cours donne les bases matérielles et logicielles dont on a besoin dans toute l'unité. Le [TD1](../../td/td1/index.md) met ces notions en pratique (LED, boutons, FreeRTOS), et les TP s'appuient dessus pour faire tourner des réseaux de neurones. Le fonctionnement interne du NPU est l'objet du cours 2, la chaîne d'entraînement et de conversion eIQ celui du cours 3.
 
 ## 1. Pourquoi faire de l'IA sur un microcontrôleur ?
