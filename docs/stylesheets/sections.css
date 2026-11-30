@@ -1,14 +1,14 @@
 /* Parties repliables des pages de TP (voir javascripts/sections.js) */
 
 .tps-page {
-  --tps-accent: #2e2a8c;
-  --tps-bg: rgba(46, 42, 140, .05);
-  --tps-bg-hover: rgba(46, 42, 140, .10);
+  --tps-accent: #c2410c;
+  --tps-bg: rgba(249, 115, 22, .06);
+  --tps-bg-hover: rgba(249, 115, 22, .12);
 }
 [data-md-color-scheme="slate"] .tps-page {
-  --tps-accent: #9fa8ff;
-  --tps-bg: rgba(159, 168, 255, .07);
-  --tps-bg-hover: rgba(159, 168, 255, .14);
+  --tps-accent: #fb923c;
+  --tps-bg: rgba(251, 146, 60, .08);
+  --tps-bg-hover: rgba(251, 146, 60, .15);
 }
 
 /* Barre « Tout ouvrir / Tout fermer » */

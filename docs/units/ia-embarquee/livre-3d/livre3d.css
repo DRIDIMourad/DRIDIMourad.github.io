@@ -1,19 +1,19 @@
 /* Livre animé 3D (voir livre3d.js) */
 .livre3d {
-  --l3-fond1: #eef0ff;
+  --l3-fond1: #fff4ec;
   --l3-fond2: #fdf6e9;
   --l3-texte: #1f2433;
   --l3-carte: rgba(255, 255, 255, .94);
   margin: 1rem 0 2rem;
   border-radius: 18px;
   overflow: hidden;
-  box-shadow: 0 10px 40px rgba(46, 42, 140, .18);
+  box-shadow: 0 10px 40px rgba(194, 65, 12, .18);
   background: radial-gradient(ellipse at 50% 35%, var(--l3-fond2) 0%, var(--l3-fond1) 75%);
   color: var(--l3-texte);
 }
 [data-md-color-scheme="slate"] .livre3d {
-  --l3-fond1: #15162a;
-  --l3-fond2: #2a2850;
+  --l3-fond1: #101012;
+  --l3-fond2: #2a1a10;
   --l3-texte: #e8e9f3;
   --l3-carte: rgba(30, 31, 52, .95);
 }
@@ -46,12 +46,12 @@
 .livre3d__tip {
   position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none;
   padding: .3rem .6rem; border-radius: 8px;
-  background: #2e2a8c; color: #fff; font-size: .7rem; font-weight: 600;
+  background: #c2410c; color: #fff; font-size: .7rem; font-weight: 600;
   box-shadow: 0 4px 14px rgba(0, 0, 0, .2); white-space: nowrap;
 }
 
 .livre3d__panneau {
-  --accent: #2e2a8c;
+  --accent: #c2410c;
   position: absolute; z-index: 4; top: 1rem; right: 1rem;
   width: min(330px, calc(100% - 2rem));
   padding: 1rem 1.1rem 1.1rem;
@@ -85,30 +85,30 @@
 .livre3d__barre {
   display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; justify-content: center;
   padding: .6rem .8rem; background: var(--l3-carte);
-  border-top: 1px solid rgba(46, 42, 140, .12);
+  border-top: 1px solid rgba(194, 65, 12, .12);
 }
 .livre3d__chapitres { display: flex; gap: .3rem; flex-wrap: wrap; justify-content: center; }
 .livre3d__chip, .livre3d__btn {
-  border: 1px solid rgba(46, 42, 140, .25); background: transparent; color: inherit;
+  border: 1px solid rgba(194, 65, 12, .25); background: transparent; color: inherit;
   border-radius: 99px; cursor: pointer; font: inherit; font-size: .7rem;
   transition: background-color .2s ease, color .2s ease, border-color .2s ease;
 }
-.livre3d__chip { --chip: #2e2a8c; padding: .3rem .75rem; font-weight: 600; }
+.livre3d__chip { --chip: #c2410c; padding: .3rem .75rem; font-weight: 600; }
 .livre3d__chip:hover { border-color: var(--chip); }
 .livre3d__chip.is-active { background: var(--chip); border-color: var(--chip); color: #fff; }
 .livre3d__btn { width: 2rem; height: 2rem; font-size: .9rem; display: inline-grid; place-items: center; }
-.livre3d__btn:hover:not(:disabled) { background: rgba(46, 42, 140, .1); }
+.livre3d__btn:hover:not(:disabled) { background: rgba(194, 65, 12, .1); }
 .livre3d__btn:disabled { opacity: .35; cursor: default; }
-.livre3d__sep { width: 1px; height: 1.4rem; background: rgba(46, 42, 140, .2); margin: 0 .2rem; }
+.livre3d__sep { width: 1px; height: 1.4rem; background: rgba(194, 65, 12, .2); margin: 0 .2rem; }
 
 /* Le livre fermé : faire briller le bouton « suivant » */
 .livre3d.is-ferme [data-action=suiv] {
-  background: #2e2a8c; color: #fff; border-color: #2e2a8c;
+  background: #c2410c; color: #fff; border-color: #c2410c;
   animation: livre3d-pulse 1.6s ease-in-out infinite;
 }
 @keyframes livre3d-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(46, 42, 140, .45); }
-  50% { box-shadow: 0 0 0 8px rgba(46, 42, 140, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(194, 65, 12, .45); }
+  50% { box-shadow: 0 0 0 8px rgba(194, 65, 12, 0); }
 }
 @media (prefers-reduced-motion: reduce) {
   .livre3d.is-ferme [data-action=suiv] { animation: none; }
