@@ -1,0 +1,118 @@
+{#-
+  Page d'accueil « spatiale » : ciel étoilé animé, barre de navigation verticale
+  et système solaire des thèmes de recherche et d'enseignement.
+  Activée par `template: home.html` dans docs/index.md.
+-#}
+{% extends "main.html" %}
+
+{#- Liens de la barre verticale : (titre, icône Material, chemin) -#}
+{% set rail = [
+  ("Accueil", "material/home-variant", ""),
+  ("Recherche", "material/telescope", "research/"),
+  ("NPSIM", "material/chip", "research/npsim/"),
+  ("Projets", "material/rocket-launch", "research/projets/"),
+  ("Stages", "material/account-group", "research/encadrement/"),
+  ("Cours", "material/school", "units/"),
+  ("IA embarquée", "material/brain", "units/ia-embarquee/"),
+  ("Livre 3D", "material/book-open-page-variant", "units/ia-embarquee/livre-3d/"),
+] %}
+
+{#- Thèmes : (id, titre, description, lien ou "", orbite 1-3, angle de départ, nom court sur la planète).
+    2 + 4 + 4 planètes décalées de 45° : les noms ne se chevauchent jamais pendant la rotation. -#}
+{% set themes = [
+  ("npu", "NPU", "Accélérateurs de réseaux de neurones : architectures, simulation tick par tick avec NPSIM et TP sur le NPU du MCX N947.", "research/npsim/", 1, 0, "NPU"),
+  ("gpu", "GPU", "Nouveaux modèles de tâches pour exécuter des réseaux de neurones profonds temps réel sur GPU.", "research/", 1, 180, "GPU"),
+  ("noc", "Network on Chip", "Routeurs NoC pour la criticité mixte et modèles de communication sur puce (DTFM, ECTM).", "research/", 2, 45, "NoC"),
+  ("temps", "Temps réel", "Garantir qu'un calcul, même une inférence d'IA, se termine avant son échéance.", "research/", 2, 135, "Temps réel"),
+  ("ordo", "Ordonnancement", "Analyse d'ordonnançabilité conjointe des tâches et des messages, systèmes à criticité mixte.", "research/", 2, 225, "Ordonnancement"),
+  ("ia", "Intelligence artificielle", "Entraîner, quantifier puis exécuter des CNN sur microcontrôleur, sans PC ni cloud.", "units/ia-embarquee/", 2, 315, "IA"),
+  ("linux", "Linux", "Le terminal, les outils et la chaîne de compilation croisée au quotidien.", "", 3, 0, "Linux"),
+  ("c", "Développement C", "Programmer au plus près du matériel : pointeurs, registres, mémoire et interruptions.", "units/ia-embarquee/cours/cours1/", 3, 90, "Langage C"),
+  ("dicho", "Recherche dichotomique", "Couper l'intervalle en deux à chaque étape : trouver un élément en log₂(n) comparaisons.", "", 3, 180, "Dichotomie"),
+  ("embarque", "Systèmes embarqués", "Cartes, capteurs et FreeRTOS : de la LED qui clignote à la flotte de drones.", "units/ia-embarquee/td/td1/", 3, 270, "Embarqué"),
+] %}
+
+{#- Pas d'onglets horizontaux : ciel étoilé + barre verticale à la place -#}
+{% block tabs %}
+  {% include "partials/icones-espace.html" %}
+  <div class="cosmos" aria-hidden="true">
+    <canvas class="cosmos__ciel" id="cosmos-ciel"></canvas>
+    <div class="cosmos__nebuleuse"></div>
+  </div>
+  <nav class="rail" aria-label="Navigation principale">
+    {% for titre, icone, chemin in rail %}
+      <a class="rail__lien{% if not chemin %} rail__lien--actif{% endif %}" href="{{ base_url }}/{{ chemin }}" title="{{ titre }}">
+        <span class="rail__icone">{% include ".icons/" ~ icone ~ ".svg" %}</span>
+        <span class="rail__texte">{{ titre }}</span>
+      </a>
+    {% endfor %}
+    <span class="rail__trait" aria-hidden="true"></span>
+    <a class="rail__lien" href="mailto:mourad.dridi@univ-eiffel.fr" title="Écrire un e-mail">
+      <span class="rail__icone">{% include ".icons/material/email-outline.svg" %}</span>
+      <span class="rail__texte">Contact</span>
+    </a>
+  </nav>
+{% endblock %}
+
+{% block container %}
+<div class="md-content accueil" data-md-component="content">
+  <article class="md-content__inner md-typeset">
+
+    <section class="accueil__hero">
+      <div class="accueil__texte">
+        <p class="accueil__kicker">Enseignant-chercheur · ESIEE Paris · LIGM</p>
+        <h1 class="accueil__nom">Mourad <span>DRIDI</span></h1>
+        <p class="accueil__console" aria-hidden="true">
+          <span class="accueil__invite">$</span> explorer <span class="accueil__cible" id="cosmos-cible">--theme temps-reel</span><span class="accueil__curseur">▌</span>
+        </p>
+        <div class="accueil__bio">
+          {{ page.content }}
+        </div>
+        <p class="accueil__actions">
+          <a class="md-button md-button--primary" href="{{ base_url }}/research/">Ma recherche</a>
+          <a class="md-button" href="{{ base_url }}/units/">Mes enseignements</a>
+        </p>
+      </div>
+
+      <div class="systeme" role="group" aria-label="Mes thèmes, en orbite autour de moi">
+        <div class="systeme__soleil">
+          <img src="{{ base_url }}/assets/photo.PNG" alt="Photo de Mourad DRIDI">
+        </div>
+        {% for n in [1, 2, 3] %}
+          <div class="orbite orbite--{{ n }}">
+            {% for id, titre, desc, lien, orbite, angle, court in themes if orbite == n %}
+              <a class="planete" href="#theme-{{ id }}" title="{{ titre }}" style="--a: {{ angle }}deg" data-theme="{{ id }}">
+                <span class="planete__corps">
+                  <svg class="icone"><use href="#ic-{{ id }}"/></svg>
+                  <span class="planete__nom">{{ court }}</span>
+                </span>
+              </a>
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="constellation" aria-labelledby="titre-constellation">
+      <h2 id="titre-constellation">Les planètes de mon univers</h2>
+      <p class="constellation__intro">Survolez le système solaire ou parcourez les fiches : chaque planète est un sujet que j'étudie ou que j'enseigne.</p>
+      <div class="constellation__grille">
+        {% for id, titre, desc, lien, orbite, angle, court in themes %}
+          <div class="fiche" id="theme-{{ id }}">
+            <svg class="icone fiche__icone" aria-hidden="true"><use href="#ic-{{ id }}"/></svg>
+            <h3>{{ titre }}</h3>
+            <p>{{ desc }}</p>
+            {% if lien %}<a class="fiche__lien" href="{{ base_url }}/{{ lien }}">Explorer →</a>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+  </article>
+</div>
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script src="{{ base_url }}/javascripts/cosmos.js"></script>
+{% endblock %}
