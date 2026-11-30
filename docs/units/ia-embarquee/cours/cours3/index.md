@@ -1,5 +1,12 @@
 # Cours 3 : La chaîne eIQ, de l'apprentissage au NPU
 
+[:material-microsoft-powerpoint: Télécharger les diapositives (PowerPoint)](Cours3-chaine-eIQ.pptx){ .md-button .md-button--primary } [:material-file-pdf-box: Version PDF](Cours3-chaine-eIQ.pdf){ .md-button }
+
+??? note "Voir les diapositives ici"
+    <object data="Cours3-chaine-eIQ.pdf" type="application/pdf" width="100%" style="aspect-ratio: 16 / 9; min-height: 420px;">
+      <p>Votre navigateur ne peut pas afficher le PDF ici. <a href="Cours3-chaine-eIQ.pdf">Ouvrir les diapositives</a>.</p>
+    </object>
+
 **Plan :** la chaîne complète · eIQ Toolkit · les données · l'apprentissage par transfert · lire les courbes · évaluer un classifieur · la quantification int8 · le format TensorFlow Lite · la conversion Neutron · l'intégration dans le firmware · mesurer sur la carte · check-list et glossaire.
 
 **Prérequis :** cours 1 (la carte FRDM-MCXN947 et MCUXpresso IDE) et cours 2 (le NPU eIQ Neutron).
