@@ -2,6 +2,13 @@
 
 **Objectif :** comprendre pourquoi un microcontrôleur comme le MCX N947 embarque un accélérateur dédié (NPU), comment cet accélérateur calcule, pourquoi il impose des modèles quantifiés en int8, et comment lire ce qu'il fait réellement dans un modèle converti.
 
+[:material-microsoft-powerpoint: Télécharger les diapositives (PowerPoint)](Cours2-architectures-NPU.pptx){ .md-button .md-button--primary } [:material-file-pdf-box: Version PDF](Cours2-architectures-NPU.pdf){ .md-button }
+
+??? note "Voir les diapositives ici"
+    <object data="Cours2-architectures-NPU.pdf" type="application/pdf" width="100%" style="aspect-ratio: 16 / 9; min-height: 420px;">
+      <p>Votre navigateur ne peut pas afficher le PDF ici. <a href="Cours2-architectures-NPU.pdf">Ouvrir les diapositives</a>.</p>
+    </object>
+
 **Prérequis :** le [TP1](../../tp/tp1/index.md) (exécution de MobileNet sur la carte, Netron) aide beaucoup, mais ce cours peut être lu avant.
 
 **Plan :**
