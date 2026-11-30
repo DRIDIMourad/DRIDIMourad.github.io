@@ -16,8 +16,8 @@
 (function () {
   "use strict";
 
-  // Pages concernées : /units/<ue>/tp/<tp>/, /units/<ue>/projet/<projet>/ et /units/<ue>/cours/<cours>/ (pas les listes)
-  var PAGE = /\/units\/[^/]+\/(tp|projet|cours)\/[^/]+\/?(index\.html)?$/;
+  // Pages concernées : /units/<ue>/{tp,td,projet,cours}/<page>/ (pas les listes)
+  var PAGE = /\/units\/[^/]+\/(tp|td|projet|cours)\/[^/]+\/?(index\.html)?$/;
   var DURATION = 350; // ms, garder en phase avec sections.css
 
   var reduceMotion = window.matchMedia &&

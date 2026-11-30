@@ -83,7 +83,11 @@ nav:
           - units/ia-embarquee/index.md
           - Cours:
               - units/ia-embarquee/cours/index.md
+              - "Cours 1 : Initiation à la carte FRDM-MCXN947": units/ia-embarquee/cours/cours1/index.md
               - "Cours 2 : Les architectures NPU": units/ia-embarquee/cours/cours2/index.md
+          - TDs:
+              - units/ia-embarquee/td/index.md
+              - "TD1 : Prise en main de la carte, LED, boutons et FreeRTOS": units/ia-embarquee/td/td1/index.md
           - TPs:
               - units/ia-embarquee/tp/index.md
               - "TP1 : Classification d'images sur NPU": units/ia-embarquee/tp/tp1/index.md
@@ -92,6 +96,7 @@ nav:
           - Projets:
               - units/ia-embarquee/projet/index.md
               - "Projet 1 : Flotte de drones de détection d'accidents": units/ia-embarquee/projet/projet1/index.md
+          - "Livre animé 3D": units/ia-embarquee/livre-3d/index.md
       - "3R-TR1 · Physique pour la transition énergétique":
           - units/3r-tr1/index.md
           - Cours:
