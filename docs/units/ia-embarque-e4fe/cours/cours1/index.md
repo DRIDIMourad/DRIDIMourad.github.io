@@ -2,6 +2,13 @@
 
 **Objectif :** comprendre comment une petite carte à quelques euros peut reconnaître une image en une dizaine de millisecondes, et savoir refaire tout le chemin vous-même : **entraîner** un modèle avec eIQ Toolkit, le **convertir** pour le NPU eIQ Neutron, le **regarder** dans Netron et l'**exécuter** sur la carte FRDM-MCXN947.
 
+[:material-microsoft-powerpoint: Télécharger les diapositives (PowerPoint)](Cours-E4FE-NPU.pptx){ .md-button .md-button--primary } [:material-file-pdf-box: Version PDF](Cours-E4FE-NPU.pdf){ .md-button }
+
+??? note "Voir les diapositives ici"
+    <object data="Cours-E4FE-NPU.pdf" type="application/pdf" width="100%" style="aspect-ratio: 16 / 9; min-height: 420px;">
+      <p>Votre navigateur ne peut pas afficher le PDF ici. <a href="Cours-E4FE-NPU.pdf">Ouvrir les diapositives</a>.</p>
+    </object>
+
 Ce cours est fait pour être lu **avec le [TP1 : Architectures NPU, de MobileNet à votre propre modèle](../../tp/tp1/index.md)** : chaque partie se termine par ce que vous ferez concrètement en séance. Les captures d'écran viennent des essais réels sur la carte.
 
 **Plan :**
