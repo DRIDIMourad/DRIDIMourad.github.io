@@ -25,7 +25,7 @@ Ce cours est fait pour être lu **avec le [TP1 : Architectures NPU, de MobileNet
 | 8 | Entraîner un modèle avec eIQ Toolkit | Entraîner son modèle de fleurs |
 | 9 | Convertir le modèle pour le NPU Neutron | Produire le `.tflite` pour le NPU |
 | 10 | Visualiser le réseau | Vérifier le modèle avant de flasher |
-| 11 | Exécuter sur la carte | Changer la photo, flasher, lire le résultat, mesurer |
+| 11 | Exécuter sur la carte | Changer la photo, charger son modèle, flasher, mesurer |
 | 12 | À retenir, testez-vous, glossaire | Réviser |
 
 **Matériel et logiciels :** carte FRDM-MCXN947 et son câble USB-C, MCUXpresso IDE avec le SDK de la carte (version **2.14.0** dans nos essais), eIQ Toolkit (version **1.17**), Netron ([netron.app](https://netron.app)).
@@ -570,25 +570,96 @@ Dans MCUXpresso : clic droit sur `tools/` → **Show in Local Terminal → Git B
 
 **À observer :** le temps d'inférence **ne change pas** d'une photo à l'autre, car le réseau fait toujours les mêmes calculs. Seuls la classe et le score changent. Pour tester plusieurs photos sans recompiler à chaque fois, le TP met plusieurs images dans le même fichier et les parcourt avec une boucle `for`.
 
-**11.3 Les quatre choses à changer pour son propre modèle**
+**11.3 Charger un nouveau modèle dans le projet MobileNet (exemple : les fleurs)**
+
+On garde le projet `tflm_label_image` qui fonctionne, et on remplace le MobileNet de NXP (1 001 classes) par **votre** modèle converti, par exemple `fleurs_npu.tflite` (MobileNet V2, 5 fleurs, sorti de la partie 9). Le reste du programme ne change pas.
 
 | Fichier | Ce qu'il contient | Ce qu'il faut faire |
 | --- | --- | --- |
-| `model_data.h` | Le `.tflite` converti sous forme de tableau C (en Flash) | Remplacer les octets, changer **`MODEL_NAME`** et, si besoin, **`kTensorArenaSize`** |
-| Ops resolver (`model_mobilenet_ops_npu.cpp`) | La liste des opérateurs compilés dans le programme | Une ligne `Add...` par opérateur **CPU** vu dans Netron, plus `NEUTRON_GRAPH` |
-| `labels.h` | Le nom de chaque classe | Mettre les noms **dans l'ordre d'eIQ Portal** |
-| `image_data.h` | L'image à classer | La convertir en 128 × 128 RGB = **49 152 octets**, avec le même prétraitement qu'à l'entraînement |
+| `source/model/model_data.h` | Le `.tflite` sous forme de tableau C (en Flash) | Remplacer les octets, changer **`MODEL_NAME`** et **`kTensorArenaSize`** |
+| `source/model/model_mobilenet_ops_npu.cpp` (ops resolver) | La liste des opérateurs compilés dans le programme | Les opérateurs **CPU** vus dans Netron, plus `NEUTRON_GRAPH` |
+| `source/labels.h` | Le nom de chaque classe | Les 5 fleurs, **dans l'ordre d'eIQ Portal** |
+| `source/image/image_data.h` | L'image à classer | Une photo de fleur convertie avec `img2c.py` (partie 11.2) |
 
-Exemple d'ops resolver pour le modèle de fleurs converti :
+*Étape 1 — Sauvegarder.* Copier `source/model/model_data.h` dans `tools/` sous deux noms : `model_data_dorigin.h` (le point de départ du script) et `model_data_mobilenet.h` (pour revenir au MobileNet plus tard). Copier aussi `fleurs_npu.tflite` dans `tools/`.
+
+*Étape 2 — Transformer le `.tflite` en `model_data.h`.* Le fichier d'origine contient, en plus des octets du modèle, des réglages utiles (placement en Flash, alignement, taille de la mémoire de travail). Le script `swap_model.py` **garde cet en-tête** et remplace seulement les octets :
+
+```python
+# swap_model.py : remplace les octets du modèle dans le model_data.h d'origine
+# Usage : python swap_model.py model_data_dorigin.h fleurs_npu.tflite
+import sys, re
+
+orig_h, tflite = sys.argv[1], sys.argv[2]
+txt = open(orig_h, encoding="utf-8", errors="ignore").read()
+data = open(tflite, "rb").read()
+
+# repère le tableau model_data[] ... = { ... };
+m = re.search(r"(model_data\s*\[\s*\][^=]*=\s*\{)(.*?)(\}\s*;)", txt, re.S)
+if not m:
+    sys.exit("Tableau model_data introuvable dans " + orig_h)
+
+lines = ["    " + ", ".join("0x%02X" % b for b in data[i:i+16]) + ","
+         for i in range(0, len(data), 16)]
+new = txt[:m.start(2)] + "\n" + "\n".join(lines) + "\n" + txt[m.end(2):]
+
+# met à jour une éventuelle longueur codée en dur
+new = re.sub(r"(model_data_len\s*=\s*)\d+", r"\g<1>%d" % len(data), new)
+
+open("model_data.h", "w", encoding="utf-8").write(new)
+print("model_data.h écrit :", len(data), "octets (en-tête d'origine conservé)")
+```
+
+Dans le terminal ouvert sur `tools/` : `python swap_model.py model_data_dorigin.h fleurs_npu.tflite`.
+
+*Étape 3 — Ajuster deux lignes de `model_data.h`*, puis le copier à la place de `source/model/model_data.h` :
+
+```c
+#define MODEL_NAME "fleurs_npu"                  // sinon le terminal affiche encore l'ancien nom
+constexpr int kTensorArenaSize = 300 * 1024;     // le MobileNet V2 demande ≈ 288 Ko de SRAM
+```
+
+Si l'arena est trop petite, le terminal le dit précisément (`Failed to resize buffer. Requested: ..., available ..., missing: ...`) : on la met un peu au-dessus de *Requested*.
+
+*Étape 4 — Déclarer les opérateurs (ops resolver).* Ouvrir le modèle converti dans Netron et noter les opérateurs restés **hors** du `NeutronGraph`. Pour `fleurs_npu.tflite` : `SLICE`, `RESHAPE`, `SOFTMAX`. Dans `model_mobilenet_ops_npu.cpp`, garder les `#include` et écrire :
 
 ```cpp
-static tflite::MicroMutableOpResolver<4> s_microOpResolver;
-s_microOpResolver.AddSlice();
-s_microOpResolver.AddReshape();
-s_microOpResolver.AddSoftmax();
-s_microOpResolver.AddCustom(tflite::GetString_NEUTRON_GRAPH(),
-                            tflite::Register_NEUTRON_GRAPH());
+tflite::MicroOpResolver &MODEL_GetOpsResolver()
+{
+    static tflite::MicroMutableOpResolver<4> s_microOpResolver;   // au moins le nombre de Add...
+
+    s_microOpResolver.AddSlice();       // opérateurs exécutés par le CPU
+    s_microOpResolver.AddReshape();
+    s_microOpResolver.AddSoftmax();
+    s_microOpResolver.AddCustom(tflite::GetString_NEUTRON_GRAPH(),   // le morceau exécuté par le NPU
+                                tflite::Register_NEUTRON_GRAPH());
+
+    return s_microOpResolver;
+}
 ```
+
+Un opérateur manquant empêche le modèle de démarrer (`Didn't find op for builtin opcode ...`) ; un opérateur en trop coûte seulement un peu de Flash. C'est pourquoi le TP, qui essaie plusieurs *task mappings*, déclare d'un coup tous les opérateurs possibles (`<11>`).
+
+*Étape 5 — Remplacer les classes.* Dans `source/labels.h`, remplacer le contenu du tableau (les 1 001 noms ImageNet) par les 5 fleurs, en gardant la ligne de déclaration :
+
+```c
+    "marguerite",
+    "pissenlit",
+    "rose",
+    "tournesol",
+    "tulipe"
+```
+
+La sortie n° 0 du modèle correspond au premier nom, la n° 1 au deuxième… **L'ordre doit être celui d'eIQ Portal** (celui des lignes de la matrice de confusion, en général alphabétique).
+
+*Étape 6 — Une photo de fleur, puis tester.* Convertir une photo de fleur avec `img2c.py` (partie 11.2), la copier dans `source/image/`, **Refresh** (F5), **Build**, **Debug**, **Resume**. Le terminal doit afficher le nouveau nom de modèle et une fleur :
+
+![Le modèle de fleurs sur la carte](../../../ia-embarquee/tp/tp2/img/09_resultat_carte.png)
+
+*Figure 25 — Le modèle de fleurs chargé dans le projet MobileNet : tournesol (80 %) en 16 ms.*
+
+!!! tip "Revenir au MobileNet de NXP"
+    Recopier `model_data_mobilenet.h` sous le nom `source/model/model_data.h`, remettre l'ops resolver et le `labels.h` d'origine. Gardez une copie de ces fichiers avant de les modifier.
 
 **11.4 Compiler, flasher, lire le résultat**
 
@@ -598,11 +669,7 @@ s_microOpResolver.AddCustom(tflite::GetString_NEUTRON_GRAPH(),
 
 ![Résumé mémoire de compilation](../../../ia-embarquee/tp/tp1/img/04_build.png)
 
-*Figure 25 — Le résumé mémoire : le modèle occupe près de la moitié d'une banque de Flash, la tensor arena une bonne part de la SRAM.*
-
-![Résultat sur la carte](../../../ia-embarquee/tp/tp2/img/09_resultat_carte.png)
-
-*Figure 26 — Le modèle entraîné dans eIQ Portal tourne sur la carte : tournesol (80 %) en 16 ms.*
+*Figure 26 — Le résumé mémoire : le modèle occupe près de la moitié d'une banque de Flash, la tensor arena une bonne part de la SRAM.*
 
 **11.5 Les mesures de référence**
 
