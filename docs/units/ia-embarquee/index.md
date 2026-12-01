@@ -1,4 +1,7 @@
-# IA embarquée
+# IA Embarqué avec les architectures NPU (Unité OUAP)
+
+!!! info "Public"
+    Cette unité s'adresse aux étudiants de **E4 (Temps plein)**. Les étudiants de E4FR suivent l'unité [IA embarqué](../ia-embarque-e4fr/index.md).
 
 ![IA embarquée : un réseau de neurones entraîné, quantifié puis exécuté sur le NPU du MCX N947](img/ia-embarquee.svg)
 

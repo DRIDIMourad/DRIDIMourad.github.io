@@ -80,7 +80,7 @@ nav:
       - Stages encadrés: research/encadrement.md
   - Enseignements:
       - units/index.md
-      - IA embarquée:
+      - "IA Embarqué avec les architectures NPU (Unité OUAP)":
           - units/ia-embarquee/index.md
           - Cours:
               - units/ia-embarquee/cours/index.md
@@ -99,6 +99,8 @@ nav:
               - units/ia-embarquee/projet/index.md
               - "Projet 1 : Flotte de drones de détection d'accidents": units/ia-embarquee/projet/projet1/index.md
           - "Livre animé 3D": units/ia-embarquee/livre-3d/index.md
+      - "IA embarqué (E4FR)":
+          - units/ia-embarque-e4fr/index.md
       - "3R-TR1 · Physique pour la transition énergétique":
           - units/3r-tr1/index.md
           - Cours:
