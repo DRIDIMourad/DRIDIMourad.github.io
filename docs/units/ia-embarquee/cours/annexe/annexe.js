@@ -88,10 +88,10 @@
   // 1. CPU contre NPU : une MAC par cycle contre une grille de MAC
   // =====================================================================
   function cpuNpu(root) {
-    var N = 144, NPU = 16; // 144 MAC ; le NPU en fait 16 par cycle
-    var g = svg(root, 900, 330, "Course entre un CPU qui fait une MAC par cycle et un NPU qui en fait 16");
-    var panels = [{ x: 20, name: "CPU : 1 MAC par cycle", per: 1, col: C.warn, soft: C.warnS },
-                  { x: 470, name: "NPU : 16 MAC par cycle", per: NPU, col: C.a, soft: C.aS }];
+    var N = 64, NPU = 16; // 64 calculs ; le NPU en fait 16 par top
+    var g = svg(root, 900, 330, "Course entre un CPU qui fait un calcul à la fois et un NPU qui en fait 16");
+    var panels = [{ x: 20, name: "CPU : 1 calcul à la fois", per: 1, col: C.warn, soft: C.warnS },
+                  { x: 470, name: "NPU : 16 calculs à la fois", per: NPU, col: C.a, soft: C.aS }];
     panels.forEach(function (p) {
       rect(g, p.x, 10, 410, 310, C.bg, C.line, 10);
       txt(g, p.x + 205, 34, p.name, 18, { "font-weight": 700, fill: p.col });
@@ -103,12 +103,12 @@
         if (p.per === 1) ux = p.x + 75, uy = 115;
         p.units.push(rect(g, ux, uy, 24, 24, p.soft, p.col, 4, { class: "na-fade" }));
       }
-      txt(g, p.x + 80, 215, "unités MAC", 12, { fill: C.muted });
-      // travail : 12 × 12 MAC
+      txt(g, p.x + 80, 215, p.per === 1 ? "1 calculateur" : "16 calculateurs", 12, { fill: C.muted });
+      // travail : 8 × 8 calculs
       p.cells = [];
       for (var i = 0; i < N; i++) {
-        var cx = p.x + 175 + (i % 12) * 18, cy = 62 + Math.floor(i / 12) * 18;
-        p.cells.push(rect(g, cx, cy, 15, 15, C.line, "none", 2, { class: "na-fade" }));
+        var cx = p.x + 175 + (i % 8) * 27, cy = 58 + Math.floor(i / 8) * 27;
+        p.cells.push(rect(g, cx, cy, 23, 23, C.line, "none", 3, { class: "na-fade" }));
       }
       p.count = txt(g, p.x + 283, 292, "", 15, { "font-weight": 700 });
       p.cyc = txt(g, p.x + 80, 250, "", 15, { "font-weight": 700, fill: p.col });
@@ -121,15 +121,15 @@
         p.cells.forEach(function (c, i) { c.setAttribute("fill", i < done - fresh ? p.col : i < done ? C.ok : C.line); c.setAttribute("opacity", i < done - fresh ? 0.55 : 1); });
         var active = k > 0 && done < N + p.per && fresh > 0;
         p.units.forEach(function (u) { u.setAttribute("fill", active ? p.col : p.soft); });
-        p.count.textContent = done + " / " + N + " MAC";
+        p.count.textContent = done + " / " + N + " calculs faits";
         var cyc = Math.min(k, Math.ceil(N / p.per));
-        p.cyc.textContent = "cycle " + cyc + (done >= N ? " ✓" : "");
+        p.cyc.textContent = cyc + " top" + (cyc > 1 ? "s" : "") + (done >= N ? " ✓ fini" : "");
       });
-      if (k === 0) msg.textContent = "Une petite couche de réseau : 144 multiplications-accumulations (MAC) à faire. Lancez la course.";
-      else if (k < total) msg.textContent = "À chaque cycle d'horloge, le CPU fait une MAC, le NPU en fait 16 en même temps (une par unité).";
-      else if (k < N) msg.textContent = "Le NPU a fini en " + total + " cycles. Le CPU continue, une MAC à la fois…";
-      else msg.textContent = "CPU : 144 cycles. NPU : 9 cycles, 16 fois moins. Sur la carte, MobileNet passe de 336 ms (CPU) à 12 ms (NPU). Le NPU ne calcule pas plus vite chaque MAC : il en fait beaucoup à la fois.";
-    }, 70, function (k) { return "Cycle " + k; });
+      if (k === 0) msg.textContent = "Il y a 64 petits calculs à faire (chaque case grise est une multiplication). Le CPU, c'est un supermarché avec une seule caisse ; le NPU, un supermarché avec 16 caisses ouvertes. Appuyez sur Lecture.";
+      else if (k < total) msg.textContent = "À chaque top d'horloge, le CPU fait 1 calcul. Le NPU en fait 16 en même temps (les cases vertes viennent d'être faites).";
+      else if (k < N) msg.textContent = "Le NPU a déjà fini, en " + total + " tops. Le CPU continue, un calcul à la fois…";
+      else msg.textContent = "Résultat : 64 tops pour le CPU, " + total + " pour le NPU. Chaque calcul n'est pas plus rapide : le NPU en fait simplement beaucoup en même temps. Sur la carte, la reconnaissance d'une image passe de 336 ms à 12 ms grâce au NPU.";
+    }, 160, function (k) { return "Top " + k; });
   }
 
   // =====================================================================
@@ -147,8 +147,8 @@
       var x = GX + j * P, y = GY + i * P;
       pe.push(rect(g, x, y, CS, CS, C.bg, C.line, 10, { class: "na-fade", "stroke-width": 2 }));
       acc.push(txt(g, x + CS / 2, y + 56, "0", 22, { "font-weight": 700 }));
-      if (i === n - 1) txt(g, x + CS / 2, y + CS + 24, "col. " + j, 10, { fill: C.muted });
-      if (j === n - 1) txt(g, x + CS + 30, y + CS - 12, "lig. " + i, 10, { fill: C.muted });
+      if (i === n - 1) txt(g, x + CS / 2, y + CS + 24, "colonne " + (j + 1), 10, { fill: C.muted });
+      if (j === n - 1) txt(g, x + CS + 38, y + CS - 12, "ligne " + (i + 1), 10, { fill: C.muted });
       if (j < n - 1) S("path", { d: "M" + (x + CS + 3) + " " + (y + 18) + " h14 m-5 -4 l5 4 l-5 4", stroke: C.a, fill: "none", "stroke-width": 1.5 }, g);
       if (i < n - 1) S("path", { d: "M" + (x + CS - 18) + " " + (y + CS + 3) + " v14 m-4 -5 l4 5 l4 -5", stroke: C.b, fill: "none", "stroke-width": 1.5 }, g);
     }
@@ -173,17 +173,27 @@
       rect(g, RX + 60 + j * 60, 225 + i * 50, 56, 46, C.okS, "none", 4);
       cc.push(txt(g, RX + 88 + j * 60, 248 + i * 50, "", 17, { "font-weight": 700, fill: C.ok }));
     }
-    txt(g, RX + 150, 400, "En couleur : PE qui calcule ce cycle", 12, { fill: C.a });
-    txt(g, RX + 150, 420, "En vert : résultat terminé", 12, { fill: C.ok });
-    txt(g, RX + 150, 450, "acc ← acc + a × b", 12, { fill: C.muted });
-    txt(g, RX + 150, 475, "puis a va à droite, b en bas", 12, { fill: C.muted });
+    txt(g, RX + 150, 400, "En violet : case qui calcule", 12, { fill: C.a });
+    txt(g, RX + 150, 422, "En vert : case qui a fini", 12, { fill: C.ok });
+    txt(g, RX + 150, 452, "Chaque case : total = total + a × b", 12, { fill: C.muted });
+    txt(g, RX + 150, 474, "puis passe a à droite et b en bas", 12, { fill: C.muted });
     var msg = H("div", "na-msg", root);
 
     function pos(c, row, col, kind) { // position d'un jeton a (kind 'a') ou b
       if (kind === "a") return [GX + col * P + 22, GY + row * P + 20];
       return [GX + col * P + 58, GY + row * P + 20];
     }
-    var msgs = [
+    var simple = [
+      "Avant de commencer : les nombres de A attendent à gauche, ceux de B en haut. Ils sont rangés en escalier exprès, pour que les bons nombres se rencontrent dans la bonne case. Chaque case sait faire une seule chose : multiplier les deux nombres qu'elle reçoit et ajouter le résultat à son total.",
+      "Top 1 : seule la case en haut à gauche reçoit un nombre de chaque côté. Elle calcule.",
+      "Top 2 : tous les nombres avancent d'une case (ceux de A vers la droite, ceux de B vers le bas), comme des seaux passés de main en main. 3 cases calculent en même temps.",
+      "Top 3 : 6 cases calculent en même temps. La case en haut à gauche fait son 3e et dernier calcul.",
+      "Top 4 : 7 cases travaillent ensemble. La case en haut à gauche a fini : son résultat (en vert) est prêt.",
+      "Top 5 : plus rien n'attend à l'entrée. Les derniers nombres traversent la grille.",
+      "Top 6 : il ne reste que 3 cases à finir.",
+      "Top 7 : terminé ! 27 calculs en 7 tops au lieu de 27. Et chaque nombre n'a été lu qu'une seule fois en mémoire : ensuite, il a été passé de case en case. C'est ce qui rend le NPU rapide et économe."
+    ];
+    var msgsOld = [
       "Cycle 0 : les données attendent, déjà décalées en biais (la ligne i de A a i cycles de retard, la colonne j de B aussi). Ainsi a[i][k] et b[k][j] arrivent ensemble dans le PE (i, j).",
       "Cycle 1 : seul le PE (0,0) reçoit à la fois un a et un b. Il calcule 1 × 1 et garde le résultat dans son accumulateur.",
       "Cycle 2 : les valeurs passées par le PE (0,0) arrivent chez ses voisins de droite et du dessous. 3 PE calculent en même temps : le front d'onde avance en diagonale.",
@@ -222,11 +232,20 @@
         pe[idx].setAttribute("stroke", active ? C.a : fin ? C.ok : C.line);
         cc[idx].textContent = fin ? Cm[i3][j3] : "";
       }
-      t1.textContent = "PE actifs : " + actifs + " / 9";
-      t2.textContent = "MAC faites : " + macs + " / 27";
-      t3.textContent = "CPU, 1 MAC/cycle : " + Math.min(c, 27) + " / 27";
-      msg.textContent = msgs[c];
-    }, 1500, function (c) { return "Cycle " + c + " / 7"; });
+      t1.textContent = "Cases qui calculent : " + actifs + " / 9";
+      t2.textContent = "Calculs faits : " + macs + " / 27";
+      t3.textContent = "Un CPU en serait à : " + Math.min(c, 27) + " / 27";
+      var ex = "";
+      for (var i4 = 0; i4 < n && !ex; i4++) for (var j4 = 0; j4 < n && !ex; j4++) {
+        var k4 = c - 1 - i4 - j4;
+        if (c > 0 && k4 >= 0 && k4 < n) {
+          var av = A[i4][k4], bv = B[k4][j4], before = 0;
+          for (var q4 = 0; q4 < k4; q4++) before += A[i4][q4] * B[q4][j4];
+          ex = " Exemple, case ligne " + (i4 + 1) + ", colonne " + (j4 + 1) + " : elle reçoit " + av + " de la gauche et " + bv + " d'en haut, calcule " + av + " × " + bv + " = " + av * bv + " et l'ajoute à son total : " + before + " + " + av * bv + " = " + (before + av * bv) + ".";
+        }
+      }
+      msg.textContent = simple[c] + ex;
+    }, 2200, function (c) { return "Top " + c + " / 7"; });
   }
 
   // =====================================================================
@@ -238,8 +257,8 @@
     var mn = Math.min.apply(null, W), mx = Math.max.apply(null, W), X0 = 110, X1 = 880;
     function X(v) { return X0 + (v - mn) / (mx - mn) * (X1 - X0); }
     var g = svg(root, 920, 300, "Quantification de poids float32 vers des entiers");
-    txt(g, 85, 70, "float32", 13, { "text-anchor": "end", fill: C.a, "font-weight": 700 });
-    txt(g, 85, 215, "entier", 13, { "text-anchor": "end", fill: C.ok, "font-weight": 700 });
+    txt(g, 85, 70, "nombres", 13, { "text-anchor": "end", fill: C.a, "font-weight": 700 });
+    txt(g, 85, 215, "arrondis", 13, { "text-anchor": "end", fill: C.ok, "font-weight": 700 });
     S("line", { x1: X0, x2: X1, y1: 70, y2: 70, stroke: C.line, "stroke-width": 2 }, g);
     S("line", { x1: X0, x2: X1, y1: 215, y2: 215, stroke: C.line, "stroke-width": 2 }, g);
     txt(g, X0, 95, "min = " + fmt(mn), 11, { fill: C.muted });
@@ -257,10 +276,10 @@
     var info = txt(g, 460, 265, "", 14, {});
     var info2 = txt(g, 460, 288, "", 13, { fill: C.muted });
     var bar = H("div", "na-bar", root);
-    var lab = H("label", "", bar, "Bits : ");
+    var lab = H("label", "", bar, "Précision : ");
     var range = H("input", "", lab); range.type = "range"; range.min = 2; range.max = 8; range.value = 3;
     var bv = H("strong", "", lab, "3");
-    var bq = H("button", "na-on", bar, "▶ Quantifier");
+    var bq = H("button", "na-on", bar, "▶ Arrondir");
     var stat = H("span", "na-step", bar);
     var msg = H("div", "na-msg", root);
     var done = false;
@@ -271,7 +290,7 @@
     function q(w, p) { return Math.max(p.qmin, Math.min(p.qmax, Math.round(w / p.S) + p.Z)); }
     function draw() {
       var bits = +range.value, p = params(bits);
-      bv.textContent = bits;
+      bv.textContent = bits + " bits = " + p.L + " graduations";
       while (ticks.firstChild) ticks.removeChild(ticks.firstChild);
       for (var v = p.qmin; v <= p.qmax; v++) {
         var xv = X((v - p.Z) * p.S);
@@ -291,17 +310,17 @@
         it.top.setAttribute("r", s ? 10 : 7); it.bot.setAttribute("r", s ? 10 : 7);
         it.top.setAttribute("stroke", s ? C.warn : "none"); it.top.setAttribute("stroke-width", 3);
         if (s) {
-          info.textContent = "x = " + fmt(it.w) + "   →   q = round(x / S) + Z = " + qi + "   →   on retrouve " + fmt(xr, 3) + " (erreur " + fmt(Math.abs(xr - it.w), 3) + ")";
+          info.textContent = done ? "Le nombre " + fmt(it.w) + " va sur la graduation n° " + qi + ", qui vaut " + fmt(xr, 3) + " : erreur de " + fmt(Math.abs(xr - it.w), 3) : "Nombre choisi : " + fmt(it.w) + " (cliquez un autre point)";
         }
       });
-      info2.textContent = "S = (max − min) / (2^" + bits + " − 1) = " + fmt(p.S, 4) + "   ·   Z = " + p.Z + "   ·   " + p.L + " valeurs possibles, de " + p.qmin + " à " + p.qmax;
-      stat.textContent = "24 poids : " + 24 * 4 + " octets en float32, " + (24 * bits / 8) + " octets sur " + bits + " bits · erreur moyenne " + (done ? fmt(err / 24, 3) : "?");
-      msg.textContent = !done ? "En haut, 24 poids en float32 (4 octets chacun). Cliquez « Quantifier » : chaque poids est remplacé par l'entier le plus proche sur une grille régulière (pas S, zéro Z). Cliquez un point pour voir son calcul."
-        : bits >= 8 ? "En int8, 256 niveaux : la grille est si fine que les poids bougent à peine (erreur moyenne de l'ordre du millième). C'est pour ça que l'int8 garde presque toute la précision, avec 4 fois moins de mémoire."
-        : "Avec " + bits + " bits, seulement " + p.L + " niveaux : plusieurs poids tombent sur le même entier et l'erreur grandit. Montez à 8 bits pour voir l'erreur fondre.";
+      info2.textContent = "Écart entre deux graduations : " + fmt(p.S, 4) + "   ·   graduations numérotées de " + p.qmin + " à " + p.qmax;
+      stat.textContent = "Mémoire : " + 24 * 4 + " octets avant, " + (24 * bits / 8) + " octets après" + (done ? " · erreur moyenne " + fmt(err / 24, 3) : "");
+      msg.textContent = !done ? "Les points bleus sont des nombres à virgule du réseau (ses « poids »). Chacun prend 4 octets en mémoire. Le NPU, lui, ne sait calculer qu'avec des nombres entiers. Appuyez sur « Arrondir » : chaque nombre va se poser sur la graduation la plus proche, comme on arrondit un prix à l'euro près."
+        : bits >= 8 ? "8 bits = 256 graduations : la règle est si fine que les nombres bougent à peine. C'est l'int8 utilisé par le NPU : 4 fois moins de mémoire, et presque aucune perte de précision."
+        : "Avec seulement " + p.L + " graduations, l'arrondi est grossier : plusieurs nombres tombent sur la même graduation et l'erreur est grande. Poussez le curseur « Précision » vers 8 bits et regardez l'erreur fondre.";
     }
     range.oninput = draw;
-    bq.onclick = function () { done = !done; bq.textContent = done ? "↺ Revenir au float32" : "▶ Quantifier"; draw(); };
+    bq.onclick = function () { done = !done; bq.textContent = done ? "↺ Revenir aux nombres d'origine" : "▶ Arrondir"; draw(); };
     draw();
   }
 
@@ -332,12 +351,12 @@
     var foot2 = txt(g, 460, 342, "", 14, { "font-weight": 700 });
     var stage = 0;
     var msg = H("div", "na-msg", root);
-    var titles = ["1. Le modèle entraîné sur le PC (float32)", "2. Quantification : tout passe en int8", "3. Neutron Converter : regroupement en NeutronGraph", "4. Exécution sur la carte"];
+    var titles = ["1. Le réseau entraîné sur le PC", "2. On arrondit tous les nombres (int8)", "3. Le convertisseur fait un paquet pour le NPU", "4. Sur la carte : qui fait quoi"];
     var msgs = [
-      "eIQ Portal (ou TensorFlow) produit un modèle en float32 : chaque poids sur 4 octets. Modèle simplifié ici (9 couches) ; le modèle de fleurs du TP en a 65.",
-      "La quantification remplace chaque poids et chaque activation par un entier sur 8 bits (avec une échelle S et un zéro Z par tenseur ou par canal). Le fichier devient environ 4 fois plus petit : 615 Ko pour le modèle de fleurs du TP.",
-      "Le Neutron Converter regroupe toutes les couches que le NPU sait faire en un seul opérateur NeutronGraph (avec son microcode, ses tuiles et ses transferts DMA). Ce qu'il ne sait pas faire reste un opérateur TFLite normal, exécuté par le CPU. Dans le TP : NeutronGraph + SLICE + RESHAPE + SOFTMAX, 439 Ko. Cliquez une couche pour la forcer sur le CPU (task mapping).",
-      "Le CPU (TensorFlow Lite Micro) lance le NeutronGraph : le NPU enchaîne toutes ses couches sans repasser par le CPU, puis rend la main pour le Softmax. Chaque coupure ajoute un aller-retour NPU → SRAM → CPU → NPU. Cliquez une couche pour voir le graphe se couper."
+      "Sur le PC, on a entraîné un réseau de neurones : une suite de couches (les boîtes), qui transforment l'image étape par étape jusqu'à la réponse. Ses nombres sont « à virgule » (float32) : 4 octets chacun.",
+      "On arrondit tous les nombres du réseau en entiers sur 1 octet (int8), comme dans l'animation précédente. Le NPU ne sait calculer qu'avec des entiers, et le fichier devient 4 fois plus petit (615 Ko pour le modèle de fleurs du TP).",
+      "Le convertisseur de NXP met toutes les couches que le NPU sait faire dans un seul « paquet », appelé NeutronGraph (cadre pointillé). Ce que le NPU ne sait pas faire reste pour le CPU : ici le Softmax, à la fin. À vous : cliquez une couche pour la confier au CPU, et regardez le paquet se couper.",
+      "Sur la carte, le CPU confie le paquet au NPU, le NPU fait toutes ses couches d'un coup, puis rend la main au CPU pour la fin. Si le paquet est coupé en morceaux, le CPU et le NPU doivent se repasser le travail plusieurs fois : c'est plus lent. Cliquez une couche pour essayer."
     ];
     function groups() { // suites de couches NPU consécutives
       var gs = [], cur = null;
@@ -355,7 +374,7 @@
         var onCpu = cpuOnly[i] || forced[i];
         if (stage === 0) { b.r.setAttribute("fill", C.aS); b.r.setAttribute("stroke", C.a); b.t2.textContent = "float32"; }
         else if (stage === 1) { b.r.setAttribute("fill", C.okS); b.r.setAttribute("stroke", C.ok); b.t2.textContent = "int8"; }
-        else { b.r.setAttribute("fill", onCpu ? C.warnS : C.okS); b.r.setAttribute("stroke", onCpu ? C.warn : C.ok); b.t2.textContent = onCpu ? "CPU" : "int8 · NPU"; }
+        else { b.r.setAttribute("fill", onCpu ? C.warnS : C.okS); b.r.setAttribute("stroke", onCpu ? C.warn : C.ok); b.t2.textContent = onCpu ? "→ CPU" : "→ NPU"; }
       });
       if (stage >= 2) {
         gs.forEach(function (gr, n) {
@@ -370,13 +389,13 @@
         var seq = [], last = null;
         L.forEach(function (_, i) { var u = cpuOnly[i] || forced[i] ? "CPU" : "NPU"; if (u !== last) seq.push(u); last = u; });
         var cuts = seq.length - 1;
-        foot.textContent = "Ordre d'exécution : " + seq.join(" → ");
-        foot2.textContent = gs.length + " NeutronGraph · " + cuts + " passage" + (cuts > 1 ? "s" : "") + " de relais entre NPU et CPU" + (cuts > 1 ? " : plus lent" : " : idéal");
+        foot.textContent = "Qui travaille, dans l'ordre : " + seq.join(" → ");
+        foot2.textContent = gs.length + " paquet" + (gs.length > 1 ? "s" : "") + " pour le NPU · " + cuts + " passage" + (cuts > 1 ? "s" : "") + " de relais entre NPU et CPU" + (cuts > 1 ? " : plus lent" : " : idéal");
       } else if (stage === 2) {
-        foot.textContent = "Cliquez une couche pour la forcer sur le CPU.";
-        foot2.textContent = gs.length + " NeutronGraph" + (gs.length > 1 ? "s : le graphe est coupé" : "");
+        foot.textContent = "Cliquez une couche pour la confier au CPU.";
+        foot2.textContent = gs.length + " paquet" + (gs.length > 1 ? "s : le travail du NPU est coupé en morceaux" : " pour le NPU : idéal");
       } else { foot.textContent = ""; foot2.textContent = ""; }
-      var sizes = [[700, "float32 : ≈ 4 × plus gros"], [175, "int8 : 615 Ko (TP)"], [125, "NPU : 439 Ko (TP)"], [125, "NPU : 439 Ko, dans la Flash de la carte"]];
+      var sizes = [[700, "float32 : environ 4 fois plus gros"], [175, "int8 : 615 Ko (TP)"], [125, "prêt pour le NPU : 439 Ko (TP)"], [125, "439 Ko, rangé dans la mémoire Flash de la carte"]];
       sizeBar.setAttribute("width", sizes[stage][0]);
       sizeBar.setAttribute("fill", stage === 0 ? C.a : C.ok);
       sizeTxt.textContent = sizes[stage][1];
@@ -386,7 +405,7 @@
       msg.textContent = msgs[stage];
     }
     var p = Player(root, 3, function (k) { stage = k; draw(); }, 2500, function (k) { return "Étape " + (k + 1) + " / 4"; });
-    var reset = H("button", "", p.bar, "Tout remettre sur le NPU");
+    var reset = H("button", "", p.bar, "Tout redonner au NPU");
     reset.onclick = function () { forced = {}; draw(); };
   }
 
@@ -394,52 +413,61 @@
   // 5. Modèle du toit
   // =====================================================================
   function roofline(root) {
-    var PEAK = 8, BW = 1; // GOPS, Go/s (illustratif) : coude à 8 op/octet
-    var g = svg(root, 920, 360, "Modèle du toit : performance selon l'intensité arithmétique");
-    var ox = 80, oy = 300, w = 560, h = 250, lmin = Math.log2(0.25), lmax = Math.log2(64);
-    function X(i) { return ox + (Math.log2(i) - lmin) / (lmax - lmin) * w; }
-    function Y(p) { return oy - (Math.log2(p) - Math.log2(0.25)) / (Math.log2(16) - Math.log2(0.25)) * h; }
-    S("line", { x1: ox, y1: oy, x2: ox + w, y2: oy, stroke: C.fg }, g);
-    S("line", { x1: ox, y1: oy, x2: ox, y2: oy - h, stroke: C.fg }, g);
-    [0.25, 1, 4, 16, 64].forEach(function (i) { txt(g, X(i), oy + 15, String(i).replace(".", ","), 11, { fill: C.muted }); });
-    [0.25, 1, 4, 8].forEach(function (p) { txt(g, ox - 8, Y(p), String(p).replace(".", ","), 11, { fill: C.muted, "text-anchor": "end" }); });
-    txt(g, ox + w / 2, oy + 38, "Intensité arithmétique (opérations par octet lu)", 13, { fill: C.muted });
-    txt(g, 14, oy - h / 2, "GOPS", 13, { fill: C.muted, transform: "rotate(-90 14 " + (oy - h / 2) + ")" });
-    S("polyline", { points: X(0.25) + "," + Y(0.25 * BW) + " " + X(8) + "," + Y(8) + " " + X(64) + "," + Y(8), fill: "none", stroke: C.a, "stroke-width": 4 }, g);
-    txt(g, X(24), Y(8) - 16, "Toit : crête du NPU (8 GOPS)", 13, { "font-weight": 700, fill: C.a });
-    txt(g, X(1.2), Y(2.6), "limité par la mémoire", 13, { "font-weight": 700, fill: C.b, transform: "rotate(-38 " + X(1.2) + " " + Y(2.6) + ")" });
-    S("line", { x1: X(8), x2: X(8), y1: Y(8), y2: oy, stroke: C.muted, "stroke-dasharray": "4 4" }, g);
-    var dot = S("circle", { r: 10, fill: C.warn, class: "na-tok" }, g);
-    var drop = S("line", { stroke: C.warn, "stroke-dasharray": "3 3", class: "na-fade" }, g);
-    var RX = 680;
-    rect(g, RX, 40, 225, 230, C.bg, C.line, 10);
-    txt(g, RX + 112, 65, "Lecture du graphique", 14, { "font-weight": 700 });
-    var r1 = txt(g, RX + 15, 105, "", 14, { "text-anchor": "start" });
-    var r2 = txt(g, RX + 15, 135, "", 14, { "text-anchor": "start" });
-    var r3 = txt(g, RX + 15, 165, "", 14, { "text-anchor": "start", "font-weight": 700 });
-    var r4 = txt(g, RX + 15, 195, "", 14, { "text-anchor": "start" });
-    txt(g, RX + 112, 245, "Chiffres illustratifs", 11, { fill: C.muted });
-    var bar = H("div", "na-bar", root);
-    var lab = H("label", "", bar, "Intensité : ");
-    var range = H("input", "", lab); range.type = "range"; range.min = 0; range.max = 100; range.value = 20;
-    var presets = [["Dense, 1 image", 2], ["Dense, 16 images", 32], ["Conv 3 × 3", 48]];
-    presets.forEach(function (pr) { var b = H("button", "", bar, pr[0]); b.onclick = function () { range.value = (Math.log2(pr[1]) - lmin) / (lmax - lmin) * 100; draw(); }; });
-    var msg = H("div", "na-msg", root);
-    function draw() {
-      var I = Math.pow(2, lmin + range.value / 100 * (lmax - lmin));
-      var perf = Math.min(PEAK, BW * I);
-      move(dot, X(I), Y(perf));
-      drop.setAttribute("x1", X(I)); drop.setAttribute("x2", X(I)); drop.setAttribute("y1", Y(perf)); drop.setAttribute("y2", oy);
-      r1.textContent = "Intensité : " + fmt(I, I < 10 ? 1 : 0) + " op/octet";
-      r2.textContent = "Mémoire : " + fmt(BW * I, 1) + " GOPS max";
-      r3.textContent = "Atteint : " + fmt(perf, 1) + " GOPS";
-      r4.textContent = "Utilisation : " + Math.round(perf / PEAK * 100) + " % du NPU";
-      r3.setAttribute("fill", perf < PEAK ? C.b : C.a);
-      msg.textContent = perf < PEAK
-        ? "À gauche du coude, la couche attend les données : la mémoire ne livre pas assez d'octets pour occuper toutes les MAC. Ajouter des MAC ne servirait à rien. Une couche dense sur une seule image lit chaque poids (1 octet en int8) pour une seule MAC (2 opérations) : 2 op/octet."
-        : "À droite du coude, chaque octet lu sert assez de fois pour occuper toutes les MAC : la couche est limitée par le calcul. C'est le cas des convolutions classiques, où chaque poids sert sur toute l'image, ou d'une couche dense quand on traite plusieurs images à la fois.";
+    // La mémoire livre 1 donnée par top ; chaque donnée sert R fois ; le NPU a 8 calculateurs.
+    var NC = 8, R = 1;
+    var g = svg(root, 920, 300, "La mémoire livre les données, le NPU attend ou travaille selon la réutilisation");
+    rect(g, 20, 70, 170, 150, C.bS, C.b, 12);
+    txt(g, 105, 95, "Mémoire", 17, { "font-weight": 700, fill: C.b });
+    txt(g, 105, 140, "livre 1 donnée", 13, {});
+    txt(g, 105, 162, "par top", 13, {});
+    S("line", { x1: 195, x2: 560, y1: 145, y2: 145, stroke: C.line, "stroke-width": 6, "stroke-linecap": "round" }, g);
+    var toks = [0, 1, 2].map(function () {
+      var t = S("g", { class: "na-tok" }, g);
+      rect(t, -16, -14, 32, 28, C.b, "none", 6);
+      txt(t, 0, 0, "d", 13, { "font-weight": 700, style: "fill:#fff" });
+      return t;
+    });
+    rect(g, 570, 40, 330, 210, C.aS, C.a, 12);
+    txt(g, 735, 64, "NPU : 8 calculateurs", 17, { "font-weight": 700, fill: C.a });
+    var units = [];
+    for (var u = 0; u < NC; u++) {
+      var x = 600 + (u % 4) * 75, y = 90 + Math.floor(u / 4) * 75;
+      var r = rect(g, x, y, 60, 58, C.bg, C.a, 10, { class: "na-fade" });
+      var t = txt(g, x + 30, y + 29, "", 11, { "font-weight": 700 });
+      units.push({ r: r, t: t });
     }
-    range.oninput = draw;
+    var big = txt(g, 460, 275, "", 17, { "font-weight": 700 });
+    var bar = H("div", "na-bar", root);
+    var lab = H("label", "", bar, "Chaque donnée sert à ");
+    var sel = H("select", "", lab);
+    [1, 2, 4, 8, 16].forEach(function (v) { var o = H("option", "", sel, v + " calcul" + (v > 1 ? "s" : "")); o.value = v; });
+    var b1 = H("button", "", bar, "Exemple : couche dense (1)");
+    var b2 = H("button", "", bar, "Exemple : convolution (16)");
+    b1.onclick = function () { sel.value = 1; draw(); };
+    b2.onclick = function () { sel.value = 16; draw(); };
+    var msg = H("div", "na-msg", root);
+    var tick = 0;
+    function draw() {
+      R = +sel.value;
+      var busy = Math.min(NC, R);
+      units.forEach(function (u, i) {
+        var on = i < busy;
+        u.r.setAttribute("fill", on ? (tick % 2 ? C.a : "#6366f1") : C.bg);
+        u.t.textContent = on ? "calcule" : "attend";
+        u.t.setAttribute("style", on ? "fill:#fff" : "");
+      });
+      big.textContent = "Calculateurs occupés : " + busy + " sur 8 (" + Math.round(busy / NC * 100) + " %)";
+      big.setAttribute("fill", busy < NC ? C.warn : C.ok);
+      msg.textContent = busy < NC
+        ? "La mémoire n'apporte qu'une donnée à chaque top. Si chaque donnée ne sert qu'à " + R + " calcul" + (R > 1 ? "s" : "") + ", " + (busy === 1 ? "un seul calculateur a" : "seuls " + busy + " calculateurs ont") + " du travail : les autres attendent. Le NPU est freiné par la mémoire, pas par sa puissance. C'est le cas d'une couche dense : chaque poids ne sert qu'une fois par image."
+        : "Chaque donnée sert à assez de calculs pour occuper les 8 calculateurs : le NPU tourne à fond. C'est le cas d'une convolution : le même petit filtre sert sur toute l'image. Retenez : un NPU est rapide seulement si chaque donnée apportée par la mémoire est réutilisée souvent.";
+    }
+    sel.onchange = draw;
+    setInterval(function () {
+      tick++;
+      toks.forEach(function (t, i) { var ph = (tick + i) % 3; move(t, 215 + ph * 160, 145); t.style.opacity = ph === 2 ? 0.3 : 1; });
+      draw();
+    }, 700);
     draw();
   }
 
@@ -460,22 +488,22 @@
     }
     var g = svg(root, 920, 400, "Découpage en tuiles et double buffering avec le DMA");
     // grand tenseur : 4 × 2 tuiles
-    txt(g, 110, 22, "Tenseur en SRAM principale", 13, { "font-weight": 700 });
+    txt(g, 110, 22, "Les données à traiter", 13, { "font-weight": 700 });
     var tiles = [];
     for (var k = 0; k < NT; k++) {
       var x = 20 + (k % 4) * 46, y = 40 + Math.floor(k / 4) * 46;
       tiles.push({ r: rect(g, x, y, 42, 42, C.line, "none", 4, { class: "na-fade" }), x: x, y: y });
       txt(g, x + 21, y + 21, String(k + 1), 13, { "font-weight": 700 });
     }
-    txt(g, 110, 150, "découpé en 8 tuiles", 12, { fill: C.muted });
+    txt(g, 110, 150, "coupées en 8 morceaux", 12, { fill: C.muted });
     // SRAM locale
     rect(g, 270, 30, 260, 120, C.bg, C.b, 10);
-    txt(g, 400, 46, "SRAM locale du NPU", 13, { "font-weight": 700, fill: C.b });
+    txt(g, 400, 46, "Petite mémoire du NPU", 13, { "font-weight": 700, fill: C.b });
     var bufs = [0, 1].map(function (b) {
       var x = 290 + b * 120;
       var frame = rect(g, x, 62, 100, 72, C.bg, C.line, 6, { class: "na-fade" });
       var fill = rect(g, x, 62, 0, 72, C.bS, "none", 6, { class: "na-fade" });
-      var lbl = txt(g, x + 50, 80, b ? "pong" : "ping", 12, { fill: C.muted });
+      var lbl = txt(g, x + 50, 80, b ? "plateau 2" : "plateau 1", 12, { fill: C.muted });
       var t = txt(g, x + 50, 108, "", 15, { "font-weight": 700 });
       return { frame: frame, fill: fill, lbl: lbl, t: t, x: x };
     });
@@ -484,19 +512,19 @@
     txt(g, 665, 70, "NPU", 16, { "font-weight": 700, fill: C.a });
     var npuT = txt(g, 665, 105, "", 14, {});
     S("path", { d: "M215 90 h48 m-7 -6 l7 6 l-7 6", stroke: C.b, fill: "none", "stroke-width": 2 }, g);
-    txt(g, 239, 76, "DMA", 12, { "font-weight": 700, fill: C.b });
+    txt(g, 239, 72, "DMA", 12, { "font-weight": 700, fill: C.b });
     S("path", { d: "M532 90 h52 m-7 -6 l7 6 l-7 6", stroke: C.a, fill: "none", "stroke-width": 2 }, g);
     // chronogramme
-    var TX = 110, TY = 210, U = 19;
-    txt(g, TX - 10, TY + 14, "DMA", 13, { "text-anchor": "end", "font-weight": 700, fill: C.b });
-    txt(g, TX - 10, TY + 54, "NPU", 13, { "text-anchor": "end", "font-weight": 700, fill: C.a });
+    var TX = 150, TY = 210, U = 18;
+    txt(g, TX - 10, TY + 14, "DMA (livre)", 13, { "text-anchor": "end", "font-weight": 700, fill: C.b });
+    txt(g, TX - 10, TY + 54, "NPU (calcule)", 13, { "text-anchor": "end", "font-weight": 700, fill: C.a });
     var tl = S("g", {}, g);
     var cursor = S("line", { y1: TY - 8, y2: TY + 76, stroke: C.warn, "stroke-width": 2 }, g);
     var axis = S("g", {}, g);
     var tot = txt(g, 460, 330, "", 15, { "font-weight": 700 });
     var cmp = txt(g, 460, 356, "", 13, { fill: C.muted });
     var sA = schedule(1), sB = schedule(2);
-    cmp.textContent = "1 tampon : " + sA[NT - 1].ce + " unités de temps · 2 tampons (ping-pong) : " + sB[NT - 1].ce + " unités";
+    cmp.textContent = "Avec 1 plateau : " + sA[NT - 1].ce + " tops · avec 2 plateaux : " + sB[NT - 1].ce + " tops";
     var msg = H("div", "na-msg", root);
     var sched = sB;
     function drawTimeline() {
@@ -526,28 +554,28 @@
         s.lr.setAttribute("opacity", t > s.ls ? 1 : 0.15);
         s.cr.setAttribute("opacity", t > s.cs ? 1 : 0.15);
         var b = bufs[s.buf];
-        if (st === "load") { b.fill.setAttribute("width", 100 * (t - s.ls) / LD); b.t.textContent = "tuile " + (k + 1) + " ↓"; b.frame.setAttribute("stroke", C.b); }
-        if (st === "ready") { b.fill.setAttribute("width", 100); b.t.textContent = "tuile " + (k + 1); }
-        if (st === "comp") { b.fill.setAttribute("width", 100); b.t.textContent = "tuile " + (k + 1); b.frame.setAttribute("stroke", C.a); comp = k; }
+        if (st === "load") { b.fill.setAttribute("width", 100 * (t - s.ls) / LD); b.t.textContent = "n° " + (k + 1) + " arrive"; b.frame.setAttribute("stroke", C.b); }
+        if (st === "ready") { b.fill.setAttribute("width", 100); b.t.textContent = "n° " + (k + 1); }
+        if (st === "comp") { b.fill.setAttribute("width", 100); b.t.textContent = "n° " + (k + 1); b.frame.setAttribute("stroke", C.a); comp = k; }
       });
       npu.setAttribute("fill", comp !== null ? C.a : C.aS);
-      npuT.textContent = comp !== null ? "calcule la tuile " + (comp + 1) : (t >= end ? "terminé" : "attend…");
+      npuT.textContent = comp !== null ? "calcule le n° " + (comp + 1) : (t >= end ? "terminé" : "attend…");
       npuT.setAttribute("style", comp !== null ? "fill:#fff" : "");
-      tot.textContent = "Temps : " + t + " / " + end;
+      tot.textContent = "Temps : " + t + " / " + end + " tops";
       var loadingWhileComp = sched.some(function (s) { return t >= s.ls && t < s.le; }) && comp !== null;
       msg.textContent = t === 0 ? (nbuf === 1
-          ? "Un seul tampon : le DMA charge une tuile, le NPU la calcule, puis le DMA charge la suivante. Le NPU attend pendant chaque chargement."
-          : "Deux tampons (ping et pong) : pendant que le NPU calcule la tuile du tampon ping, le DMA remplit le tampon pong avec la tuile suivante.")
-        : t >= end ? (nbuf === 1 ? "Fini en " + end + " unités : le NPU a passé " + (end - NT * CP) + " unités à attendre les données. Essayez « 2 tampons »." : "Fini en " + end + " unités au lieu de " + sA[NT - 1].ce + " : les chargements sont cachés derrière les calculs. Le prix : deux fois plus de mémoire pour les tampons. Le Neutron Converter prépare cet ordonnancement à l'avance.")
-        : loadingWhileComp ? "Le DMA charge la tuile suivante pendant que le NPU calcule : les deux travaillent en même temps."
-        : comp === null ? "Le NPU attend : la tuile suivante n'est pas encore chargée."
-        : "Le NPU calcule ; le tampon libre attend d'être rempli.";
+          ? "Le NPU a une toute petite mémoire : les données arrivent donc morceau par morceau. Le DMA est le livreur, le NPU le cuisinier. Avec un seul plateau, le livreur apporte un morceau, le cuisinier le traite, puis le livreur repart chercher le suivant : le cuisinier attend à chaque fois."
+          : "Le NPU a une toute petite mémoire : les données arrivent morceau par morceau. Le DMA est le livreur, le NPU le cuisinier. Avec deux plateaux, le livreur remplit le plateau 2 pendant que le cuisinier travaille sur le plateau 1, puis on échange (c'est le « ping-pong »).")
+        : t >= end ? (nbuf === 1 ? "Fini en " + end + " tops : le cuisinier (NPU) a passé " + (end - NT * CP) + " tops à attendre le livreur. Essayez « 2 plateaux »." : "Fini en " + end + " tops au lieu de " + sA[NT - 1].ce + " : les livraisons se font pendant que le NPU calcule, il n'attend presque jamais. Le prix : il faut de la place pour deux plateaux. Tout ce planning est préparé à l'avance sur le PC par le convertisseur.")
+        : loadingWhileComp ? "Le livreur (DMA) apporte le morceau suivant pendant que le NPU calcule : les deux travaillent en même temps."
+        : comp === null ? "Le NPU attend : le morceau suivant n'est pas encore arrivé."
+        : "Le NPU calcule ; le livreur attend qu'un plateau se libère.";
     }
     var bar0 = H("div", "na-bar", root);
-    toggle(bar0, ["2 tampons (ping-pong)", "1 seul tampon"], function (i) {
+    toggle(bar0, ["2 plateaux (ping-pong)", "1 seul plateau"], function (i) {
       nbuf = i === 0 ? 2 : 1; sched = nbuf === 2 ? sB : sA; end = drawTimeline(); player.setN(end);
     });
-    player = Player(root, end, render, 350, function (t) { return "Temps " + t; });
+    player = Player(root, end, render, 450, function (t) { return "Top " + t; });
     root.insertBefore(bar0, player.bar);
   }
 
@@ -575,15 +603,15 @@
     var sub = txt(g, 460, 260, "", 14, { fill: C.muted });
     var fused = false;
     var STEPS = {
-      no: [[null, "Sortie de la convolution : un tenseur de 64 × 64 × 16 en int8 = 64 Ko."],
-           ["w", 0, "Conv écrit son résultat en SRAM (64 Ko)."],
-           ["r", 1, "+ Biais relit ces 64 Ko…"],
-           ["w", 1, "…ajoute le biais et réécrit 64 Ko."],
-           ["r", 2, "ReLU relit encore 64 Ko…"],
-           ["w", 2, "…met les négatifs à zéro et écrit le résultat final. Total : 320 Ko déplacés pour une seule couche."]],
-      yes: [[null, "Même calcul, mais les trois opérations sont fusionnées : le biais et ReLU s'appliquent directement à l'accumulateur, dans les registres du NPU."],
-            ["c", 0, "Conv, + Biais et ReLU s'enchaînent sans quitter le NPU."],
-            ["w", 2, "Seul le résultat final est écrit en SRAM : 64 Ko au lieu de 320 Ko. Même nombre de MAC, 5 fois moins de trafic mémoire."]]
+      no: [[null, "Un NPU calcule vite, mais aller chercher ou ranger des données en mémoire (SRAM) prend du temps. Ici, 3 petites opérations s'enchaînent sur un bloc de 64 Ko. Sans fusion, c'est comme cuisiner en rangeant le plat au frigo après chaque étape."],
+           ["w", 0, "Conv calcule, puis range son résultat en mémoire : 64 Ko écrits."],
+           ["r", 1, "+ Biais doit aller le rechercher : 64 Ko relus…"],
+           ["w", 1, "…ajoute une valeur à chaque nombre, et range à nouveau : 64 Ko écrits."],
+           ["r", 2, "ReLU va encore le rechercher : 64 Ko relus…"],
+           ["w", 2, "…remplace les nombres négatifs par 0 et range le résultat final. Total : 320 Ko déplacés, alors que les calculs étaient très simples."]],
+      yes: [[null, "Même travail, mais les trois opérations sont « fusionnées » : on les fait à la suite, sans ranger entre deux, comme un cuisinier qui garde le plat sur son plan de travail."],
+            ["c", 0, "Conv, + Biais et ReLU s'enchaînent dans le NPU, sans passer par la mémoire."],
+            ["w", 2, "Seul le résultat final est rangé : 64 Ko au lieu de 320 Ko. Mêmes calculs, 5 fois moins d'allers-retours en mémoire, donc plus rapide."]]
     };
     var msg = H("div", "na-msg", root);
     var player;
@@ -600,7 +628,7 @@
       counter.textContent = "Trafic mémoire : " + moved + " Ko";
       counter.setAttribute("fill", moved > 64 ? C.warn : C.ok);
       memT.textContent = k ? (cur[0] === "w" ? "← 64 Ko écrits" : cur[0] === "r" ? "64 Ko relus →" : "") : "";
-      sub.textContent = fused ? "Avec fusion : 1 écriture" : "Sans fusion : 3 écritures + 2 lectures";
+      sub.textContent = fused ? "Avec fusion : 1 seul rangement en mémoire" : "Sans fusion : 3 rangements + 2 relectures";
       msg.textContent = cur[cur.length - 1];
     }
     var bar0 = H("div", "na-bar", root);

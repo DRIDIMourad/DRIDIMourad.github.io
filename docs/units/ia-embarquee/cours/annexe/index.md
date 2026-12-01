@@ -14,60 +14,85 @@
 
 <link rel="stylesheet" href="annexe.css">
 
-**Sur cette page :** des animations interactives pour voir le NPU travailler. Utilisez les boutons **Lecture**, **Suivant** et **Précédent** pour avancer à votre rythme. Les diapositives (en haut) reprennent les mêmes notions avec des exercices corrigés.
+**Sur cette page :** sept animations pour voir le NPU travailler, de la plus simple à la plus avancée. Appuyez sur **Lecture**, ou avancez pas à pas avec **Suivant** et **Précédent**. Lisez le texte sous l'animation : il explique ce qui se passe à chaque étape.
 
-## 1. Pourquoi un NPU : beaucoup de MAC en même temps
+!!! info "Petit vocabulaire"
+    - **Réseau de neurones** : le programme qui reconnaît une image. Il est fait de couches, et chaque couche fait énormément de petits calculs.
+    - **MAC** (multiplier puis additionner) : le petit calcul de base d'un réseau : `total = total + a × b`. Un réseau en fait des millions par image.
+    - **CPU** : le processeur « à tout faire » de la carte. **NPU** : un accélérateur spécialisé, qui ne sait faire que des réseaux de neurones, mais très vite.
+    - **Top d'horloge** : le rythme du circuit. À chaque top, chaque calculateur peut faire un calcul.
+    - **Mémoire (SRAM)** : là où sont rangées les données. Aller les chercher prend du temps.
+    - **int8** : un nombre entier rangé sur 1 octet (de −128 à 127).
 
-Un réseau de neurones, c'est surtout des **MAC** (multiplier puis accumuler : `acc = acc + a × b`). Un CPU en fait environ une par cycle d'horloge. Un NPU possède **une grille d'unités MAC** qui travaillent toutes au même cycle.
+## 1. Pourquoi un NPU ? Faire beaucoup de calculs en même temps
+
+!!! example "Pour comprendre"
+    Un supermarché avec une seule caisse ouverte, et le même supermarché avec 16 caisses. Chaque caissier ne va pas plus vite, mais 16 clients passent en même temps.
 
 <div class="npu-anim" data-anim="cpu-npu"></div>
 
-Sur la carte FRDM-MCXN947, MobileNet passe de **336 ms** sur le CPU à **12 ms** sur le NPU : environ 0,28 MAC par cycle contre 7,8.
+**À retenir :** le NPU ne fait pas chaque calcul plus vite que le CPU. Il en fait **beaucoup en même temps**. Sur la carte, la reconnaissance d'une image passe de **336 ms** (CPU seul) à **12 ms** (NPU).
 
-## 2. Le systolic array, cycle par cycle
+## 2. Le systolic array : passer les nombres de main en main
 
-Comment alimenter toutes ces MAC sans relire sans arrêt la mémoire ? Dans un **systolic array**, chaque valeur est lue **une seule fois**, puis elle **circule de voisin en voisin** dans la grille : les valeurs de A vont vers la droite, celles de B vers le bas. Chaque cellule (PE) fait une MAC par cycle et garde sa somme. Les données entrent **en biais** pour que `a[i][k]` et `b[k][j]` se rencontrent au bon moment dans le PE `(i, j)`.
+!!! example "Pour comprendre"
+    Imaginez une grille de 9 élèves. Des cartes avec des nombres arrivent par la gauche et par le haut. À chaque top, chaque élève multiplie les deux nombres qu'il tient, ajoute le résultat à son total, puis **passe** sa carte de gauche à son voisin de droite et sa carte du haut à son voisin du dessous. Personne ne retourne chercher de cartes : elles circulent toutes seules.
+
+L'animation calcule `C = A × B` avec deux tableaux de 3 × 3 nombres. Chaque case de la grille est un petit calculateur.
 
 <div class="npu-anim" data-anim="systolic"></div>
 
-!!! note "Et le NPU de la carte ?"
-    NXP ne décrit pas eIQ Neutron comme un systolic array : il **diffuse** un même vecteur d'entrée vers plusieurs unités de produit scalaire, et garde les sommes dans les unités (*output stationary*). L'idée de fond est la même : beaucoup de MAC en parallèle, et chaque donnée lue sert plusieurs fois. Le systolic array est utilisé par exemple dans les TPU de Google (grille de 256 × 256).
+**À retenir :** 27 calculs en 7 tops au lieu de 27, et chaque nombre n'est **lu qu'une fois** en mémoire puis réutilisé en passant de case en case. Lire la mémoire coûte cher : c'est ce qui rend le NPU rapide et économe.
 
-## 3. La quantification int8
+??? note "Pour aller plus loin : et le NPU de la carte ?"
+    NXP ne décrit pas son NPU eIQ Neutron comme un systolic array : il **envoie** la même donnée à plusieurs calculateurs à la fois au lieu de la faire passer de voisin en voisin. L'idée de fond est la même : beaucoup de calculs en parallèle, et chaque donnée lue sert plusieurs fois. Le systolic array est utilisé par exemple dans les TPU de Google (grille de 256 × 256).
 
-Le NPU ne calcule qu'en **entiers**. Chaque poids `x` (float32, 4 octets) est remplacé par un entier `q = round(x / S) + Z` sur 8 bits, avec une **échelle** `S` et un **zéro** `Z`. Changez le nombre de bits : avec peu de bits, l'erreur est visible ; en int8 (256 niveaux), elle devient minuscule.
+## 3. La quantification : arrondir les nombres
+
+!!! example "Pour comprendre"
+    Au supermarché, on peut arrondir les prix à l'euro près : 2,37 € devient 2 €. C'est plus simple à calculer, et on perd un peu de précision. Avec une règle plus finement graduée (au centime près), on ne perd presque rien.
+
+Le réseau est entraîné avec des nombres à virgule (4 octets chacun). Le NPU ne sait calculer qu'avec des **entiers**. On remplace donc chaque nombre par la graduation la plus proche sur une « règle » : c'est la **quantification**.
 
 <div class="npu-anim" data-anim="quantif"></div>
 
-Ce que l'int8 apporte : **4 fois moins de mémoire** et de trafic, des multiplieurs entiers **bien plus petits et sobres** qu'en virgule flottante. Les sommes restent sur 32 bits pour ne pas déborder.
+**À retenir :** en **int8** (8 bits, 256 graduations), l'erreur est minuscule et chaque nombre prend **1 octet au lieu de 4** : le modèle est 4 fois plus petit et le NPU peut le calculer.
 
-## 4. La conversion pour le NPU
+## 4. La conversion : préparer le réseau pour le NPU
 
-Du modèle entraîné sur le PC au NPU de la carte : quantification, puis **Neutron Converter**, qui regroupe tout ce que le NPU sait faire en un seul opérateur `NeutronGraph`. À l'étape 3, **cliquez une couche** pour la forcer sur le CPU (comme le *task mapping* du TP) et regardez le graphe se couper.
+!!! example "Pour comprendre"
+    Une recette écrite pour un grand chef doit être réécrite pour un robot de cuisine : on simplifie les quantités (l'arrondi), puis on regroupe tout ce que le robot sait faire en un seul programme. Ce qu'il ne sait pas faire, le cuisinier (le CPU) le fait à la main.
 
 <div class="npu-anim" data-anim="conversion"></div>
 
-## 5. La mémoire : le modèle du toit
+**À retenir :** le convertisseur met dans un seul **paquet** (le NeutronGraph) tout ce que le NPU sait faire. Plus le paquet est coupé en morceaux, plus le CPU et le NPU perdent de temps à se repasser le travail.
 
-Lire une donnée en mémoire coûte bien plus cher qu'une MAC. La performance atteignable est le **minimum** entre la puissance crête du NPU et `bande passante × intensité arithmétique` (nombre d'opérations par octet lu). Déplacez le curseur ou essayez les exemples.
+## 5. La mémoire : le NPU attend-il ses données ?
+
+!!! example "Pour comprendre"
+    Huit cuisiniers dans une cuisine, mais un seul livreur qui apporte un ingrédient à chaque fois. Si chaque ingrédient ne sert qu'à un plat, sept cuisiniers attendent les bras croisés. Si chaque ingrédient sert à huit plats, tout le monde travaille.
 
 <div class="npu-anim" data-anim="roofline"></div>
 
-## 6. Tiling et double buffering (ping-pong)
+**À retenir :** un NPU n'est rapide que si **chaque donnée apportée par la mémoire sert à beaucoup de calculs**. Sinon, il attend la mémoire.
 
-Une couche ne tient pas dans la petite **SRAM locale** du NPU. Le compilateur la **découpe en tuiles** que le **DMA** copie une par une. Avec **deux tampons**, le DMA charge la tuile suivante pendant que le NPU calcule la tuile courante. Comparez les deux modes.
+## 6. Le découpage en morceaux et les deux plateaux (ping-pong)
+
+!!! example "Pour comprendre"
+    Le NPU a une toute petite mémoire : il ne peut pas recevoir toutes les données d'un coup. On les découpe en **morceaux** (on dit « tuiles »). Un livreur, le **DMA**, les apporte un par un. Avec deux plateaux, il remplit le second pendant que le NPU travaille sur le premier.
 
 <div class="npu-anim" data-anim="tiling"></div>
 
-Contrairement au cache d'un CPU, cette SRAM locale (*scratchpad*) est gérée **par le compilateur** : tout est décidé à l'avance, sur le PC, par le Neutron Converter.
+**À retenir :** avec deux plateaux, le NPU n'attend presque plus. Tout ce planning (taille des morceaux, ordre des livraisons) est **préparé à l'avance sur le PC** par le convertisseur.
 
-## 7. La fusion d'opérateurs
+## 7. La fusion : ne pas ranger les données entre deux étapes
 
-Sans fusion, chaque opérateur écrit son résultat en mémoire et le suivant le relit. Avec fusion, `Conv`, `+ Biais` et `ReLU` s'enchaînent dans le NPU et seul le résultat final est écrit.
+!!! example "Pour comprendre"
+    Pour cuisiner, on peut couper les légumes, les ranger au frigo, les ressortir pour les assaisonner, les ranger, les ressortir pour les cuire… ou tout enchaîner sur le plan de travail. Le résultat est le même, mais la deuxième façon est bien plus rapide.
 
 <div class="npu-anim" data-anim="fusion"></div>
 
-Dans un fichier TFLite, c'est déjà le cas : l'opérateur `CONV_2D` porte son biais et son activation (visible dans Netron).
+**À retenir :** la **fusion** enchaîne plusieurs opérations dans le NPU sans repasser par la mémoire : mêmes calculs, beaucoup moins d'allers-retours.
 
 ## Contenu des diapositives
 
