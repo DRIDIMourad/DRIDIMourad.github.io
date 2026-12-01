@@ -104,6 +104,9 @@ nav:
           - Cours:
               - units/ia-embarque-e4fe/cours/index.md
               - "Cours : du réseau de neurones au NPU de la carte MCX N": units/ia-embarque-e4fe/cours/cours1/index.md
+          - TPs:
+              - units/ia-embarque-e4fe/tp/index.md
+              - "TP1 : Architectures NPU, de MobileNet à votre propre modèle": units/ia-embarque-e4fe/tp/tp1/index.md
       - "3R-TR1 · Physique pour la transition énergétique":
           - units/3r-tr1/index.md
           - Cours:
