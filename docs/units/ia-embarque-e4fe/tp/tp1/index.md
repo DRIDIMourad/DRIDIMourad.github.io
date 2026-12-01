@@ -1,5 +1,12 @@
 # TP1 : Architectures NPU, de MobileNet à votre propre modèle (FRDM-MCXN947)
 
+[:material-microsoft-powerpoint: Télécharger les diapositives (PowerPoint)](TP1-E4FE-architectures-NPU.pptx){ .md-button .md-button--primary } [:material-file-pdf-box: Version PDF](TP1-E4FE-architectures-NPU.pdf){ .md-button }
+
+??? note "Voir les diapositives ici"
+    <object data="TP1-E4FE-architectures-NPU.pdf" type="application/pdf" width="100%" style="aspect-ratio: 16 / 9; min-height: 420px;">
+      <p>Votre navigateur ne peut pas afficher le PDF ici. <a href="TP1-E4FE-architectures-NPU.pdf">Ouvrir les diapositives</a>.</p>
+    </object>
+
 
 ## Objectifs, matériel et déroulé
 
