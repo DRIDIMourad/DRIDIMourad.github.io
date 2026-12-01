@@ -25,7 +25,7 @@ Ce cours est fait pour être lu **avec le [TP1 : Architectures NPU, de MobileNet
 | 8 | Entraîner un modèle avec eIQ Toolkit | Entraîner son modèle de fleurs |
 | 9 | Convertir le modèle pour le NPU Neutron | Produire le `.tflite` pour le NPU |
 | 10 | Visualiser le réseau | Vérifier le modèle avant de flasher |
-| 11 | Exécuter sur la carte | Flasher, lire le résultat, mesurer |
+| 11 | Exécuter sur la carte | Changer la photo, flasher, lire le résultat, mesurer |
 | 12 | À retenir, testez-vous, glossaire | Réviser |
 
 **Matériel et logiciels :** carte FRDM-MCXN947 et son câble USB-C, MCUXpresso IDE avec le SDK de la carte (version **2.14.0** dans nos essais), eIQ Toolkit (version **1.17**), Netron ([netron.app](https://netron.app)).
@@ -507,14 +507,70 @@ On part de l'exemple **`tflm_label_image`** du SDK, qui fonctionne déjà, et on
 MODEL_Init()            charge le modèle, réserve la mémoire de travail (tensor arena)
 boucle :
     IMAGE_GetImage()     copie l'image dans l'entrée du modèle
-    MODEL_ConvertInput() pixels 0..255 -> int8 (pixel - 128)
+    MODEL_ConvertInput() pixels 0..255 -> int8 (on retire environ 128)
     MODEL_RunInference() exécute le graphe : NPU pour le NeutronGraph, CPU pour le reste
     MODEL_ProcessOutput() lit les scores, affiche la classe gagnante et le temps
 ```
 
 C'est **TensorFlow Lite Micro** qui exécute le modèle sur le Cortex-M33. Quand il rencontre le `NeutronGraph`, il le confie au NPU par le pilote Neutron.
 
-**11.2 Les quatre choses à changer pour son propre modèle**
+**11.2 Changer la photo à classer (projet MobileNet)**
+
+Premier essai à faire avec l'exemple `tflm_label_image` tel quel (le MobileNet de NXP, 1 001 classes ImageNet) : lui donner **votre** photo. L'image n'est pas lue depuis un fichier au démarrage : elle est **compilée dans le programme**, sous forme d'un tableau C dans `source/image/image_data.h`. Changer de photo, c'est donc **régénérer ce fichier et recompiler**.
+
+**Ce que la carte attend.** Le programme ne redimensionne rien : il copie les octets tels quels dans l'entrée du modèle. L'image doit faire exactement **128 × 128 pixels**, **3 couleurs RGB**, soit **128 × 128 × 3 = 49 152 octets**.
+
+*Étape 1 — Choisir une photo.* Un objet qui fait partie des classes ImageNet (liste dans `labels.h`) : `banana`, `coffee mug`, `pizza`, `laptop`… L'objet doit **remplir l'essentiel du cadre**.
+
+*Étape 2 — La convertir en `image_data.h`.* Dans un dossier `tools/` du projet, placer la photo et le script `img2c.py`. Il fait le même prétraitement qu'à l'entraînement : carré centré, 128 × 128, conversion BGR → RGB (OpenCV lit les images en BGR).
+
+```python
+# img2c.py : convertit une photo en image_data.h pour tflm_label_image
+# Usage : python img2c.py pizza.jpg pizza
+import sys
+import cv2
+
+src = sys.argv[1]
+name = sys.argv[2] if len(sys.argv) > 2 else "mon_image"
+
+img = cv2.imread(src)                         # lit en BGR
+h, w = img.shape[:2]
+c = min(h, w)                                 # carré centré : on coupe les bords
+img = img[(h - c) // 2:(h - c) // 2 + c, (w - c) // 2:(w - c) // 2 + c]
+img = cv2.resize(img, (128, 128), interpolation=cv2.INTER_AREA)
+img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)    # le modèle attend du RGB
+
+with open("image_data.h", "w") as f:
+    f.write('#define STATIC_IMAGE_NAME "%s"\n' % name)
+    f.write("static const uint8_t image_data[] = {\n")
+    img.tofile(f, ", ", "0x%02X")
+    f.write("\n};\n")
+print("image_data.h écrit :", img.shape, "=", img.size, "octets")
+```
+
+Dans MCUXpresso : clic droit sur `tools/` → **Show in Local Terminal → Git Bash**, installer une fois `python -m pip install opencv-python numpy`, puis lancer `python img2c.py pizza.jpg pizza`. Le script doit afficher **`(128, 128, 3) = 49152 octets`**.
+
+![Conversion d'une photo avec img2c.py](../../../ia-embarquee/tp/tp1/img/11_img2c.png)
+
+*Figure 23 — La conversion : chaque image donne bien 49 152 octets.*
+
+*Étape 3 — Remplacer, recompiler, tester.*
+
+1. Garder l'original : renommer `source/image/image_data.h` en `image_data_stopwatch.h`.
+2. Copier le nouveau `image_data.h` dans `source/image/`, puis clic droit sur le projet → **Refresh** (F5).
+3. **Build**, puis **Debug** → **Resume**.
+4. Lire la ligne `Detected: ...` dans le terminal série.
+
+![Résultat avec une photo de pizza](../../../ia-embarquee/tp/tp1/img/12_pizza.png)
+
+*Figure 24 — La nouvelle image dans `source/image` et le résultat : pizza (96 %) en 12 ms.*
+
+!!! tip "« No label detected (0%) » ?"
+    Aucune classe ne dépasse le seuil d'affichage (`DETECTION_TRESHOLD`, 23 % dans `source/demo_config.h`). Baissez-le à 5 et recompilez pour voir quand même la meilleure classe. Souvent, c'est que l'objet est trop petit dans l'image ou qu'il n'existe pas dans ImageNet.
+
+**À observer :** le temps d'inférence **ne change pas** d'une photo à l'autre, car le réseau fait toujours les mêmes calculs. Seuls la classe et le score changent. Pour tester plusieurs photos sans recompiler à chaque fois, le TP met plusieurs images dans le même fichier et les parcourt avec une boucle `for`.
+
+**11.3 Les quatre choses à changer pour son propre modèle**
 
 | Fichier | Ce qu'il contient | Ce qu'il faut faire |
 | --- | --- | --- |
@@ -534,7 +590,7 @@ s_microOpResolver.AddCustom(tflite::GetString_NEUTRON_GRAPH(),
                             tflite::Register_NEUTRON_GRAPH());
 ```
 
-**11.3 Compiler, flasher, lire le résultat**
+**11.4 Compiler, flasher, lire le résultat**
 
 1. **Build** (marteau) : vérifier `0 errors` et regarder le **résumé mémoire** (Flash et SRAM).
 2. **Debug** avec la sonde **MCU-Link** (LinkServer), puis **Resume** (F8).
@@ -542,13 +598,13 @@ s_microOpResolver.AddCustom(tflite::GetString_NEUTRON_GRAPH(),
 
 ![Résumé mémoire de compilation](../../../ia-embarquee/tp/tp1/img/04_build.png)
 
-*Figure 23 — Le résumé mémoire : le modèle occupe près de la moitié d'une banque de Flash, la tensor arena une bonne part de la SRAM.*
+*Figure 25 — Le résumé mémoire : le modèle occupe près de la moitié d'une banque de Flash, la tensor arena une bonne part de la SRAM.*
 
 ![Résultat sur la carte](../../../ia-embarquee/tp/tp2/img/09_resultat_carte.png)
 
-*Figure 24 — Le modèle entraîné dans eIQ Portal tourne sur la carte : tournesol (80 %) en 16 ms.*
+*Figure 26 — Le modèle entraîné dans eIQ Portal tourne sur la carte : tournesol (80 %) en 16 ms.*
 
-**11.4 Les mesures de référence**
+**11.5 Les mesures de référence**
 
 | Modèle | Exécution | Temps d'inférence | Résultat |
 | --- | --- | --- | --- |
@@ -562,7 +618,7 @@ Ce qu'on en retient :
 - le temps **ne dépend pas de l'image** : le réseau fait toujours les mêmes calculs ;
 - pour comparer deux essais, garder la **même configuration** de compilation (Debug contre Debug) et faire **plusieurs mesures**.
 
-**11.5 Quand ça ne marche pas**
+**11.6 Quand ça ne marche pas**
 
 | Symptôme | Cause probable | Solution |
 | --- | --- | --- |
