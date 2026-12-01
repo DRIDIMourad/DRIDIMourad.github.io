@@ -101,6 +101,9 @@ nav:
           - "Livre animé 3D": units/ia-embarquee/livre-3d/index.md
       - "IA embarqué (E4FE)":
           - units/ia-embarque-e4fe/index.md
+          - Cours:
+              - units/ia-embarque-e4fe/cours/index.md
+              - "Cours : du réseau de neurones au NPU de la carte MCX N": units/ia-embarque-e4fe/cours/cours1/index.md
       - "3R-TR1 · Physique pour la transition énergétique":
           - units/3r-tr1/index.md
           - Cours:
