@@ -44,7 +44,7 @@ extra_javascript:
 
 extra:
   # Code donné par Google Search Console (méthode « Balise HTML »), à coller entre les guillemets
-  google_site_verification: ""
+  google_site_verification: "hykTjE1JFsxmPYrzCrdgWr80IA7YLluGxxXo-pwUGec"
   social:
     - icon: fontawesome/brands/google-scholar
       link: https://scholar.google.com/citations?user=CFmoyZIAAAAJ&hl=fr
