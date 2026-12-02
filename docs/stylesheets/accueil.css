@@ -4,7 +4,11 @@
    seuls les survols réagissent (couleur, halo). */
 
 body:has(.accueil) {
-  background: #04040a;
+  /* Couleurs plus calmes que sur le reste du site : orange adouci, tons sable */
+  --orange: #d08a4e;
+  --orange-clair: #dba87a;
+  --orange-fonce: #9c5f33;
+  background: #05050a;
   --md-default-fg-color: rgba(255, 255, 255, .9);
   --md-default-fg-color--light: rgba(255, 255, 255, .65);
   --md-default-fg-color--lighter: rgba(255, 255, 255, .35);
@@ -22,7 +26,7 @@ body:has(.accueil) .md-main { background: transparent; }
 body:has(.accueil) .md-header {
   background: rgba(4, 4, 10, .55);
   background-image: none;
-  border-bottom: 1px solid rgba(249, 115, 22, .45);
+  border-bottom: 1px solid rgba(208, 138, 78, .45);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
@@ -36,8 +40,8 @@ body:has(.accueil) .md-header {
 .cosmos__nebuleuse {
   position: absolute; inset: -10%;
   background:
-    radial-gradient(ellipse 45% 35% at 78% 28%, rgba(249, 115, 22, .16), transparent 70%),
-    radial-gradient(ellipse 35% 30% at 15% 80%, rgba(194, 65, 12, .14), transparent 70%),
+    radial-gradient(ellipse 45% 35% at 78% 28%, rgba(208, 138, 78, .16), transparent 70%),
+    radial-gradient(ellipse 35% 30% at 15% 80%, rgba(156, 95, 51, .14), transparent 70%),
     radial-gradient(ellipse 40% 25% at 50% 110%, rgba(88, 60, 160, .12), transparent 70%);
 }
 body:has(.accueil) .md-main,
@@ -52,8 +56,8 @@ body:has(.accueil) .md-footer { position: relative; z-index: 1; }
   padding: .55rem .35rem;
   border-radius: 1.6rem;
   background: rgba(12, 12, 18, .72);
-  border: 1px solid rgba(249, 115, 22, .35);
-  box-shadow: 0 0 30px rgba(249, 115, 22, .12), inset 0 0 18px rgba(249, 115, 22, .05);
+  border: 1px solid rgba(208, 138, 78, .35);
+  box-shadow: 0 0 30px rgba(208, 138, 78, .12), inset 0 0 18px rgba(208, 138, 78, .05);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
@@ -67,11 +71,11 @@ body:has(.accueil) .md-footer { position: relative; z-index: 1; }
 .rail__icone { display: inline-flex; transition: transform .25s ease, filter .25s ease; }
 .rail__icone svg { width: 1.3rem; height: 1.3rem; fill: currentColor; }
 .rail__texte { font-size: .52rem; font-weight: 600; line-height: 1.15; letter-spacing: .02em; }
-.rail__lien:hover, .rail__lien:focus-visible { color: var(--orange-clair); background: rgba(249, 115, 22, .12); }
-.rail__lien:hover .rail__icone { transform: translateY(-2px) scale(1.12); filter: drop-shadow(0 0 6px rgba(249, 115, 22, .8)); }
+.rail__lien:hover, .rail__lien:focus-visible { color: var(--orange-clair); background: rgba(208, 138, 78, .12); }
+.rail__lien:hover .rail__icone { transform: translateY(-2px) scale(1.12); filter: drop-shadow(0 0 6px rgba(208, 138, 78, .8)); }
 .rail__lien--actif { color: #000; background: var(--orange); }
 .rail__lien--actif:hover { color: #000; background: var(--orange-clair); }
-.rail__trait { height: 1px; margin: .3rem .6rem; background: rgba(249, 115, 22, .35); }
+.rail__trait { height: 1px; margin: .3rem .6rem; background: rgba(208, 138, 78, .35); }
 
 /* Le contenu laisse la place à la barre */
 body:has(.accueil) .md-grid { max-width: 76rem; }
@@ -94,9 +98,8 @@ body:has(.accueil) .md-grid { max-width: 76rem; }
 }
 .md-typeset .accueil__nom {
   margin: .3rem 0 .4rem; font-size: 2.8rem; line-height: 1.05; font-weight: 800; color: #fff;
-  text-shadow: 0 0 30px rgba(249, 115, 22, .25);
 }
-.md-typeset .accueil__nom::after { width: 4rem; box-shadow: 0 0 12px var(--orange); }
+.md-typeset .accueil__nom::after { width: 4rem; }
 .accueil__nom span { color: var(--orange); }
 .accueil__domaines {
   margin: .5rem 0 .2rem; font-size: .78rem; font-weight: 500; letter-spacing: .02em;
@@ -104,9 +107,12 @@ body:has(.accueil) .md-grid { max-width: 76rem; }
 }
 .accueil__domaines span { color: var(--orange-clair); padding: 0 .3rem; }
 .accueil__bio { font-size: .8rem; }
+.accueil__bio .admonition.info { border-color: var(--orange); }
+.accueil__bio .info > .admonition-title { background-color: rgba(208, 138, 78, .12); }
+.accueil__bio .info > .admonition-title::before { background-color: var(--orange); }
 .accueil__bio .admonition {
   background: rgba(10, 10, 16, .7); font-size: .75rem;
-  box-shadow: 0 0 0 1px rgba(249, 115, 22, .25), 0 8px 24px rgba(0, 0, 0, .4);
+  box-shadow: 0 0 0 1px rgba(208, 138, 78, .25), 0 8px 24px rgba(0, 0, 0, .4);
 }
 .accueil__actions { display: flex; flex-wrap: wrap; gap: .6rem; }
 .accueil__actions .md-button { margin: 0; }
@@ -118,27 +124,33 @@ body:has(.accueil) .md-grid { max-width: 76rem; }
   --p: calc(var(--s) * .1);           /* diamètre d'une planète */
   position: relative; width: var(--s); height: var(--s);
 }
-/* Le soleil : un point de lumière orange et sa couronne de rayons, fixes */
-.systeme__soleil {
+/* Au centre : un livre ouvert portant une carte électronique, fixe et sans éclat */
+.systeme__livre {
   position: absolute; left: 50%; top: 50%;
-  width: calc(var(--s) * .13); height: calc(var(--s) * .13);
+  width: calc(var(--s) * .24); height: auto;
+  transform: translate(-50%, -50%); overflow: visible;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .55));
+}
+.systeme::before {              /* halo très discret derrière le livre */
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: calc(var(--s) * .34); height: calc(var(--s) * .34);
   transform: translate(-50%, -50%); border-radius: 50%;
-  background: radial-gradient(circle at 40% 38%, #fff7ed 0 12%, #fdba74 30%, var(--orange) 58%, var(--orange-fonce) 100%);
-  box-shadow: 0 0 20px 4px rgba(249, 115, 22, .6), 0 0 70px 20px rgba(249, 115, 22, .22);
+  background: radial-gradient(circle, rgba(208, 138, 78, .10), transparent 70%);
 }
-.systeme__soleil::before {      /* couronne de rayons */
-  content: ""; position: absolute; inset: -55%; border-radius: 50%; z-index: -1;
-  background: repeating-conic-gradient(from 0deg, rgba(251, 146, 60, .25) 0 2deg, transparent 2deg 15deg);
-  -webkit-mask: radial-gradient(circle, transparent 34%, #000 36%, transparent 70%);
-  mask: radial-gradient(circle, transparent 34%, #000 36%, transparent 70%);
-}
+.systeme__livre .couverture { fill: #1a1712; stroke: var(--orange-fonce); stroke-width: 1.4; }
+.systeme__livre .page { fill: #15151c; stroke: var(--orange-clair); stroke-width: 1.4; stroke-linejoin: round; }
+.systeme__livre .lignes { fill: none; stroke: rgba(219, 168, 122, .45); stroke-width: 1.2; stroke-linecap: round; }
+.systeme__livre .dos { fill: none; stroke: var(--orange-clair); stroke-width: 1.4; }
+.systeme__livre .carte { fill: #1a1712; stroke: var(--orange-fonce); stroke-width: 1.2; }
+.systeme__livre .puce { fill: none; stroke: var(--orange-clair); stroke-width: 1.2; }
+.systeme__livre .coeur { fill: var(--orange); }
 
 /* Photo classique, en haut à gauche à côté du nom */
 .accueil__entete { display: flex; align-items: center; gap: 1.3rem; }
 .md-typeset .accueil__photo {
   flex: none; width: 7.5rem; height: 7.5rem; border-radius: 50%; object-fit: cover;
   border: 3px solid var(--orange);
-  box-shadow: 0 0 0 6px rgba(249, 115, 22, .15), 0 0 30px rgba(249, 115, 22, .35);
+  box-shadow: 0 0 0 5px rgba(208, 138, 78, .12);
 }
 
 .orbite { position: absolute; inset: 0; pointer-events: none; }
@@ -146,7 +158,7 @@ body:has(.accueil) .md-grid { max-width: 76rem; }
   content: ""; position: absolute; left: 50%; top: 50%;
   width: calc(var(--r) * 2); height: calc(var(--r) * 2);
   transform: translate(-50%, -50%); border-radius: 50%;
-  border: 1px dashed rgba(249, 115, 22, .28);
+  border: 1px dashed rgba(208, 138, 78, .28);
 }
 .orbite--1 { --r: calc(var(--s) * .235); }
 .orbite--2 { --r: calc(var(--s) * .345); }
@@ -162,8 +174,8 @@ body:has(.accueil) .md-grid { max-width: 76rem; }
   position: relative; display: flex; align-items: center; justify-content: center;
   width: 100%; height: 100%; border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #2a2a33, #0b0b10 70%);
-  border: 1.5px solid rgba(249, 115, 22, .7);
-  box-shadow: 0 0 10px rgba(249, 115, 22, .25);
+  border: 1.5px solid rgba(208, 138, 78, .7);
+  box-shadow: none;
   transition: box-shadow .25s ease, border-color .25s ease, background .25s ease;
 }
 .md-typeset .planete .icone { width: 62%; height: 62%; transition: transform .25s ease; }
@@ -174,8 +186,8 @@ body:has(.accueil) .md-grid { max-width: 76rem; }
   transition: color .2s ease;
 }
 .planete:hover .planete__corps, .planete:focus-visible .planete__corps {
-  border-color: #fff; background: radial-gradient(circle at 35% 30%, #4a2a12, #120a05 70%);
-  box-shadow: 0 0 0 4px rgba(249, 115, 22, .25), 0 0 26px rgba(249, 115, 22, .9);
+  border-color: #fff; background: radial-gradient(circle at 35% 30%, #3a2a1c, #100c08 70%);
+  box-shadow: 0 0 0 4px rgba(208, 138, 78, .25), 0 0 26px rgba(208, 138, 78, .9);
 }
 .planete:hover .icone, .planete:focus-visible .icone { transform: scale(1.08); }
 .planete:hover .planete__nom, .planete:focus-visible .planete__nom { color: var(--orange-clair); }
@@ -204,15 +216,15 @@ body:has(.accueil) .md-grid { max-width: 76rem; }
 .fiche {
   position: relative; display: flex; flex-direction: column;
   padding: 1rem 1.1rem; border-radius: 1rem; color: var(--orange-clair);
-  background: linear-gradient(160deg, rgba(255, 255, 255, .05), rgba(249, 115, 22, .04));
-  border: 1px solid rgba(249, 115, 22, .22);
+  background: linear-gradient(160deg, rgba(255, 255, 255, .05), rgba(208, 138, 78, .04));
+  border: 1px solid rgba(208, 138, 78, .22);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   scroll-margin-top: 5rem;
   transition: border-color .2s ease;
 }
-.fiche:hover { border-color: rgba(249, 115, 22, .6); }
-.fiche:target { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(249, 115, 22, .3); }
+.fiche:hover { border-color: rgba(208, 138, 78, .6); }
+.fiche:target { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(208, 138, 78, .3); }
 .md-typeset .fiche__icone { flex: none; width: 2.6rem; height: 2.6rem; margin-bottom: .5rem; }
 .md-typeset .fiche h3 { margin: 0 0 .3rem; font-size: .9rem; color: #fff; }
 .md-typeset .fiche p { margin: 0 0 .6rem; font-size: .72rem; color: var(--md-default-fg-color--light); flex: 1; }

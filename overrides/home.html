@@ -79,7 +79,19 @@
       </div>
 
       <div class="systeme" role="group" aria-label="Mes thèmes de recherche et d'enseignement, en orbite">
-        <div class="systeme__soleil" aria-hidden="true"></div>
+        <svg class="systeme__livre" viewBox="0 0 120 92" aria-hidden="true" focusable="false">
+          <!-- Un livre ouvert (l'enseignement) et, sur la page de droite, une carte et sa puce (l'embarqué) -->
+          <path class="couverture" d="M4 22 V84 C24 78 44 78 60 87 C76 78 96 78 116 84 V22 C96 17 76 17 60 25 C44 17 24 17 4 22 Z"/>
+          <path class="page" d="M60 24 C46 15 26 13 10 17 V77 C26 73 46 74 60 82 Z"/>
+          <path class="page" d="M60 24 C74 15 94 13 110 17 V77 C94 73 74 74 60 82 Z"/>
+          <path class="lignes" d="M18 28 C30 25 42 26 52 30 M18 37 C30 34 42 35 52 39 M18 46 C30 43 42 44 52 48 M18 55 C28 52 36 53 44 56"/>
+          <rect class="carte" x="68" y="28" width="34" height="34" rx="3"/>
+          <rect class="puce" x="78" y="38" width="14" height="14" rx="2"/>
+          <rect class="coeur" x="82" y="42" width="6" height="6" rx="1"/>
+          <path class="lignes" d="M80 34v4M85 34v4M90 34v4M80 52v4M85 52v4M90 52v4M74 41h4M74 46h4M92 41h4M92 46h4"/>
+          <circle class="coeur" cx="72" cy="58" r="1.4"/>
+          <path class="dos" d="M60 24 V82"/>
+        </svg>
         {% for n in [1, 2, 3] %}
           <div class="orbite orbite--{{ n }}">
             {% for id, titre, desc, lien, orbite, angle, court in themes if orbite == n %}
