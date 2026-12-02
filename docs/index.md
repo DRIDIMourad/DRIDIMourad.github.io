@@ -1,6 +1,7 @@
 ---
 template: home.html
 title: Accueil
+description: "Mourad Dridi, enseignant-chercheur à ESIEE Paris (Université Gustave Eiffel) et au LIGM : systèmes temps réel, IA embarquée, architectures NPU, GPU et NoC. Recherche, cours, TD et TP."
 hide:
   - navigation
   - toc
