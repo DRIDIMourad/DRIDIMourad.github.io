@@ -1,6 +1,6 @@
 site_name: Mourad DRIDI
 site_url: https://dridimourad.github.io/
-site_description: Mourad DRIDI, enseignant-chercheur à ESIEE Paris (DISC) et au LIGM (équipe LRT)
+site_description: Mourad Dridi, enseignant-chercheur à ESIEE Paris (DISC) et au LIGM (équipe LRT)
 copyright: © Mourad DRIDI
 
 theme:
@@ -43,6 +43,8 @@ extra_javascript:
   - javascripts/sections.js
 
 extra:
+  # Code donné par Google Search Console (méthode « Balise HTML »), à coller entre les guillemets
+  google_site_verification: ""
   social:
     - icon: fontawesome/brands/google-scholar
       link: https://scholar.google.com/citations?user=CFmoyZIAAAAJ&hl=fr

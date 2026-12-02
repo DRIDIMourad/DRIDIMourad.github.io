@@ -33,6 +33,45 @@
   ("embarque", "Systèmes embarqués", "Cartes, capteurs et FreeRTOS : de la LED qui clignote à la flotte de drones.", "units/ia-embarquee/td/td1/", 3, 270, "Embarqué"),
 ] %}
 
+{#- Référencement Google : titre de l'onglet, données structurées (Person) et vérification Search Console -#}
+{% block htmltitle %}
+  <title>Mourad Dridi · Enseignant-chercheur à ESIEE Paris et au LIGM</title>
+{% endblock %}
+
+{% block extrahead %}
+  {{ super() }}
+  {% if config.extra.google_site_verification %}
+  <meta name="google-site-verification" content="{{ config.extra.google_site_verification }}">
+  {% endif %}
+  <meta property="og:type" content="profile">
+  <meta property="og:title" content="Mourad Dridi · Enseignant-chercheur à ESIEE Paris et au LIGM">
+  <meta property="og:description" content="{{ page.meta.description | d(config.site_description) | e }}">
+  <meta property="og:url" content="{{ config.site_url }}">
+  <meta property="og:image" content="{{ config.site_url }}assets/photo.PNG">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Mourad Dridi",
+    "alternateName": "Mourad DRIDI",
+    "url": "{{ config.site_url }}",
+    "image": "{{ config.site_url }}assets/photo.PNG",
+    "jobTitle": "Enseignant-chercheur",
+    "worksFor": [
+      {"@type": "CollegeOrUniversity", "name": "ESIEE Paris", "url": "https://www.esiee.fr"},
+      {"@type": "CollegeOrUniversity", "name": "Université Gustave Eiffel", "url": "https://www.univ-gustave-eiffel.fr"}
+    ],
+    "affiliation": {"@type": "ResearchOrganization", "name": "Laboratoire d'Informatique Gaspard-Monge (LIGM)", "url": "https://ligm.univ-eiffel.fr"},
+    "knowsAbout": ["Systèmes temps réel", "IA embarquée", "Architectures NPU", "GPU", "Network on Chip", "Ordonnancement"],
+    "sameAs": [
+      {%- for s in config.extra.social if s.link.startswith("http") %}
+      "{{ s.link }}"{{ "," if not loop.last }}
+      {%- endfor %}
+    ]
+  }
+  </script>
+{% endblock %}
+
 {#- Pas d'onglets horizontaux : ciel étoilé + barre verticale à la place -#}
 {% block tabs %}
   {% include "partials/icones-espace.html" %}
