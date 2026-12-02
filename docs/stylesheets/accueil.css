@@ -1,5 +1,7 @@
 /* ===== Page d'accueil spatiale (template overrides/home.html) =====
-   Toujours sombre, quel que soit le mode clair/sombre : c'est l'espace. */
+   Toujours sombre, quel que soit le mode clair/sombre : c'est l'espace.
+   Volontairement sobre : décor fixe, aucune animation en boucle ;
+   seuls les survols réagissent (couleur, halo). */
 
 body:has(.accueil) {
   background: #04040a;
@@ -37,9 +39,7 @@ body:has(.accueil) .md-header {
     radial-gradient(ellipse 45% 35% at 78% 28%, rgba(249, 115, 22, .16), transparent 70%),
     radial-gradient(ellipse 35% 30% at 15% 80%, rgba(194, 65, 12, .14), transparent 70%),
     radial-gradient(ellipse 40% 25% at 50% 110%, rgba(88, 60, 160, .12), transparent 70%);
-  animation: derive 60s ease-in-out infinite alternate;
 }
-@keyframes derive { to { transform: translate(-3%, 2%) scale(1.06); } }
 body:has(.accueil) .md-main,
 body:has(.accueil) .md-footer { position: relative; z-index: 1; }
 
@@ -98,16 +98,11 @@ body:has(.accueil) .md-grid { max-width: 76rem; }
 }
 .md-typeset .accueil__nom::after { width: 4rem; box-shadow: 0 0 12px var(--orange); }
 .accueil__nom span { color: var(--orange); }
-.accueil__console {
-  display: inline-block; margin: .4rem 0 .6rem; padding: .35rem .8rem;
-  font-family: var(--md-code-font-family); font-size: .75rem;
-  background: rgba(0, 0, 0, .55); border: 1px solid rgba(249, 115, 22, .3); border-radius: .5rem;
-  color: rgba(255, 255, 255, .85);
+.accueil__domaines {
+  margin: .5rem 0 .2rem; font-size: .78rem; font-weight: 500; letter-spacing: .02em;
+  color: rgba(255, 255, 255, .7);
 }
-.accueil__invite { color: var(--orange); }
-.accueil__cible { color: var(--orange-clair); }
-.accueil__curseur { color: var(--orange); animation: clignote 1s steps(1) infinite; }
-@keyframes clignote { 50% { opacity: 0; } }
+.accueil__domaines span { color: var(--orange-clair); padding: 0 .3rem; }
 .accueil__bio { font-size: .8rem; }
 .accueil__bio .admonition {
   background: rgba(10, 10, 16, .7); font-size: .75rem;
@@ -123,24 +118,19 @@ body:has(.accueil) .md-grid { max-width: 76rem; }
   --p: calc(var(--s) * .1);           /* diamètre d'une planète */
   position: relative; width: var(--s); height: var(--s);
 }
-/* Le soleil : un point de lumière orange, sa couronne tourne lentement */
+/* Le soleil : un point de lumière orange et sa couronne de rayons, fixes */
 .systeme__soleil {
   position: absolute; left: 50%; top: 50%;
   width: calc(var(--s) * .13); height: calc(var(--s) * .13);
   transform: translate(-50%, -50%); border-radius: 50%;
   background: radial-gradient(circle at 40% 38%, #fff7ed 0 12%, #fdba74 30%, var(--orange) 58%, var(--orange-fonce) 100%);
-  box-shadow: 0 0 25px 6px rgba(249, 115, 22, .75), 0 0 80px 25px rgba(249, 115, 22, .3), 0 0 160px 60px rgba(249, 115, 22, .12);
-  animation: pulse 5s ease-in-out infinite;
+  box-shadow: 0 0 20px 4px rgba(249, 115, 22, .6), 0 0 70px 20px rgba(249, 115, 22, .22);
 }
 .systeme__soleil::before {      /* couronne de rayons */
   content: ""; position: absolute; inset: -55%; border-radius: 50%; z-index: -1;
-  background: repeating-conic-gradient(from 0deg, rgba(251, 146, 60, .35) 0 2deg, transparent 2deg 15deg);
+  background: repeating-conic-gradient(from 0deg, rgba(251, 146, 60, .25) 0 2deg, transparent 2deg 15deg);
   -webkit-mask: radial-gradient(circle, transparent 34%, #000 36%, transparent 70%);
   mask: radial-gradient(circle, transparent 34%, #000 36%, transparent 70%);
-  animation: tourne 40s linear infinite;
-}
-@keyframes pulse {
-  50% { box-shadow: 0 0 35px 10px rgba(251, 146, 60, .9), 0 0 100px 35px rgba(249, 115, 22, .35), 0 0 180px 70px rgba(249, 115, 22, .15); }
 }
 
 /* Photo classique, en haut à gauche à côté du nom */
@@ -151,18 +141,16 @@ body:has(.accueil) .md-grid { max-width: 76rem; }
   box-shadow: 0 0 0 6px rgba(249, 115, 22, .15), 0 0 30px rgba(249, 115, 22, .35);
 }
 
-.orbite { position: absolute; inset: 0; animation: tourne var(--t) linear infinite; pointer-events: none; }
+.orbite { position: absolute; inset: 0; pointer-events: none; }
 .orbite::before {               /* l'anneau de l'orbite */
   content: ""; position: absolute; left: 50%; top: 50%;
   width: calc(var(--r) * 2); height: calc(var(--r) * 2);
   transform: translate(-50%, -50%); border-radius: 50%;
   border: 1px dashed rgba(249, 115, 22, .28);
 }
-.orbite { --t: 120s; }   /* même période pour tous : les noms ne se croisent jamais */
 .orbite--1 { --r: calc(var(--s) * .235); }
 .orbite--2 { --r: calc(var(--s) * .345); }
 .orbite--3 { --r: calc(var(--s) * .45); }
-@keyframes tourne { to { transform: rotate(360deg); } }
 
 .planete {
   position: absolute; left: 50%; top: 50%;
@@ -170,14 +158,12 @@ body:has(.accueil) .md-grid { max-width: 76rem; }
   transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a)));
   pointer-events: auto; color: var(--orange-clair);
 }
-/* Le corps tourne en sens inverse de l'orbite : l'icône reste droite */
 .planete__corps {
   position: relative; display: flex; align-items: center; justify-content: center;
   width: 100%; height: 100%; border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #2a2a33, #0b0b10 70%);
   border: 1.5px solid rgba(249, 115, 22, .7);
-  box-shadow: 0 0 14px rgba(249, 115, 22, .35);
-  animation: tourne var(--t) linear infinite reverse;
+  box-shadow: 0 0 10px rgba(249, 115, 22, .25);
   transition: box-shadow .25s ease, border-color .25s ease, background .25s ease;
 }
 .md-typeset .planete .icone { width: 62%; height: 62%; transition: transform .25s ease; }
@@ -191,12 +177,9 @@ body:has(.accueil) .md-grid { max-width: 76rem; }
   border-color: #fff; background: radial-gradient(circle at 35% 30%, #4a2a12, #120a05 70%);
   box-shadow: 0 0 0 4px rgba(249, 115, 22, .25), 0 0 26px rgba(249, 115, 22, .9);
 }
-.planete:hover .icone, .planete:focus-visible .icone { transform: scale(1.18); }
+.planete:hover .icone, .planete:focus-visible .icone { transform: scale(1.08); }
 .planete:hover .planete__nom, .planete:focus-visible .planete__nom { color: var(--orange-clair); }
 .planete:hover { z-index: 2; }
-/* On met le système en pause pour viser une planète */
-.systeme:hover .orbite, .systeme:hover .planete__corps,
-.systeme:focus-within .orbite, .systeme:focus-within .planete__corps { animation-play-state: paused; }
 
 /* ----- Icônes (sprite) : trait de la couleur courante ----- */
 .icone {
@@ -209,19 +192,6 @@ body:has(.accueil) .md-grid { max-width: 76rem; }
 .cosmos-sprite .epais { stroke-width: 3.4; }
 .cosmos-sprite .chemin { stroke: #fff; stroke-width: 2.4; }
 .cosmos-sprite .pointilles { stroke: #fff; stroke-width: 1.4; stroke-dasharray: 2 3; }
-.cosmos-sprite .clignote { animation: clignote 1.1s steps(1) infinite; }
-.cosmos-sprite .led { animation: clignote 1.6s steps(1) infinite; }
-.cosmos-sprite .helice { transform-box: fill-box; transform-origin: center; animation: tourne 2.5s linear infinite; }
-.cosmos-sprite .paquet { animation: paquet 4s ease-in-out infinite; }
-/* NPSIM : le curseur de temps avance tick par tick */
-.cosmos-sprite .paquet-temps { animation: tick 4s steps(5) infinite; }
-@keyframes tick { from { transform: translateX(-16px); } to { transform: translateX(24px); } }
-@keyframes paquet {
-  0%, 100% { transform: translate(0, 0); }
-  25% { transform: translate(0, -14px); }
-  50% { transform: translate(-14px, -14px); }
-  75% { transform: translate(-14px, 0); }
-}
 
 /* ----- Fiches des thèmes ----- */
 .constellation { padding: 2rem 0 3rem; }
@@ -239,11 +209,10 @@ body:has(.accueil) .md-grid { max-width: 76rem; }
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   scroll-margin-top: 5rem;
-  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+  transition: border-color .2s ease;
 }
-.fiche:hover { transform: translateY(-4px); border-color: rgba(249, 115, 22, .6); box-shadow: 0 12px 30px rgba(249, 115, 22, .18); }
-.fiche:target { border-color: var(--orange); animation: repere 1.6s ease 2; }
-@keyframes repere { 50% { box-shadow: 0 0 0 6px rgba(249, 115, 22, .35), 0 0 40px rgba(249, 115, 22, .5); } }
+.fiche:hover { border-color: rgba(249, 115, 22, .6); }
+.fiche:target { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(249, 115, 22, .3); }
 .md-typeset .fiche__icone { flex: none; width: 2.6rem; height: 2.6rem; margin-bottom: .5rem; }
 .md-typeset .fiche h3 { margin: 0 0 .3rem; font-size: .9rem; color: #fff; }
 .md-typeset .fiche p { margin: 0 0 .6rem; font-size: .72rem; color: var(--md-default-fg-color--light); flex: 1; }
@@ -272,7 +241,6 @@ body:has(.accueil) .md-grid { max-width: 76rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .orbite, .planete__corps, .cosmos__nebuleuse, .systeme__soleil, .systeme__soleil::before,
-  .cosmos-sprite *, .accueil__curseur { animation: none !important; }
   html:has(.accueil) { scroll-behavior: auto; }
+  .planete__corps, .planete .icone, .planete__nom, .fiche, .rail__lien, .rail__icone { transition: none; }
 }
