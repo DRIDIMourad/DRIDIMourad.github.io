@@ -72,8 +72,9 @@
   </script>
 {% endblock %}
 
-{#- Pas d'onglets horizontaux : ciel étoilé à la place ; la navigation est en bas de page -#}
+{#- Mêmes onglets que sur les autres pages (Accueil, Recherche, Enseignements), puis le décor -#}
 {% block tabs %}
+  {{ super() }}
   {% include "partials/icones-espace.html" %}
   <div class="cosmos" aria-hidden="true">
     <canvas class="cosmos__ciel" id="cosmos-ciel"></canvas>
@@ -107,6 +108,10 @@
 
     {#- Deuxième bande : le système solaire sur fond noir étoilé, sur toute la largeur -#}
     <section class="bande-sombre" aria-label="Système solaire de mes thèmes">
+      {#- Étoiles filantes : décor pur, quelques passages espacés -#}
+      <span class="filante filante--1" aria-hidden="true"></span>
+      <span class="filante filante--2" aria-hidden="true"></span>
+      <span class="filante filante--3" aria-hidden="true"></span>
       <div class="systeme" role="group" aria-label="Mes thèmes de recherche et d'enseignement, en orbite">
         <svg class="systeme__livre" viewBox="0 0 120 92" aria-hidden="true" focusable="false">
           <!-- Un livre ouvert (l'enseignement) et, sur la page de droite, une carte et sa puce (l'embarqué) -->
