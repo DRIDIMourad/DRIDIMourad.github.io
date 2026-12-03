@@ -8,4 +8,8 @@ Supports de l'unité **3R-TR1 · Physique pour la transition énergétique**.
 
     Numération, conversion entre bases, arithmétique binaire, codage des caractères.
 
+-   **[TP : Systèmes de numération et arithmétique binaire](tp/tp1/index.md)**
+
+    En C : types signés et non signés, opérateurs bit à bit, conversions entre bases.
+
 </div>

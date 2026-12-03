@@ -1,0 +1,18 @@
+# TP : Systèmes de numération et arithmétique binaire
+
+[:material-file-pdf-box: Télécharger l'énoncé (PDF)](TP_Numeration_arithmetique_binaire.pdf){ .md-button .md-button--primary }
+
+??? note "Voir l'énoncé ici"
+    <object data="TP_Numeration_arithmetique_binaire.pdf" type="application/pdf" width="100%" style="min-height: 800px;">
+      <p>Votre navigateur ne peut pas afficher le PDF ici. <a href="TP_Numeration_arithmetique_binaire.pdf">Ouvrir l'énoncé</a>.</p>
+    </object>
+
+**Objectif :** voir en C comment la machine représente et calcule les nombres en binaire : entiers signés et non signés, débordements, opérateurs bit à bit, conversions entre bases.
+
+**Prérequis :** [CM1 : Systèmes de numération et arithmétique binaire](../../cours/cm1/index.md). Bases du langage C.
+
+| Exercice | Contenu |
+| --- | --- |
+| 1 | Tester 9 petits programmes et expliquer les résultats : `char` / `unsigned char`, débordement d'une somme, `i/2` et `i>>1`, opérateurs `^`, `&`, `|`, `~` |
+| 2 | Déclarer `char a = 16`, `char b = -28`, `unsigned char c = 240` ; afficher leur taille en octets et les bits qui les composent |
+| 3 | Écrire les fonctions de conversion binaire → octal, binaire → hexadécimal, hexadécimal → binaire, binaire → décimal |
