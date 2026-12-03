@@ -23,3 +23,25 @@ Comment deux machines d'un atelier échangent-elles des données ? Dans cette un
     Programmation des sockets en C (Winsock), observation des connexions avec netstat, comparaison UDP / TCP.
 
 </div>
+
+## Animation : deux PC qui communiquent
+
+Avant le premier cours, ou pour réviser : suivez pas à pas un message qui voyage d'un PC à l'autre, couche par couche, à travers l'équipement du milieu (6 cas, dont le bus CAN, avec exemples).
+
+[:material-play-circle: Ouvrir l'animation en plein écran](animation-deux-pc/index.html){ .md-button .md-button--primary target="_blank" }
+
+<iframe id="anim-deux-pc" src="animation-deux-pc/index.html" title="Deux PC qui communiquent" loading="lazy" style="width: 100%; height: 1700px; border: 1px solid var(--md-default-fg-color--lightest); border-radius: 4px;"></iframe>
+
+<script>
+(function () {
+  var f = document.getElementById("anim-deux-pc");
+  if (!f) return;
+  function ajuste() {
+    try { f.style.height = f.contentWindow.document.documentElement.scrollHeight + "px"; } catch (e) {}
+  }
+  f.addEventListener("load", function () {
+    ajuste();
+    try { new ResizeObserver(ajuste).observe(f.contentWindow.document.body); } catch (e) {}
+  });
+})();
+</script>
