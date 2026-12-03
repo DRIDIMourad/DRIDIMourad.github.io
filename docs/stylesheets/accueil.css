@@ -223,6 +223,27 @@ body:has(.accueil) .md-main .md-grid { max-width: 76rem; }   /* contenu plus lar
   animation: scintille 4s ease-in-out infinite alternate;
 }
 .bande-sombre > .systeme { z-index: 1; }
+.bande-sombre { overflow: hidden; }
+
+/* Étoiles filantes : un trait lumineux qui traverse la bande en diagonale,
+   rapidement, puis reste invisible plusieurs secondes (passages espacés). */
+.filante {
+  position: absolute; top: var(--y); left: var(--x); z-index: 0;
+  width: 9rem; height: 2px; border-radius: 2px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 214, 170, .55) 70%, #fff);
+  filter: drop-shadow(0 0 4px rgba(255, 214, 170, .8));
+  transform: rotate(var(--angle)) translateX(0); opacity: 0;
+  animation: filante var(--cycle) ease-in infinite; animation-delay: var(--retard);
+}
+.filante--1 { --x: 8%;  --y: 12%; --angle: 22deg; --cycle: 9s;  --retard: 1.5s; }
+.filante--2 { --x: 55%; --y: 6%;  --angle: 32deg; --cycle: 13s; --retard: 6s; }
+.filante--3 { --x: 25%; --y: 55%; --angle: 15deg; --cycle: 17s; --retard: 11s; }
+@keyframes filante {
+  0%   { opacity: 0; transform: rotate(var(--angle)) translateX(0) scaleX(.3); }
+  2%   { opacity: 1; }
+  9%   { opacity: 0; transform: rotate(var(--angle)) translateX(42vw) scaleX(1); }
+  100% { opacity: 0; transform: rotate(var(--angle)) translateX(42vw) scaleX(1); }
+}
 @keyframes scintille { from { opacity: .15; } to { opacity: 1; } }
 @keyframes tourne { to { transform: rotate(360deg); } }
 @keyframes contre { to { transform: rotate(-360deg); } }
@@ -307,5 +328,6 @@ body:has(.accueil) { overflow-x: clip; }   /* la bande pleine largeur ne crée p
 @media (prefers-reduced-motion: reduce) {
   html:has(.accueil) { scroll-behavior: auto; }
   .bande-sombre::before, .bande-sombre .orbite, .bande-sombre .planete__corps { animation: none; }
+  .filante { display: none; }
   .planete__corps, .planete .icone, .planete__nom, .fiche, .rail__lien, .rail__icone { transition: none; }
 }
