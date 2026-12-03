@@ -115,3 +115,13 @@ nav:
           - Cours:
               - units/3r-tr1/cours/index.md
               - "CM1 : Systèmes de numération et arithmétique binaire": units/3r-tr1/cours/cm1/index.md
+      - "Application des réseaux industriels":
+          - units/reseaux-industriels/index.md
+          - Cours:
+              - units/reseaux-industriels/cours/index.md
+              - "CM1 : Modèle OSI et transmission": units/reseaux-industriels/cours/cm1/index.md
+              - "CM2 : Ethernet, TCP/IP et sockets": units/reseaux-industriels/cours/cm2/index.md
+              - "CM3 : Bus de terrain": units/reseaux-industriels/cours/cm3/index.md
+          - TP:
+              - units/reseaux-industriels/tp/index.md
+              - "TP : Messagerie client/serveur UDP et TCP": units/reseaux-industriels/tp/tp1/index.md
