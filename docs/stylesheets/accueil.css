@@ -1,5 +1,5 @@
 /* ===== Page d'accueil spatiale (template overrides/home.html) =====
-   Toujours sombre, quel que soit le mode clair/sombre : c'est l'espace.
+   Toujours sombre (bleu nuit), quel que soit le mode clair/sombre : c'est l'espace.
    Volontairement sobre : décor fixe, aucune animation en boucle ;
    seuls les survols réagissent (couleur, halo). */
 
@@ -8,15 +8,16 @@ body:has(.accueil) {
   --orange: #d08a4e;
   --orange-clair: #dba87a;
   --orange-fonce: #9c5f33;
-  background: #05050a;
+  /* Fond bleu nuit (à la place du noir) : lisible avec les tons orange/sable */
+  background: linear-gradient(180deg, #0a1a36 0%, #0c2147 55%, #0a1a36 100%) fixed #0a1a36;
   --md-default-fg-color: rgba(255, 255, 255, .9);
   --md-default-fg-color--light: rgba(255, 255, 255, .65);
   --md-default-fg-color--lighter: rgba(255, 255, 255, .35);
   --md-default-fg-color--lightest: rgba(255, 255, 255, .12);
   --md-typeset-color: rgba(255, 255, 255, .85);
   --md-typeset-a-color: var(--orange-clair);
-  --md-default-bg-color: #0b0b12;
-  --md-code-bg-color: #16161d;
+  --md-default-bg-color: #0c1d3d;
+  --md-code-bg-color: #13284d;
 }
 html:has(.accueil) { scroll-behavior: smooth; }
 body:has(.accueil) .md-container,
@@ -24,7 +25,7 @@ body:has(.accueil) .md-main { background: transparent; }
 
 /* En-tête translucide au-dessus des étoiles */
 body:has(.accueil) .md-header {
-  background: rgba(4, 4, 10, .55);
+  background: rgba(7, 18, 40, .6);
   background-image: none;
   border-bottom: 1px solid rgba(208, 138, 78, .45);
   -webkit-backdrop-filter: blur(10px);
@@ -46,13 +47,15 @@ body:has(.accueil) .md-header {
 }
 body:has(.accueil) .md-main,
 body:has(.accueil) .md-footer { position: relative; z-index: 1; }
+body:has(.accueil) .md-footer,
+body:has(.accueil) .md-footer-meta { background-color: #071430; }
 
 /* ----- Barre de navigation horizontale, en bas de la page ----- */
 .rail {
   display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: .25rem;
   margin: 0 auto 2.5rem; padding: .55rem .7rem;
   border-radius: 1.6rem;
-  background: rgba(12, 12, 18, .72);
+  background: rgba(9, 22, 48, .75);
   border: 1px solid rgba(208, 138, 78, .35);
   box-shadow: 0 0 30px rgba(208, 138, 78, .12), inset 0 0 18px rgba(208, 138, 78, .05);
   -webkit-backdrop-filter: blur(12px);
@@ -107,8 +110,8 @@ body:has(.accueil) .md-grid { max-width: 76rem; }
 .accueil__bio .info > .admonition-title { background-color: rgba(208, 138, 78, .12); }
 .accueil__bio .info > .admonition-title::before { background-color: var(--orange); }
 .accueil__bio .admonition {
-  background: rgba(10, 10, 16, .7); font-size: .75rem;
-  box-shadow: 0 0 0 1px rgba(208, 138, 78, .25), 0 8px 24px rgba(0, 0, 0, .4);
+  background: rgba(8, 20, 44, .72); font-size: .75rem;
+  box-shadow: 0 0 0 1px rgba(208, 138, 78, .25), 0 8px 24px rgba(0, 0, 0, .3);
 }
 .accueil__actions { display: flex; flex-wrap: wrap; gap: .6rem; }
 .accueil__actions .md-button { margin: 0; }
@@ -133,11 +136,11 @@ body:has(.accueil) .md-grid { max-width: 76rem; }
   transform: translate(-50%, -50%); border-radius: 50%;
   background: radial-gradient(circle, rgba(208, 138, 78, .10), transparent 70%);
 }
-.systeme__livre .couverture { fill: #1a1712; stroke: var(--orange-fonce); stroke-width: 1.4; }
-.systeme__livre .page { fill: #15151c; stroke: var(--orange-clair); stroke-width: 1.4; stroke-linejoin: round; }
+.systeme__livre .couverture { fill: #1b2a45; stroke: var(--orange-fonce); stroke-width: 1.4; }
+.systeme__livre .page { fill: #102142; stroke: var(--orange-clair); stroke-width: 1.4; stroke-linejoin: round; }
 .systeme__livre .lignes { fill: none; stroke: rgba(219, 168, 122, .45); stroke-width: 1.2; stroke-linecap: round; }
 .systeme__livre .dos { fill: none; stroke: var(--orange-clair); stroke-width: 1.4; }
-.systeme__livre .carte { fill: #1a1712; stroke: var(--orange-fonce); stroke-width: 1.2; }
+.systeme__livre .carte { fill: #1b2a45; stroke: var(--orange-fonce); stroke-width: 1.2; }
 .systeme__livre .puce { fill: none; stroke: var(--orange-clair); stroke-width: 1.2; }
 .systeme__livre .coeur { fill: var(--orange); }
 
@@ -169,7 +172,7 @@ body:has(.accueil) .md-grid { max-width: 76rem; }
 .planete__corps {
   position: relative; display: flex; align-items: center; justify-content: center;
   width: 100%; height: 100%; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #2a2a33, #0b0b10 70%);
+  background: radial-gradient(circle at 35% 30%, #22375e, #0b1a36 70%);
   border: 1.5px solid rgba(208, 138, 78, .7);
   box-shadow: none;
   transition: box-shadow .25s ease, border-color .25s ease, background .25s ease;
@@ -195,7 +198,7 @@ body:has(.accueil) .md-grid { max-width: 76rem; }
   stroke-linecap: round; stroke-linejoin: round; overflow: visible;
 }
 .cosmos-sprite .plein { fill: currentColor; }
-.cosmos-sprite .fond { fill: #0b0b10; }
+.cosmos-sprite .fond { fill: #0b1a36; }
 .cosmos-sprite .fin { stroke-width: 1.4; stroke-opacity: .75; }
 .cosmos-sprite .epais { stroke-width: 3.4; }
 .cosmos-sprite .chemin { stroke: #fff; stroke-width: 2.4; }
