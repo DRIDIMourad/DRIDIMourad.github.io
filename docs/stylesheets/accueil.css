@@ -47,13 +47,10 @@ body:has(.accueil) .md-header {
 body:has(.accueil) .md-main,
 body:has(.accueil) .md-footer { position: relative; z-index: 1; }
 
-/* ----- Barre de navigation verticale ----- */
+/* ----- Barre de navigation horizontale, en bas de la page ----- */
 .rail {
-  position: fixed; z-index: 3;
-  left: .8rem; top: calc(50% + 1.2rem); transform: translateY(-50%);
-  display: flex; flex-direction: column; align-items: stretch; gap: .15rem;
-  width: 4.8rem; max-height: calc(100vh - 4.4rem); overflow-y: auto; scrollbar-width: none;
-  padding: .55rem .35rem;
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: .25rem;
+  margin: 0 auto 2.5rem; padding: .55rem .7rem;
   border-radius: 1.6rem;
   background: rgba(12, 12, 18, .72);
   border: 1px solid rgba(208, 138, 78, .35);
@@ -61,36 +58,35 @@ body:has(.accueil) .md-footer { position: relative; z-index: 1; }
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
-.rail::-webkit-scrollbar { display: none; }
-.rail__lien {
-  display: flex; flex-direction: column; align-items: center; gap: .15rem;
-  padding: .45rem .2rem; border-radius: 1rem;
+.md-typeset .rail__lien {
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: .15rem;
+  min-width: 4.6rem; padding: .45rem .5rem; border-radius: 1rem;
   color: rgba(255, 255, 255, .72); text-align: center;
   transition: color .2s ease, background-color .2s ease;
 }
 .rail__icone { display: inline-flex; transition: transform .25s ease, filter .25s ease; }
 .rail__icone svg { width: 1.3rem; height: 1.3rem; fill: currentColor; }
-.rail__texte { font-size: .52rem; font-weight: 600; line-height: 1.15; letter-spacing: .02em; }
-.rail__lien:hover, .rail__lien:focus-visible { color: var(--orange-clair); background: rgba(208, 138, 78, .12); }
+.rail__texte { font-size: .55rem; font-weight: 600; line-height: 1.15; letter-spacing: .02em; }
+.md-typeset .rail__lien:hover, .md-typeset .rail__lien:focus-visible { color: var(--orange-clair); background: rgba(208, 138, 78, .12); }
 .rail__lien:hover .rail__icone { transform: translateY(-2px) scale(1.12); filter: drop-shadow(0 0 6px rgba(208, 138, 78, .8)); }
-.rail__lien--actif { color: #000; background: var(--orange); }
-.rail__lien--actif:hover { color: #000; background: var(--orange-clair); }
-.rail__trait { height: 1px; margin: .3rem .6rem; background: rgba(208, 138, 78, .35); }
+.md-typeset .rail__lien--actif { color: #000; background: var(--orange); }
+.md-typeset .rail__lien--actif:hover { color: #000; background: var(--orange-clair); }
+.rail__trait { width: 1px; margin: .4rem .3rem; background: rgba(208, 138, 78, .35); }
 
-/* Le contenu laisse la place à la barre */
 body:has(.accueil) .md-grid { max-width: 76rem; }
-@media screen and (min-width: 60em) {
-  body:has(.accueil) .md-main__inner { padding-left: 5.4rem; }
-}
 
 /* ----- Contenu ----- */
 .accueil { position: relative; }
 .accueil .md-content__inner { margin-top: 1rem; }
 .accueil .md-content__inner::before { display: none; }
 
-.accueil__hero {
-  display: grid; grid-template-columns: minmax(18rem, 1fr) auto;
-  align-items: center; gap: 2rem; min-height: calc(100vh - 7rem);
+/* Une seule colonne : le texte occupe tout le premier écran,
+   le système solaire n'apparaît qu'en descendant. */
+.accueil__hero { display: flex; flex-direction: column; align-items: center; gap: 2rem; }
+.accueil__texte {
+  width: 100%; max-width: 46rem;
+  min-height: calc(100vh - 5rem); min-height: calc(100svh - 5rem);
+  display: flex; flex-direction: column; justify-content: center;
 }
 .accueil__kicker {
   margin: 0; font-size: .7rem; font-weight: 700; letter-spacing: .14em;
@@ -230,26 +226,16 @@ body:has(.accueil) .md-grid { max-width: 76rem; }
 .md-typeset .fiche p { margin: 0 0 .6rem; font-size: .72rem; color: var(--md-default-fg-color--light); flex: 1; }
 .md-typeset .fiche__lien { align-self: flex-start; font-size: .7rem; font-weight: 700; color: var(--orange-clair); }
 
-/* ----- Écrans moyens et petits ----- */
-@media (max-width: 72em) {
-  .accueil__hero { grid-template-columns: 1fr; justify-items: center; min-height: 0; }
-  .accueil__texte { max-width: 38rem; }
-}
+/* ----- Petits écrans ----- */
 @media screen and (max-width: 59.984em) {
-  /* La barre verticale devient un dock en bas de l'écran */
-  .rail {
-    top: auto; bottom: .6rem; left: 50%; transform: translateX(-50%);
-    flex-direction: row; width: auto; max-width: calc(100% - 1.2rem);
-    max-height: none; overflow-x: auto; overflow-y: hidden; border-radius: 1.4rem;
-  }
-  .rail__lien { min-width: 3.6rem; }
-  .rail__trait { width: 1px; height: auto; margin: .4rem .2rem; }
-  body:has(.accueil) .md-footer { padding-bottom: 4.8rem; }
   .md-typeset .accueil__nom { font-size: 2.2rem; }
   .md-typeset .accueil__photo { width: 5.5rem; height: 5.5rem; }
   .accueil__entete { gap: 1rem; }
   .systeme { --s: min(34rem, 94vw); }
   .planete__nom { font-size: .5rem; }
+  .rail { gap: .15rem; padding: .45rem; border-radius: 1.2rem; }
+  .md-typeset .rail__lien { min-width: 0; flex: 1 1 4.2rem; }
+  .rail__trait { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

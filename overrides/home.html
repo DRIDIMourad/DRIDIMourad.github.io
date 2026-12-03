@@ -1,11 +1,11 @@
 {#-
-  Page d'accueil « spatiale » : ciel étoilé animé, barre de navigation verticale
-  et système solaire des thèmes de recherche et d'enseignement.
+  Page d'accueil « spatiale » : ciel étoilé, présentation, puis (en descendant)
+  système solaire des thèmes de recherche et d'enseignement, fiches et barre de navigation horizontale en bas.
   Activée par `template: home.html` dans docs/index.md.
 -#}
 {% extends "main.html" %}
 
-{#- Liens de la barre verticale : (titre, icône Material, chemin) -#}
+{#- Liens de la barre de navigation (en bas de page) : (titre, icône Material, chemin) -#}
 {% set rail = [
   ("Accueil", "material/home-variant", ""),
   ("Recherche", "material/telescope", "research/"),
@@ -72,26 +72,13 @@
   </script>
 {% endblock %}
 
-{#- Pas d'onglets horizontaux : ciel étoilé + barre verticale à la place -#}
+{#- Pas d'onglets horizontaux : ciel étoilé à la place ; la navigation est en bas de page -#}
 {% block tabs %}
   {% include "partials/icones-espace.html" %}
   <div class="cosmos" aria-hidden="true">
     <canvas class="cosmos__ciel" id="cosmos-ciel"></canvas>
     <div class="cosmos__nebuleuse"></div>
   </div>
-  <nav class="rail" aria-label="Navigation principale">
-    {% for titre, icone, chemin in rail %}
-      <a class="rail__lien{% if not chemin %} rail__lien--actif{% endif %}" href="{{ base_url }}/{{ chemin }}" title="{{ titre }}">
-        <span class="rail__icone">{% include ".icons/" ~ icone ~ ".svg" %}</span>
-        <span class="rail__texte">{{ titre }}</span>
-      </a>
-    {% endfor %}
-    <span class="rail__trait" aria-hidden="true"></span>
-    <a class="rail__lien" href="mailto:mourad.dridi@univ-eiffel.fr" title="Écrire un e-mail">
-      <span class="rail__icone">{% include ".icons/material/email-outline.svg" %}</span>
-      <span class="rail__texte">Contact</span>
-    </a>
-  </nav>
 {% endblock %}
 
 {% block container %}
@@ -160,6 +147,20 @@
         {% endfor %}
       </div>
     </section>
+
+    <nav class="rail" aria-label="Navigation principale">
+      {% for titre, icone, chemin in rail %}
+        <a class="rail__lien{% if not chemin %} rail__lien--actif{% endif %}" href="{{ base_url }}/{{ chemin }}" title="{{ titre }}">
+          <span class="rail__icone">{% include ".icons/" ~ icone ~ ".svg" %}</span>
+          <span class="rail__texte">{{ titre }}</span>
+        </a>
+      {% endfor %}
+      <span class="rail__trait" aria-hidden="true"></span>
+      <a class="rail__lien" href="mailto:mourad.dridi@univ-eiffel.fr" title="Écrire un e-mail">
+        <span class="rail__icone">{% include ".icons/material/email-outline.svg" %}</span>
+        <span class="rail__texte">Contact</span>
+      </a>
+    </nav>
 
   </article>
 </div>
