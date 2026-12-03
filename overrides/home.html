@@ -72,8 +72,9 @@
   </script>
 {% endblock %}
 
-{#- Pas d'onglets horizontaux : ciel étoilé à la place ; la navigation est en bas de page -#}
+{#- Mêmes onglets que sur les autres pages (Accueil, Recherche, Enseignements), puis le décor -#}
 {% block tabs %}
+  {{ super() }}
   {% include "partials/icones-espace.html" %}
   <div class="cosmos" aria-hidden="true">
     <canvas class="cosmos__ciel" id="cosmos-ciel"></canvas>
