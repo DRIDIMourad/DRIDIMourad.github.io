@@ -43,5 +43,8 @@ Avant le premier cours, ou pour réviser : suivez pas à pas un message qui voya
     ajuste();
     try { new ResizeObserver(ajuste).observe(f.contentWindow.document.body); } catch (e) {}
   });
+  window.addEventListener("message", function (e) {
+    if (e.source === f.contentWindow && e.data && e.data.type === "anim-height") f.style.height = e.data.h + "px";
+  });
 })();
 </script>

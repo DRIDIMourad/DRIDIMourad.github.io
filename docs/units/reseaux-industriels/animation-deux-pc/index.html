@@ -238,6 +238,7 @@ function stop(){if(timer){clearInterval(timer);timer=null;pl.textContent='Lectur
 pl.onclick=()=>{if(timer){stop();return}if(cur===steps.length-1)go(0);pl.textContent='Pause';timer=setInterval(()=>{if(cur>=steps.length-1){stop();return}go(cur+1)},6000)};
 document.addEventListener('keydown',ev=>{if(ev.target.closest&&ev.target.closest('#tabs'))return;if(ev.key==='ArrowRight'){stop();go(cur+1)}if(ev.key==='ArrowLeft'){stop();go(cur-1)}});
 load(0);
+{const send=()=>{try{parent.postMessage({type:'anim-height',h:document.documentElement.scrollHeight,src:location.pathname},'*')}catch(e){}};addEventListener('load',send);addEventListener('resize',send);if(window.ResizeObserver)new ResizeObserver(send).observe(document.body)}
 }
 </script>
 </body>
