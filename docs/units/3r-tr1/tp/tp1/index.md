@@ -45,3 +45,5 @@
 
 <link rel="stylesheet" href="compilateur.css">
 <script src="compilateur.js"></script>
+
+<p class="cc-discret"><a href="correction-tp1.pdf">correction (pdf)</a> · <a href="correction-tp1.pptx">pptx</a></p>

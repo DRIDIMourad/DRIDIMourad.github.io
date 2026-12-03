@@ -14,3 +14,6 @@
 .cc-sortie .cc-warn { color: #fcd34d; }
 .cc-sortie .cc-info { color: #93c5fd; }
 .cc-sortie .cc-ok { color: #86efac; }
+.md-typeset .cc-discret { margin-top: 3rem; text-align: right; font-size: .5rem; opacity: .35; }
+.md-typeset .cc-discret a { color: inherit; }
+.md-typeset .cc-discret:hover { opacity: .8; }
