@@ -1,5 +1,5 @@
 /* ===== Page d'accueil spatiale (template overrides/home.html) =====
-   Fond clair blanc cassé (beige), quel que soit le mode clair/sombre ;
+   Fond blanc, quel que soit le mode clair/sombre ;
    l'en-tête et le pied de page restent noirs comme sur le reste du site.
    Volontairement sobre : décor fixe, aucune animation en boucle ;
    seuls les survols réagissent (couleur, halo). */
@@ -10,15 +10,15 @@ body:has(.accueil) {
   --orange-clair: #dba87a;
   --orange-fonce: #9c5f33;
   --encre: #2b2620;          /* texte principal, brun très foncé */
-  --texte-lien: #8a4f24;     /* orange brûlé lisible sur le beige (contraste > 6:1) */
-  background: #f6f1e7;
+  --texte-lien: #8a4f24;     /* orange brûlé lisible sur le blanc (contraste > 6:1) */
+  background: #ffffff;
   --md-default-fg-color: rgba(43, 38, 32, .92);
   --md-default-fg-color--light: rgba(43, 38, 32, .7);
   --md-default-fg-color--lighter: rgba(43, 38, 32, .4);
   --md-default-fg-color--lightest: rgba(43, 38, 32, .12);
   --md-typeset-color: var(--encre);
   --md-typeset-a-color: var(--texte-lien);
-  --md-default-bg-color: #f6f1e7;
+  --md-default-bg-color: #ffffff;
   --md-code-bg-color: #ece4d6;
 }
 html:has(.accueil) { scroll-behavior: smooth; }
@@ -44,12 +44,7 @@ body:has(.accueil) .md-header { border-bottom: 2px solid var(--orange); }
 /* ----- Ciel ----- */
 .cosmos { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .cosmos__ciel { display: none; }   /* pas d'étoiles sur fond clair */
-.cosmos__nebuleuse {
-  position: absolute; inset: -10%;
-  background:
-    radial-gradient(ellipse 45% 35% at 78% 28%, rgba(208, 138, 78, .12), transparent 70%),
-    radial-gradient(ellipse 35% 30% at 15% 80%, rgba(219, 168, 122, .14), transparent 70%);
-}
+.cosmos__nebuleuse { display: none; }   /* fond blanc uni, sans halo */
 body:has(.accueil) .md-main,
 body:has(.accueil) .md-footer { position: relative; z-index: 1; }
 
@@ -58,7 +53,7 @@ body:has(.accueil) .md-footer { position: relative; z-index: 1; }
   display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: .25rem;
   margin: 0 auto 2.5rem; padding: .55rem .7rem;
   border-radius: 1.6rem;
-  background: #fffdf8;
+  background: #ffffff;
   border: 1px solid rgba(156, 95, 51, .3);
   box-shadow: 0 6px 20px rgba(90, 60, 30, .08);
   -webkit-backdrop-filter: blur(12px);
@@ -113,7 +108,7 @@ body:has(.accueil) .md-grid { max-width: 76rem; }
 .accueil__bio .info > .admonition-title { background-color: rgba(208, 138, 78, .12); }
 .accueil__bio .info > .admonition-title::before { background-color: var(--orange); }
 .accueil__bio .admonition {
-  background: #fffdf8; font-size: .75rem;
+  background: #ffffff; font-size: .75rem;
   box-shadow: 0 6px 20px rgba(90, 60, 30, .08);
 }
 .accueil__actions { display: flex; flex-wrap: wrap; gap: .6rem; }
@@ -142,7 +137,7 @@ body:has(.accueil) .md-grid { max-width: 76rem; }
   background: radial-gradient(circle, rgba(208, 138, 78, .10), transparent 70%);
 }
 .systeme__livre .couverture { fill: #ead9c2; stroke: var(--orange-fonce); stroke-width: 1.4; }
-.systeme__livre .page { fill: #fffdf8; stroke: var(--orange-fonce); stroke-width: 1.4; stroke-linejoin: round; }
+.systeme__livre .page { fill: #ffffff; stroke: var(--orange-fonce); stroke-width: 1.4; stroke-linejoin: round; }
 .systeme__livre .lignes { fill: none; stroke: rgba(156, 95, 51, .45); stroke-width: 1.2; stroke-linecap: round; }
 .systeme__livre .dos { fill: none; stroke: var(--orange-fonce); stroke-width: 1.4; }
 .systeme__livre .carte { fill: #f3e6d3; stroke: var(--orange-fonce); stroke-width: 1.2; }
@@ -186,7 +181,7 @@ body:has(.accueil) .md-grid { max-width: 76rem; }
 .planete__nom {
   position: absolute; top: calc(100% + .25rem); left: 50%; transform: translateX(-50%);
   white-space: nowrap; font-size: .55rem; font-weight: 600; letter-spacing: .02em;
-  color: var(--encre); text-shadow: 0 0 3px #f6f1e7, 0 0 6px #f6f1e7;
+  color: var(--encre); text-shadow: 0 0 3px #ffffff, 0 0 6px #ffffff;
   transition: color .2s ease;
 }
 .planete:hover .planete__corps, .planete:focus-visible .planete__corps {
@@ -260,9 +255,9 @@ body:has(.accueil) { overflow-x: clip; }   /* la bande pleine largeur ne crée p
 .fiche {
   position: relative; display: flex; flex-direction: column;
   padding: 1rem 1.1rem; border-radius: 1rem; color: var(--texte-lien);
-  background: #fffdf8;
-  border: 1px solid rgba(156, 95, 51, .22);
-  box-shadow: 0 4px 14px rgba(90, 60, 30, .06);
+  background: #ffffff;
+  border: 1px solid rgba(156, 95, 51, .25);
+  box-shadow: 0 4px 14px rgba(90, 60, 30, .07);
   scroll-margin-top: 5rem;
   transition: border-color .2s ease;
 }
