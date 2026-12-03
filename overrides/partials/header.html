@@ -35,6 +35,14 @@
         </div>
       </div>
     </div>
+    {#- Page d'accueil (pas d'onglets) : liens vers les grandes rubriques dans l'en-tête -#}
+    {% if page and page.is_homepage %}
+      <nav class="md-header__rubriques" aria-label="Rubriques">
+        <a href="{{ base_url }}/" class="md-header__rubrique md-header__rubrique--actif" aria-current="page">Accueil</a>
+        <a href="{{ base_url }}/units/" class="md-header__rubrique">Enseignement</a>
+        <a href="{{ base_url }}/research/" class="md-header__rubrique">Recherche</a>
+      </nav>
+    {% endif %}
     {% if config.theme.palette %}
       {% if not config.theme.palette is mapping %}
         {% include "partials/palette.html" %}
