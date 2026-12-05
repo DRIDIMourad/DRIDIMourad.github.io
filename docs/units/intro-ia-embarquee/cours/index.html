@@ -47,7 +47,7 @@ nav .scroll{display:flex;gap:4px;padding:6px max(5vw,16px);white-space:nowrap}
 nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:6px;font-weight:600;font-size:14px}
 nav a:hover{background:var(--skyl)}
 </style>
-<nav><div class="scroll"><a href="#ensembles">Panorama</a><a href="#neurone">Neurone</a><a href="#cnn">CNN</a><a href="#couches-cnn">Couches CNN</a><a href="#llm">LLM</a><a href="#transformer">Transformer</a><a href="#supervise">Supervisé</a><a href="#entrainement">Entraînement</a><a href="#paradigmes">Paradigmes</a><a href="#renforcement">Renforcement</a><a href="#quantification">Quantification</a><a href="#metriques">Métriques</a><a href="#architectures">CPU/GPU/NPU</a><a href="#deploiement">Déploiement</a><a href="#materiel">Récap matériel</a><a href="#glossaire">Glossaire</a><a href="#quiz">Quiz</a></div></nav>
+<nav><div class="scroll"><a href="#ensembles">Panorama</a><a href="#neurone">Neurone</a><a href="#cnn-vue">CNN de bout en bout</a><a href="#cnn">CNN</a><a href="#couches-cnn">Couches CNN</a><a href="#llm">LLM</a><a href="#transformer">Transformer</a><a href="#supervise">Supervisé</a><a href="#entrainement">Entraînement</a><a href="#paradigmes">Paradigmes</a><a href="#renforcement">Renforcement</a><a href="#quantification">Quantification</a><a href="#metriques">Métriques</a><a href="#architectures">CPU/GPU/NPU</a><a href="#deploiement">Déploiement</a><a href="#materiel">Récap matériel</a><a href="#glossaire">Glossaire</a><a href="#quiz">Quiz</a></div></nav>
 
 <section class="band hero" id="ensembles"><div class="in two">
 <div>
@@ -74,6 +74,46 @@ nav a:hover{background:var(--skyl)}
 <p class="cap" id="netCap">Entrée : 3 caractéristiques. Deux couches cachées de 5 neurones. Sortie : 2 classes.</p></div></div>
 </div></section>
 
+<style>
+#cnn-vue .chain{display:grid;gap:14px;margin:16px 0}
+@media(min-width:1000px){#cnn-vue .chain{grid-template-columns:repeat(9,minmax(0,1fr));gap:12px}}
+#cnn-vue .st{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px;transition:border-color .3s,opacity .3s;opacity:.45}
+#cnn-vue .st.done{opacity:1}
+#cnn-vue .st.on{opacity:1;border-color:#ff7a1a;box-shadow:0 0 0 3px rgba(255,122,26,.25)}
+#cnn-vue .st .nb{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);font:600 13px Outfit,sans-serif;margin-right:6px}
+#cnn-vue .st.on .nb{background:#ff7a1a;color:#0b1726}
+#cnn-vue .st h4{margin:0 0 6px;font:600 14px/1.2 Outfit,sans-serif;display:flex;align-items:center}
+#cnn-vue .dim{font-size:13px;margin:6px 0 0;color:var(--mut);line-height:1.35}
+#cnn-vue .dim b{color:var(--ink);white-space:nowrap}
+#cnn-vue canvas{width:100%;height:auto;image-rendering:pixelated;display:block;border-radius:2px}
+#cnn-vue .maps{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#cnn-vue .kf{display:grid;grid-template-columns:1fr 2.2fr;gap:3px;align-items:start}
+#cnn-vue .fl{display:flex;flex-direction:column;gap:2px;align-items:center}
+#cnn-vue .fl span{width:18px;height:9px;border-radius:2px;transition:opacity .2s}
+#cnn-vue .bars{display:grid;gap:6px;font-size:13px}
+#cnn-vue .bars>div{display:grid;grid-template-columns:4.2em minmax(0,1fr) 3.6em;gap:4px;align-items:center}#cnn-vue .bars b{text-align:right;white-space:nowrap}
+#cnn-vue .bars i{display:block;height:12px;border-radius:2px;transition:width .5s}
+#cnn-vue .st:not(:last-child)::after{content:"↓";position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);color:var(--mut);font-size:14px;line-height:1}
+@media(min-width:1000px){#cnn-vue .st:not(:last-child)::after{content:"→";left:auto;right:-11px;bottom:auto;top:40%;transform:none}}
+@media(max-width:999px){#cnn-vue .st{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:4px 12px}#cnn-vue .st h4{grid-column:1}#cnn-vue .st .vis{grid-column:2;grid-row:1/span 2;max-width:440px}#cnn-vue .st .dim{grid-column:1;margin:0}#cnn-vue .maps{grid-template-columns:repeat(4,minmax(0,1fr))}#cnn-vue .kf{grid-template-columns:1fr}#cnn-vue .kf canvas:first-child{width:45%;margin:0 auto}#cnn-vue #cvNet{max-width:200px}#cnn-vue .fl{flex-direction:row;flex-wrap:wrap}#cnn-vue .fl span{width:14px;height:14px}}
+@media(max-width:480px){#cnn-vue .st{grid-template-columns:minmax(0,1fr)}#cnn-vue .st .vis{grid-column:1;grid-row:auto}}
+#cnn-vue .det{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-height:150px}
+#cnn-vue .det h3{margin:0 0 6px}
+#cnn-vue .kt{display:inline-grid;gap:2px;vertical-align:middle;margin:4px 8px 4px 0}
+#cnn-vue .kt span{min-width:2.6em;padding:4px 2px;text-align:center;font-size:13px;border-radius:3px;color:#0b1726}
+#cnn-vue .leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);align-items:center}
+#cnn-vue .leg i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+</style>
+<section class="band" id="cnn-vue"><div class="in">
+<h2>Un CNN de bout en bout, case par case</h2>
+<p>Un petit réseau calcule réellement sa prédiction sous vos yeux, sur une image 16×16. Chaque case est une étape. La case active est entourée en orange. Le même code couleur sert du premier filtre jusqu'aux poids de la couche dense.</p>
+<div class="ctl"><label class="note" for="cvImg">Image d'entrée</label><select id="cvImg" style="width:auto"><option value="0">Maison</option><option value="1">Flèche</option><option value="2">Croix</option></select>
+<button class="p" id="cvPlay">Lecture</button><button id="cvStep">Pas suivant</button><button id="cvReset">Réinitialiser</button></div>
+<div class="leg" style="margin-top:10px"><span><i style="background:#e8b100"></i>valeur ou poids positif</span><span><i style="background:#2f7fd6"></i>négatif</span><span><i style="background:#eef2f6;border:1px solid var(--line)"></i>zéro</span></div>
+<div class="chain" id="cvChain"></div>
+<div class="det" id="cvDet" aria-live="polite"></div>
+<p class="note">Les convolutions, ReLU et poolings sont calculés en direct sur l'image choisie (filtres de Conv1 réels : Sobel, Laplacien, diagonale ; filtres de Conv2 fixés à la main). Les poids de la couche dense sont illustratifs : ils sont construits à partir des trois images pour que chaque classe puisse gagner.</p>
+</div></section>
 <section class="band" id="cnn" style="background:var(--skyl)"><div class="in two">
 <div>
 <h2>Un CNN fait glisser de petits filtres sur l'image</h2>
@@ -948,6 +988,89 @@ safe('quiz',()=>{const Qz=[['Quelle inclusion est correcte ?',['DL ⊃ ML ⊃ IA
 let ans={};function r(){$('qz').innerHTML=Qz.map(([q,o,a,e],i)=>`<div class="qz"><p><b>${i+1}. ${q}</b></p>${o.map((t,j)=>`<button data-q="${i}" data-o="${j}" class="${i in ans?(j===a?'ok':j===ans[i]?'ko':''):''}" ${i in ans?'disabled':''}>${t}</button>`).join('')}${i in ans?`<p class="ex">${ans[i]===a?'Correct.':'Pas tout à fait.'} ${e}</p>`:''}</div>`).join('');
 const n=Object.keys(ans).length,g=Object.entries(ans).filter(([i,v])=>Qz[i][2]===v).length;$('qzScore').textContent=`Score : ${g} / ${n} répondues (${Qz.length} questions)`}
 $('qz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;ans[+b.dataset.q]=+b.dataset.o;r()});$('qzReset').onclick=()=>{ans={};r()};r()});
+}
+
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fr=(v,d=1)=>(Math.abs(v)<5e-10?0:v).toFixed(d).replace('.',',').replace('-','−');
+const fmt=n=>n.toLocaleString('fr-FR');
+const mk=f=>Array.from({length:16},(_,i)=>Array.from({length:16},(_,j)=>f(i,j)?1:0));
+const IMGS=[mk((i,j)=>(i>=2&&i<=7&&Math.abs(j-7.5)<=i-1.5)||(i>=8&&i<=14&&j>=3&&j<=12&&!(i>=10&&j>=7&&j<=8))),
+mk((i,j)=>(i>=7&&i<=8&&j>=1&&j<=9)||(j>=9&&j<=14&&Math.abs(i-7.5)<=(14-j)+.5)),
+mk((i,j)=>(i>=6&&i<=9&&j>=2&&j<=13)||(j>=6&&j<=9&&i>=2&&i<=13))];
+const CLS=['maison','flèche','croix'];
+const K1=[[[-1,0,1],[-2,0,2],[-1,0,1]],[[-1,-2,-1],[0,0,0],[1,2,1]],[[0,-1,0],[-1,4,-1],[0,-1,0]],[[2,1,0],[1,0,-1],[0,-1,-2]]];
+const K1N=['Sobel x (bords verticaux)','Sobel y (bords horizontaux)','Laplacien (contours fins)','Diagonale'];
+const K2=[0,1,2,3].map(o=>[0,1,2,3].map(c=>[0,1,2].map(m=>[0,1,2].map(n=>c===o?.25:c===(o+1)%4?(m===1&&n===1?.5:-.1):0))));
+const conv=(X,K)=>{const C=X.length,H=X[0].length,k=K[0][0].length,Ho=H-k+1;return K.map(Ko=>Array.from({length:Ho},(_,i)=>Array.from({length:Ho},(_,j)=>{let s=0;for(let c=0;c<C;c++)for(let m=0;m<k;m++)for(let n=0;n<k;n++)s+=X[c][i+m][j+n]*Ko[c][m][n];return s})))};
+const relu=X=>X.map(M=>M.map(r=>r.map(v=>Math.max(0,v))));
+const pool=X=>X.map(M=>{const H=Math.floor(M.length/2);return Array.from({length:H},(_,i)=>Array.from({length:H},(_,j)=>Math.max(M[2*i][2*j],M[2*i][2*j+1],M[2*i+1][2*j],M[2*i+1][2*j+1])))});
+function run(img){const x=[img],c1=conv(x,K1.map(k=>[k])),r1=relu(c1),p1=pool(r1),c2=relu(conv(p1,K2)),p2=pool(c2),f=p2.flatMap(M=>M.flat());return{x,c1,r1,p1,c2,p2,f}}
+const F=IMGS.map(im=>run(im).f),nF=F[0].length,mean=Array.from({length:nF},(_,i)=>F.reduce((s,f)=>s+f[i],0)/F.length);
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+/* W choisi pour que W·F_c donne des logits cibles (bonne classe en tête) : W = T·G⁻¹·F avec G = F·Fᵀ */
+const G=F.map(a=>F.map(b=>dot(a,b)));const inv3=m=>{const [a,b,c]=m[0],[d,e,f]=m[1],[g,h,i]=m[2],A=e*i-f*h,Bc=-(d*i-f*g),C=d*h-e*g,det=a*A+b*Bc+c*C;return[[A,-(b*i-c*h),b*f-c*e],[Bc,a*i-c*g,-(a*f-c*d)],[C,-(a*h-b*g),a*e-b*d]].map(r=>r.map(v=>v/det))};
+const Gi=inv3(G),Tg=[[2.4,.6,-.4],[.3,2.8,.9],[-.5,-.2,2.1]];const A=Tg.map(r=>[0,1,2].map(j=>r.reduce((s,v,k)=>s+v*Gi[k][j],0)));
+const W=A.map(a=>Array.from({length:nF},(_,i)=>a.reduce((s,v,k)=>s+v*F[k][i],0)));
+const B=[0,0,0];
+/* dimensions, paramètres et MAC calculés */
+const shp=M=>[M[0].length,M[0][0].length,M.length];
+let R,cur=0,sub=null,img=0;
+function stages(){const s=R,cv=(Hin,Cin,K,Cout,Ho)=>({p:K*K*Cin*Cout+Cout,mac:Ho*Ho*K*K*Cin*Cout});
+const a=shp(s.c1),b=shp(s.c2);const c1=cv(16,1,3,4,a[0]),c2=cv(shp(s.p1)[0],4,3,4,b[0]);
+return[{t:'Entrée',sh:shp(s.x),p:0,mac:0},{t:'Conv1, 4 filtres',sh:a,...c1},{t:'ReLU',sh:shp(s.r1),p:0,mac:0},{t:'MaxPool 2×2',sh:shp(s.p1),p:0,mac:0},{t:'Conv2 + ReLU',sh:b,...c2},{t:'MaxPool 2×2',sh:shp(s.p2),p:0,mac:0},{t:'Flatten',sh:[s.f.length],p:0,mac:0},{t:'Dense',sh:[3],p:s.f.length*3+3,mac:s.f.length*3},{t:'Softmax',sh:[3],p:0,mac:0}]}
+const Z=[238,242,246],P=[232,177,0],N=[47,127,214];
+const col=(v,mx)=>{const t=Math.min(1,Math.abs(v)/(mx||1)),c=v>=0?P:N;return`rgb(${Z.map((z,i)=>Math.round(z+(c[i]-z)*t)).join(',')})`};
+const mxAbs=X=>Math.max(1e-9,...X.flat(3).map(Math.abs));
+function paint(cv,M,mx,lim=Infinity,box=null){const H=M.length,Wd=M[0].length;if(cv.width!==Wd){cv.width=Wd;cv.height=H}const g=cv.getContext('2d');for(let i=0;i<H;i++)for(let j=0;j<Wd;j++){g.fillStyle=i*Wd+j<lim?col(M[i][j],mx):'#c9d3dd';g.fillRect(j,i,1,1)}
+if(box){g.strokeStyle='#ff7a1a';g.lineWidth=.25;g.strokeRect(box[1]+.125,box[0]+.125,box[2]-.25,box[2]-.25)}}
+const cvs=(id,n)=>Array.from({length:n},(_,i)=>`<canvas id="${id}${i}" aria-hidden="true"></canvas>`).join('');
+function build(){const S=stages();$('cvChain').innerHTML=S.map((s,i)=>{let v='';if(i===0)v=cvs('cvA',1);else if(i===1)v=`<div class="maps">${[0,1,2,3].map(k=>`<div class="kf"><canvas id="cvK${k}" title="${K1N[k]}"></canvas><canvas id="cvB${k}"></canvas></div>`).join('')}</div>`;
+else if(i<6)v=`<div class="maps">${cvs('cv'+'CDEF'[i-2],4)}</div>`;else if(i===6)v=`<div class="fl" id="cvFl"></div>`;else if(i===7)v=`<svg id="cvNet" viewBox="0 0 120 200" style="width:100%;height:auto;max-height:220px"></svg>`;else v=`<div class="bars" id="cvBars"></div>`;
+return`<div class="st" id="cvS${i}"><h4><span class="nb">${i+1}</span>${s.t}</h4><div class="vis">${v}</div><p class="dim"><b>${s.sh.join('×')}</b><br>${fmt(s.p)} param. · ${fmt(s.mac)} MAC</p></div>`}).join('')}
+const tbl=(M,mx,cols)=>`<span class="kt" style="grid-template-columns:repeat(${cols},auto)">${M.flat().map(v=>`<span style="background:${col(v,mx)}">${fr(v,Number.isInteger(v)?0:1)}</span>`).join('')}</span>`;
+function render(k,prog){const S=stages(),s=R;for(let i=0;i<9;i++){const e=$('cvS'+i);e.classList.toggle('on',i===k);e.classList.toggle('done',i<k)}
+const m1=mxAbs(s.c1);paint($('cvA0'),s.x[0],1,Infinity,k===1&&prog!=null?[Math.floor(prog/14),prog%14,3]:null);
+K1.forEach((K,i)=>paint($('cvK'+i),K,4));
+for(let i=0;i<4;i++){paint($('cvB'+i),s.c1[i],m1,k<1?0:k===1&&prog!=null?prog+1:Infinity)}
+const mr=mxAbs(s.r1);for(let i=0;i<4;i++)paint($('cvC'+i),s.r1[i],mr,k>=2?Infinity:0);
+const mp=mxAbs(s.p1);for(let i=0;i<4;i++)paint($('cvD'+i),s.p1[i],mp,k>3?Infinity:k===3&&prog!=null?prog+1:k===3?Infinity:0);
+const m2=mxAbs(s.c2);for(let i=0;i<4;i++)paint($('cvE'+i),s.c2[i],m2,k>=4?Infinity:0);
+const m3=mxAbs(s.p2);for(let i=0;i<4;i++)paint($('cvF'+i),s.p2[i],m3,k>=5?Infinity:0);
+const nf=k>6?s.f.length:k===6?(prog==null?s.f.length:prog+1):0;$('cvFl').innerHTML=s.f.map((v,i)=>`<span style="background:${i<nf?col(v,m3):'#c9d3dd'}"></span>`).join('');
+const z=W.map((w,o)=>dot(w,s.f)+B[o]),mw=mxAbs([W]),mz=Math.max(...z.map(Math.abs)),nl=k>7?16:k===7?(prog==null?16:prog+1):0;
+let h='';const iy=i=>8+i*12.2,oy=o=>45+o*55;W.forEach((w,o)=>w.forEach((v,i)=>{if(i<nl)h+=`<line x1="14" y1="${iy(i)}" x2="104" y2="${oy(o)}" stroke="${col(v,mw)}" stroke-width="${.4+1.6*Math.abs(v)/mw}"/>`}));
+s.f.forEach((v,i)=>h+=`<circle cx="10" cy="${iy(i)}" r="4.2" fill="${k>=6?col(v,m3):'#c9d3dd'}" stroke="#7d8b99" stroke-width=".5"/>`);
+z.forEach((v,o)=>h+=`<circle cx="108" cy="${oy(o)}" r="9" fill="${k>=7&&nl===16?col(v,mz):'#c9d3dd'}" stroke="#7d8b99" stroke-width=".6"/>`);$('cvNet').innerHTML=h;
+const e=z.map(v=>Math.exp(v)),se=e.reduce((a,b)=>a+b),p=e.map(v=>v/se),best=p.indexOf(Math.max(...p));
+$('cvBars').innerHTML=CLS.map((c,o)=>`<div><span>${c}</span><i style="width:${k>=8?p[o]*100:0}%;background:${o===best?'#ff7a1a':'#4fb3e8'}"></i><b>${k>=8?fr(p[o]*100,1)+' %':'—'}</b></div>`).join('');
+detail(k,prog,{z,e,se,p,best,S})}
+function detail(k,prog,o){const s=R,S=o.S;let h='';const sz=i=>`<b>${S[i-1].sh.join('×')} → ${S[i].sh.join('×')}</b>`;
+if(k===0)h=`<h3>1. Entrée</h3><p>Image binaire 16×16×1 : 1 = pixel allumé, 0 = fond. Trois classes possibles : ${CLS.join(', ')}. Changez l'image avec le sélecteur.</p>`;
+else if(k===1){let q=prog;if(q==null){let bm=-1;s.c1[0].flat().forEach((v,i)=>{if(Math.abs(v)>bm){bm=Math.abs(v);q=i}})}const i=Math.floor(q/14),j=q%14,win=[0,1,2].map(m=>[0,1,2].map(n=>s.x[0][i+m][j+n]));
+h=`<h3>2. Conv1 : 4 filtres 3×3 distincts, ${sz(1)}</h3><p class="f">S(i,j) = Σ<sub>m</sub> Σ<sub>n</sub> I(i+m, j+n) · K(m,n)</p><p>Carte 1, filtre ${K1N[0]}, position (${i}, ${j}) : ${tbl(win,1,3)} × ${tbl(K1[0],4,3)} → S = <b>${fr(s.c1[0][i][j],0)}</b></p><p class="note">Sans padding, stride 1 : 16 − 3 + 1 = 14. Paramètres : 3·3·1·4 + 4 = ${S[1].p}. MAC : 14·14·9·4 = ${fmt(S[1].mac)}. Petit carré à gauche de chaque carte : son filtre.</p>`}
+else if(k===2){const neg=s.c1.flat(2).filter(v=>v<0).length,tot=s.c1.flat(2).length;h=`<h3>3. ReLU : max(0, x), ${sz(2)}</h3><p>Les ${neg} valeurs négatives sur ${tot} (en bleu à l'étape 2) deviennent 0. Il ne reste que le jaune : la carte ne garde que les réponses positives de chaque filtre. Aucun paramètre, aucun MAC.</p>`}
+else if(k===3){let q=prog;if(q==null){let bm=-1;s.p1[0].flat().forEach((v,i)=>{if(v>bm){bm=v;q=i}})}const i=Math.floor(q/7),j=q%7,blk=[[s.r1[0][2*i][2*j],s.r1[0][2*i][2*j+1]],[s.r1[0][2*i+1][2*j],s.r1[0][2*i+1][2*j+1]]];
+h=`<h3>4. MaxPool 2×2, stride 2, ${sz(3)}</h3><p>Carte 1, fenêtre (${i}, ${j}) : ${tbl(blk,mxAbs(s.r1),2)} → max = <b>${fr(s.p1[0][i][j],0)}</b></p><p class="note">14 / 2 = 7. On garde la plus forte réponse de chaque bloc 2×2 : la résolution est divisée par 4, sans paramètre.</p>`}
+else if(k===4)h=`<h3>5. Conv2 + ReLU : 4 filtres 3×3×4, ${sz(4)}</h3><p class="f">S<sub>o</sub>(i,j) = max(0, Σ<sub>c</sub> Σ<sub>m</sub> Σ<sub>n</sub> P<sub>c</sub>(i+m, j+n) · K<sub>o,c</sub>(m,n))</p><p>Chaque filtre lit les 4 cartes à la fois et combine les contours en motifs plus abstraits (coins, jonctions). 7 − 3 + 1 = 5. Paramètres : 3·3·4·4 + 4 = ${S[4].p}. MAC : 5·5·36·4 = ${fmt(S[4].mac)}.</p>`;
+else if(k===5)h=`<h3>6. MaxPool 2×2, ${sz(5)}</h3><p>⌊5 / 2⌋ = 2 : la dernière ligne et la dernière colonne sont ignorées. Il reste 4 cartes de 2×2, soit 16 valeurs qui résument l'image.</p>`;
+else if(k===6)h=`<h3>7. Flatten, ${sz(6)}</h3><p>Les 4 cartes 2×2 sont mises bout à bout, carte après carte : 4 × 2 × 2 = ${s.f.length} valeurs. Rien n'est calculé, on change seulement la forme.</p>`;
+else if(k===7)h=`<h3>8. Dense : z = W·x + b, ${sz(7)}</h3><p>Chaque sortie reçoit les ${s.f.length} valeurs. Les traits jaunes sont des poids positifs, les bleus des poids négatifs ; l'épaisseur suit |w|. Paramètres : ${s.f.length}·3 + 3 = ${S[7].p}. MAC : ${S[7].mac}.</p><p>Logits : ${CLS.map((c,i)=>`${c} z = <b>${fr(o.z[i],2)}</b>`).join(' · ')}</p><p class="note">Poids illustratifs (biais nuls), construits à partir des trois images.</p>`;
+else h=`<h3>9. Softmax → probabilités</h3><p class="f">p<sub>i</sub> = e<sup>z<sub>i</sub></sup> / Σ<sub>j</sub> e<sup>z<sub>j</sub></sup></p><p>${CLS.map((c,i)=>`e<sup>${fr(o.z[i],2)}</sup> = ${fr(o.e[i],2)}`).join(' · ')} ; somme = ${fr(o.se,2)}.</p><p>Prédiction : <b>${CLS[o.best]}</b> à ${fr(o.p[o.best]*100,1)} %.</p>`;
+$('cvDet').innerHTML=h}
+const SUBN={1:196,3:49,6:16,7:16};
+function go(k){cur=k;clearInterval(sub);sub=null;const n=SUBN[k];if(!n||RM){render(k,null);return}let q=0;const per=k===1?4:1;render(k,0);sub=setInterval(()=>{q+=per;if(q>=n){clearInterval(sub);sub=null;render(k,null)}else render(k,q)},k===1?40:k===3?35:90)}
+function init(){R=run(IMGS[img]);build()}
+init();
+let i=0,t=null;const stop=()=>{clearInterval(t);t=null;$('cvPlay').textContent='Lecture'};const nx=()=>{if(i>=8){stop();return}go(++i)};
+$('cvPlay').onclick=()=>{if(t){stop();return}if(i>=8){i=0;go(0)}$('cvPlay').textContent='Pause';nx();t=setInterval(nx,2600)};
+$('cvStep').onclick=()=>{stop();if(i>=8){i=0;go(0)}else nx()};$('cvReset').onclick=()=>{stop();i=0;go(0)};
+$('cvImg').onchange=()=>{stop();img=+$('cvImg').value;init();i=0;go(0)};
+go(0);
+window.__cvCheck=()=>IMGS.map((im,c)=>{const f=run(im).f,z=W.map(w=>dot(w,f));return z.indexOf(Math.max(...z))===c});
 }
 
 </script>
