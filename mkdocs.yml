@@ -83,6 +83,8 @@ nav:
       - Stages encadrés: research/encadrement.md
   - Enseignements:
       - units/index.md
+      - "Introduction à l'IA embarquée":
+          - units/intro-ia-embarquee/index.md
       - "IA Embarqué avec les architectures NPU (Unité OUAP)":
           - units/ia-embarquee/index.md
           - Cours:
