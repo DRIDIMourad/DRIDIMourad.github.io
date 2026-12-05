@@ -1,0 +1,3858 @@
+
+<!doctype html>
+<html lang="fr" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Mourad Dridi, enseignant-chercheur à ESIEE Paris (DISC) et au LIGM (équipe LRT)">
+      
+      
+      
+        <link rel="canonical" href="https://dridimourad.github.io/units/ia-embarque-e4fe/tp/tp1/">
+      
+      
+        <link rel="prev" href="../">
+      
+      
+        <link rel="next" href="../../../3r-tr1/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../../assets/avatar.jpg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>TP1 : Architectures NPU, de MobileNet à votre propre modèle - Mourad DRIDI</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=IBM+Plex+Sans:300,300i,400,400i,700,700i%7CIBM+Plex+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"IBM Plex Sans";--md-code-font:"IBM Plex Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../stylesheets/extra.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/sections.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/accueil.css">
+    
+    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#tp1-architectures-npu-de-mobilenet-a-votre-propre-modele-frdm-mcxn947" class="md-skip">
+          Aller au contenu
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="En-tête">
+    <a href="../../../.." title="Mourad DRIDI" class="md-header__button md-logo" aria-label="Mourad DRIDI" data-md-component="logo">
+      
+  <img src="../../../../assets/avatar.jpg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Mourad DRIDI
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              TP1 : Architectures NPU, de MobileNet à votre propre modèle
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Mode sombre"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Mode sombre" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Mode clair"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Mode clair" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Rechercher" placeholder="Rechercher" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Recherche">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Effacer" aria-label="Effacer" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initialisation de la recherche
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+      <nav class="md-header__social" aria-label="Liens">
+        
+          <a href="https://scholar.google.com/citations?user=CFmoyZIAAAAJ&hl=fr" title="Google Scholar" class="md-header__social-link"
+             target="_blank" rel="noopener">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M390.9 298.5s0 .1.1.1c9.2 19.4 14.4 41.1 14.4 64C405.3 445.1 338.5 512 256 512s-149.3-66.9-149.3-149.3c0-22.9 5.2-44.6 14.4-64 1.7-3.6 3.6-7.2 5.6-10.7q6.6-11.4 15-21.3c27.4-32.6 68.5-53.3 114.4-53.3 33.6 0 64.6 11.1 89.6 29.9 9.1 6.9 17.4 14.7 24.8 23.5 5.6 6.6 10.6 13.8 15 21.3 2 3.4 3.8 7 5.5 10.5zm26.4-18.8c-30.1-58.4-91-98.4-161.3-98.4s-131.2 40-161.3 98.4L0 202.7 256 0l256 202.7-94.7 77.1z"/></svg>
+          </a>
+        
+          <a href="https://www.linkedin.com/in/mourad-dridi-285862a8/" title="LinkedIn" class="md-header__social-link"
+             target="_blank" rel="noopener">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+          </a>
+        
+          <a href="https://www.researchgate.net/profile/Mourad-Dridi/research" title="ResearchGate" class="md-header__social-link"
+             target="_blank" rel="noopener">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M0 32v448h448V32zm262.2 334.4c-6.6 3-33.2 6-50-14.2-9.2-10.6-25.3-33.3-42.2-63.6-8.9 0-14.7 0-21.4-.6v46.4c0 23.5 6 21.2 25.8 23.9v8.1c-6.9-.3-23.1-.8-35.6-.8-13.1 0-26.1.6-33.6.8v-8.1c15.5-2.9 22-1.3 22-23.9V225c0-22.6-6.4-21-22-23.9V193c25.8 1 53.1-.6 70.9-.6 31.7 0 55.9 14.4 55.9 45.6 0 21.1-16.7 42.2-39.2 47.5 13.6 24.2 30 45.6 42.2 58.9 7.2 7.8 17.2 14.7 27.2 14.7zm22.9-135c-23.3 0-32.2-15.7-32.2-32.2V167c0-12.2 8.8-30.4 34-30.4s30.4 17.9 30.4 17.9l-10.7 7.2s-5.5-12.5-19.7-12.5c-7.9 0-19.7 7.3-19.7 19.7v26.8c0 13.4 6.6 23.3 17.9 23.3 14.1 0 21.5-10.9 21.5-26.8h-17.9v-10.7h30.4c0 20.5 4.7 49.9-34 49.9m-116.5 44.7c-9.4 0-13.6-.3-20-.8v-69.7c6.4-.6 15-.6 22.5-.6 23.3 0 37.2 12.2 37.2 34.5 0 21.9-15 36.6-39.7 36.6"/></svg>
+          </a>
+        
+          <a href="mailto:mourad.dridi@univ-eiffel.fr" title="E-mail" class="md-header__social-link"
+             >
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m20 8-8 5-8-5V6l8 5 8-5m0-2H4c-1.11 0-2 .89-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2"/></svg>
+          </a>
+        
+      </nav>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Onglets" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Accueil
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../research/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Recherche
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Enseignements
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../.." title="Mourad DRIDI" class="md-nav__button md-logo" aria-label="Mourad DRIDI" data-md-component="logo">
+      
+  <img src="../../../../assets/avatar.jpg" alt="logo">
+
+    </a>
+    Mourad DRIDI
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accueil
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../research/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Recherche
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Recherche
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../research/npsim/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NPSIM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../research/projets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Projets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../research/encadrement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stages encadrés
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Enseignements
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Enseignements
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../intro-ia-embarquee/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction à l'IA embarquée
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Introduction à l'IA embarquée
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../ia-embarquee/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IA Embarqué avec les architectures NPU (Unité OUAP)
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_3" id="__nav_3_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    IA Embarqué avec les architectures NPU (Unité OUAP)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../ia-embarquee/cours/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cours
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_3_2" id="__nav_3_3_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Cours
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ia-embarquee/cours/cours1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cours 1 : Initiation à la carte FRDM-MCXN947
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ia-embarquee/cours/cours2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cours 2 : Les architectures NPU
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ia-embarquee/cours/cours3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cours 3 : La chaîne eIQ, de l'apprentissage au NPU
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ia-embarquee/cours/annexe/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Annexe (option) : le NPU en profondeur
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../ia-embarquee/td/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TDs
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_3_3" id="__nav_3_3_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    TDs
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ia-embarquee/td/td1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TD1 : Prise en main de la carte, LED, boutons et FreeRTOS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../ia-embarquee/tp/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TPs
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_3_4" id="__nav_3_3_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_3_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    TPs
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ia-embarquee/tp/tp1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TP1 : Classification d'images sur NPU
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ia-embarquee/tp/tp2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TP2 : Entraîner son modèle avec eIQ Portal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ia-embarquee/tp/tp3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TP3 : Détecter un feu sur le NPU
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../ia-embarquee/projet/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Projets
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_3_5" id="__nav_3_3_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_3_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Projets
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ia-embarquee/projet/projet1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Projet 1 : Flotte de drones de détection d'accidents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ia-embarquee/livre-3d/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Livre animé 3D
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IA embarqué (E4FE)
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_4" id="__nav_3_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    IA embarqué (E4FE)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../cours/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cours
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_4_2" id="__nav_3_4_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Cours
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cours/cours1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cours : du réseau de neurones au NPU de la carte MCX N
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4_3" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TPs
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_4_3" id="__nav_3_4_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_4_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    TPs
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TP1 : Architectures NPU, de MobileNet à votre propre modèle
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TP1 : Architectures NPU, de MobileNet à votre propre modèle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table des matières">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table des matières
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#objectifs-materiel-et-deroule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Objectifs, matériel et déroulé
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#partie-1-lancer-lexemple-mobilenet-sur-la-carte" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Partie 1 — Lancer l'exemple MobileNet sur la carte
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#partie-2-classer-plusieurs-images-en-boucle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Partie 2 — Classer plusieurs images en boucle
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#partie-3-lire-le-modele-dans-netron-quest-ce-qui-tourne-sur-le-npu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Partie 3 — Lire le modèle dans Netron : qu'est-ce qui tourne sur le NPU ?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#partie-4-preparer-le-jeu-de-donnees-de-fleurs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Partie 4 — Préparer le jeu de données de fleurs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#partie-5-entrainer-et-valider-le-modele-dans-eiq-portal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Partie 5 — Entraîner et valider le modèle dans eIQ Portal
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#partie-6-exporter-en-int8-et-convertir-pour-le-npu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Partie 6 — Exporter en int8 et convertir pour le NPU
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#partie-7-executer-le-modele-de-fleurs-sur-la-carte-en-boucle-sur-les-fleurs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Partie 7 — Exécuter le modèle de fleurs sur la carte, en boucle sur les fleurs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#partie-8-task-mapping-comparer-plusieurs-repartitions-npu-cpu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Partie 8 — Task mapping : comparer plusieurs répartitions NPU / CPU
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#depannage-synthese-et-sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dépannage, synthèse et sources
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#annexe-telecharger-le-jeu-de-donnees-directement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Annexe — Télécharger le jeu de données directement
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../3r-tr1/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3R-TR1 · Physique pour la transition énergétique
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_5" id="__nav_3_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    3R-TR1 · Physique pour la transition énergétique
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../3r-tr1/cours/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cours
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_5_2" id="__nav_3_5_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Cours
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../3r-tr1/cours/cm1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CM1 : Systèmes de numération et arithmétique binaire
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../3r-tr1/tp/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TP
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_5_3" id="__nav_3_5_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_5_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    TP
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../3r-tr1/tp/tp1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TP : Systèmes de numération et arithmétique binaire
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../reseaux-industriels/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Application des réseaux industriels
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_6" id="__nav_3_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Application des réseaux industriels
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../reseaux-industriels/cours/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cours
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_6_2" id="__nav_3_6_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Cours
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reseaux-industriels/cours/cm1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CM1 : Modèle OSI et transmission
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reseaux-industriels/cours/cm2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CM2 : Ethernet, TCP/IP et sockets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reseaux-industriels/cours/cm3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CM3 : Bus de terrain
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../reseaux-industriels/tp/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TP
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_6_3" id="__nav_3_6_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_6_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_6_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    TP
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reseaux-industriels/tp/tp1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TP : Messagerie client/serveur UDP et TCP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table des matières">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table des matières
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#objectifs-materiel-et-deroule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Objectifs, matériel et déroulé
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#partie-1-lancer-lexemple-mobilenet-sur-la-carte" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Partie 1 — Lancer l'exemple MobileNet sur la carte
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#partie-2-classer-plusieurs-images-en-boucle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Partie 2 — Classer plusieurs images en boucle
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#partie-3-lire-le-modele-dans-netron-quest-ce-qui-tourne-sur-le-npu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Partie 3 — Lire le modèle dans Netron : qu'est-ce qui tourne sur le NPU ?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#partie-4-preparer-le-jeu-de-donnees-de-fleurs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Partie 4 — Préparer le jeu de données de fleurs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#partie-5-entrainer-et-valider-le-modele-dans-eiq-portal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Partie 5 — Entraîner et valider le modèle dans eIQ Portal
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#partie-6-exporter-en-int8-et-convertir-pour-le-npu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Partie 6 — Exporter en int8 et convertir pour le NPU
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#partie-7-executer-le-modele-de-fleurs-sur-la-carte-en-boucle-sur-les-fleurs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Partie 7 — Exécuter le modèle de fleurs sur la carte, en boucle sur les fleurs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#partie-8-task-mapping-comparer-plusieurs-repartitions-npu-cpu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Partie 8 — Task mapping : comparer plusieurs répartitions NPU / CPU
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#depannage-synthese-et-sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dépannage, synthèse et sources
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#annexe-telecharger-le-jeu-de-donnees-directement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Annexe — Télécharger le jeu de données directement
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="tp1-architectures-npu-de-mobilenet-a-votre-propre-modele-frdm-mcxn947">TP1 : Architectures NPU, de MobileNet à votre propre modèle (FRDM-MCXN947)</h1>
+<p><a class="md-button md-button--primary" href="TP1-E4FE-architectures-NPU.pptx"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.25 3.25q1.21 0 2.33.31 1.12.32 2.09.89.97.55 1.77 1.36.79.8 1.36 1.77.58.97.89 2.09T22 12t-.31 2.33-.89 2.09q-.57.97-1.36 1.77-.8.81-1.77 1.36-.97.58-2.09.89t-2.33.31q-1.07 0-2.1-.25-1.03-.26-1.95-.74-.92-.49-1.7-1.18-.81-.7-1.43-1.58H2.83q-.33 0-.59-.24Q2 16.5 2 16.17V7.83q0-.33.24-.58Q2.5 7 2.83 7h3.24q.62-.88 1.43-1.58.78-.7 1.7-1.18.93-.48 1.95-.74 1.03-.25 2.1-.25m.63 1.28v6.84h6.84q-.12-1.37-.69-2.56T18.55 6.7q-.91-.91-2.12-1.48-1.2-.57-2.55-.69M9.5 10.84q0-.57-.2-.97-.19-.41-.52-.66-.33-.26-.78-.37-.45-.12-1-.12H4.37v6.55h1.54V13h1.03q.48 0 .93-.16.46-.14.82-.41.36-.26.58-.67.23-.4.23-.92m3.75 8.66q.98 0 1.89-.24.9-.26 1.71-.68.81-.45 1.48-1.08.67-.61 1.17-1.37.5-.77.83-1.66.31-.89.39-1.85h-8.08V4.53q-1.45.12-2.73.76T7.67 7h3.5q.33 0 .59.25.24.25.24.58v8.34q0 .33-.24.59-.26.24-.59.24h-3.5q.53.6 1.17 1.06.66.44 1.35.78.72.33 1.49.49.77.17 1.57.17M6.85 10q.47 0 .76.19.28.19.28.7 0 .22-.1.36t-.26.25q-.16.07-.35.1-.18.04-.38.04h-.89V10z"/></svg></span> Télécharger les diapositives (PowerPoint)</a> <a class="md-button" href="TP1-E4FE-architectures-NPU.pdf"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2m-9.5 8.5c0 .8-.7 1.5-1.5 1.5H7v2H5.5V9H8c.8 0 1.5.7 1.5 1.5zm5 2c0 .8-.7 1.5-1.5 1.5h-2.5V9H13c.8 0 1.5.7 1.5 1.5zm4-3H17v1h1.5V13H17v2h-1.5V9h3zm-6.5 0h1v3h-1zm-5 0h1v1H7z"/></svg></span> Version PDF</a></p>
+<details class="note">
+<summary>Voir les diapositives ici</summary>
+<p><object data="TP1-E4FE-architectures-NPU.pdf" type="application/pdf" width="100%" style="aspect-ratio: 16 / 9; min-height: 420px;">
+  <p>Votre navigateur ne peut pas afficher le PDF ici. <a href="TP1-E4FE-architectures-NPU.pdf">Ouvrir les diapositives</a>.</p>
+</object></p>
+</details>
+<h2 id="objectifs-materiel-et-deroule">Objectifs, matériel et déroulé</h2>
+<p>Dans ce TP, vous faites tourner des réseaux de neurones sur le <strong>NPU eIQ Neutron</strong> du microcontrôleur MCX N947, puis vous mesurez ce que ce NPU apporte.</p>
+<ol>
+<li>D'abord avec un modèle fourni par NXP (<strong>MobileNet</strong>) : vous l'exécutez sur la carte, puis vous lui faites classer <strong>plusieurs images à la suite, dans une boucle</strong>.</li>
+<li>Ensuite avec <strong>votre propre modèle</strong> : un classifieur de fleurs entraîné dans eIQ Toolkit, converti pour le NPU et exécuté sur la carte, toujours en boucle sur plusieurs photos de fleurs.</li>
+<li>Enfin, vous testez plusieurs <strong>task mappings</strong>, c'est-à-dire plusieurs répartitions des couches du réseau entre le NPU et le CPU, et vous comparez les temps d'inférence.</li>
+</ol>
+<p><strong>Ce que vous saurez faire à la fin :</strong> compiler et flasher un projet d'IA embarquée, lire dans Netron ce qui tourne sur le NPU, entraîner et quantifier un modèle, le convertir pour le NPU et choisir quelles couches le NPU exécute.</p>
+<p><strong>Matériel</strong></p>
+<ul>
+<li>Carte NXP <strong>FRDM-MCXN947</strong> : MCX N947, deux Cortex-M33 à 150 MHz et un NPU eIQ Neutron N1-16.</li>
+<li>Câble USB-C branché sur le connecteur <strong>MCU-Link (J17)</strong> de la carte (débogueur et port série).</li>
+</ul>
+<p><strong>Logiciel (à installer AVANT la séance)</strong></p>
+<ul>
+<li><strong>MCUXpresso IDE</strong> et le <strong>SDK FRDM-MCXN947</strong> avec le composant <strong>eIQ</strong> coché. Ce TP a été préparé avec le SDK <strong>2.14.0</strong>.</li>
+<li><strong>eIQ Toolkit 1.17</strong> (eIQ Portal, Model Tool et convertisseur Neutron).</li>
+<li><strong>Python 3</strong> avec <code>pip install opencv-python numpy</code>, et un terminal Bash (Git Bash sous Windows).</li>
+<li><strong>Netron</strong> (<a href="https://netron.app">netron.app</a>), pour visualiser les modèles.</li>
+<li>Environ 300 Mo libres sur le disque pour les photos de fleurs.</li>
+</ul>
+<p><strong>Les fichiers du TP</strong> (aussi donnés en entier dans les parties) : <a href="fichiers/img2c_multi.py">img2c_multi.py</a> · <a href="fichiers/main_partie2.cpp">main_partie2.cpp</a> · <a href="fichiers/prepare_dataset.py">prepare_dataset.py</a> · <a href="fichiers/swap_model.py">swap_model.py</a> · <a href="fichiers/main_partie7.cpp">main_partie7.cpp</a></p>
+<p><strong>Déroulé</strong></p>
+<table>
+<thead>
+<tr>
+<th>Partie</th>
+<th>Contenu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Importer, compiler et lancer l'exemple MobileNet</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Classer plusieurs images en boucle</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Lire le modèle dans Netron : qu'est-ce qui tourne sur le NPU ?</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Préparer le jeu de données de fleurs</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Entraîner et valider le modèle dans eIQ Portal</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Exporter en int8 et convertir pour le NPU</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Exécuter le modèle de fleurs sur la carte, en boucle sur les fleurs</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Task mapping : comparer plusieurs répartitions NPU / CPU</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Le compte rendu</strong> contient les tableaux à remplir (parties 2, 7 et 8) et les réponses aux questions.</p>
+<h2 id="partie-1-lancer-lexemple-mobilenet-sur-la-carte">Partie 1 — Lancer l'exemple MobileNet sur la carte</h2>
+<p>On part de l'exemple <code>tflm_label_image</code> du SDK. Il contient un réseau <strong>MobileNet V1</strong> déjà entraîné sur ImageNet (1000 classes d'objets) et déjà converti pour le NPU. Il classe une image de chronomètre.</p>
+<p><strong>1.1 Installer le SDK (si ce n'est pas fait)</strong></p>
+<ol>
+<li>Sur le <a href="https://mcuxpresso.nxp.com">MCUXpresso SDK Builder</a>, choisir la carte <strong>FRDM-MCXN947</strong>, la toolchain <strong>MCUXpresso IDE</strong>, cocher le middleware <strong>eIQ</strong>, puis télécharger le ZIP.</li>
+<li>Dans MCUXpresso IDE, onglet <strong>Installed SDKs</strong> (en bas) : <strong>glisser-déposer le ZIP</strong>, accepter la licence.</li>
+<li>Noter la colonne <strong>SDK Version</strong> de la ligne <strong>SDK_2.x_FRDM-MCXN947</strong> (ici <strong>2.14.0</strong>). Vous en aurez besoin en partie 6.</li>
+</ol>
+<p><img alt="Installed SDKs dans MCUXpresso IDE" src="../../../ia-embarquee/tp/tp2/img/01_installed_sdks.png" /></p>
+<p><em>Figure 1 — La version du SDK de la carte (ligne FRDM-MCXN947) : 2.14.0. La ligne MCXN947 est le SDK de la puce seule, à ne pas utiliser ici.</em></p>
+<p><strong>1.2 Importer l'exemple</strong></p>
+<ol>
+<li><strong>File → New → Import SDK example(s)…</strong>, choisir la carte <strong>frdmmcxn947</strong>, <strong>Next</strong>.</li>
+<li><strong>Project name prefix</strong> : <code>TP1-E4FE</code>. <strong>Project Type</strong> : <strong>C++ Project</strong>. <strong>SDK Debug Console</strong> : <strong>UART</strong>.</li>
+<li>Déplier <strong>eiq_examples</strong>, cocher <strong>tflm_label_image</strong>, <strong>Finish</strong>.</li>
+</ol>
+<p><img alt="Assistant d'import SDK" src="../../../ia-embarquee/tp/tp1/img/02_import_wizard.png" /></p>
+<p><em>Figure 2 — L'assistant d'import : préfixe, C++, UART, tflm_label_image.</em></p>
+<p><strong>1.3 Les fichiers importants du projet</strong></p>
+<table>
+<thead>
+<tr>
+<th>Fichier</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>source/main.cpp</code></td>
+<td>La boucle principale : charger le modèle, copier l'image, lancer l'inférence, afficher le résultat</td>
+</tr>
+<tr>
+<td><code>source/model/model_data.h</code></td>
+<td>Le modèle <code>.tflite</code> sous forme de tableau C, sa mémoire de travail <code>kTensorArenaSize</code> et son nom <code>MODEL_NAME</code></td>
+</tr>
+<tr>
+<td><code>source/model/model_mobilenet_ops_npu.cpp</code></td>
+<td>L'<strong>ops resolver</strong> : la liste des opérateurs que le firmware sait exécuter</td>
+</tr>
+<tr>
+<td><code>source/image/image_data.h</code></td>
+<td>L'image de test (chronomètre) : 128 × 128 pixels RGB, soit 49 152 octets</td>
+</tr>
+<tr>
+<td><code>source/labels.h</code></td>
+<td>Les noms des classes</td>
+</tr>
+<tr>
+<td><code>source/demo_config.h</code></td>
+<td>Le seuil d'affichage <code>DETECTION_TRESHOLD</code> (23 %)</td>
+</tr>
+<tr>
+<td><code>doc/</code></td>
+<td>Le modèle <code>mobilenet_v1_0.25_128_quant_int8_npu.tflite</code>, à ouvrir dans Netron en partie 3</td>
+</tr>
+</tbody>
+</table>
+<p><strong>1.4 Compiler, flasher, lancer</strong></p>
+<ol>
+<li>Sélectionner le projet, puis <strong>Build</strong> (icône marteau). La console doit finir par <code>0 errors</code>.</li>
+<li>Brancher la carte sur <strong>MCU-Link (J17)</strong>. Clic droit sur le projet → <strong>Debug As → MCUXpresso IDE LinkServer (inc. CMSIS-DAP) probes</strong>, choisir la sonde <strong>MCU-LINK FRDM-MCXN947</strong>, <strong>OK</strong>.</li>
+<li>Le programme s'arrête au début de <code>main()</code>. Cliquer <strong>Resume</strong> (F8).</li>
+<li>Onglet <strong>Terminal</strong> → <strong>Serial Terminal</strong>, port de la carte (<code>COMx</code> sous Windows), <strong>115200</strong> bauds, 8 bits, pas de parité, 1 bit de stop. Appuyer sur <strong>RESET</strong> si rien ne s'affiche.</li>
+</ol>
+<p><img alt="Sortie de compilation" src="../../../ia-embarquee/tp/tp1/img/04_build.png" /></p>
+<p><em>Figure 3 — Fin de compilation et occupation de la mémoire. PROGRAM_FLASH1 contient le modèle seul.</em></p>
+<p>Sortie obtenue sur la carte :</p>
+<div class="highlight"><pre><span></span><code>Label image example using a TensorFlow Lite Micro model.
+Detection threshold: 23%
+Model: mobilenet_v1_0.25_128_quant_int8_npu
+
+Static data processing:
+----------------------------------------
+     Inference time: 12 ms
+     Detected: stopwatch (86%)
+----------------------------------------
+
+Camera data processing:
+Camera input is currently not supported on this device
+</code></pre></div>
+<p>L'exemple classe <strong>une seule</strong> image, puis s'arrête : la carte n'a pas de caméra. La partie 2 corrige cela.</p>
+<p><strong>À noter :</strong> la classe, le score, le temps d'inférence, et dans la console de compilation la taille de <strong>PROGRAM_FLASH1</strong> (le modèle) et de <strong>SRAM</strong>.</p>
+<h2 id="partie-2-classer-plusieurs-images-en-boucle">Partie 2 — Classer plusieurs images en boucle</h2>
+<p>Au lieu d'une seule image, on met <strong>plusieurs images dans le firmware</strong> et on écrit une boucle <code>for</code> qui les classe l'une après l'autre. À la fin, la carte affiche le <strong>temps d'inférence moyen</strong>.</p>
+<p><strong>2.1 Choisir les images</strong></p>
+<ol>
+<li>Créer un dossier <code>tools/</code> dans le projet (clic droit sur le projet → <strong>New → Folder</strong>).</li>
+<li>Y mettre <strong>4 à 6 photos</strong> d'objets qui font partie des classes ImageNet (voir <code>labels.h</code>) : <code>banana</code>, <code>coffee mug</code>, <code>pizza</code>, <code>laptop</code>, <code>computer keyboard</code>, <code>water bottle</code>… L'objet doit remplir l'essentiel de la photo.</li>
+<li>Ajouter une photo d'un objet qui <strong>n'est pas</strong> dans ImageNet (par exemple votre carte FRDM, un visage, un dessin).</li>
+<li>Nommer chaque fichier d'après l'objet : <code>banane.jpg</code>, <code>mug.jpg</code>, <code>pizza.jpg</code>… Le nom sera affiché sur le terminal.</li>
+</ol>
+<p><strong>2.2 Convertir toutes les images en un seul fichier C</strong></p>
+<p>Le firmware ne sait pas lire un JPEG et ne redimensionne pas les images : il copie les octets tels quels dans l'entrée du réseau. Chaque image doit donc être convertie en un tableau de <strong>128 × 128 × 3 = 49 152 octets RGB</strong>. Le script <code>img2c_multi.py</code> convertit plusieurs images d'un coup et les range dans un seul fichier <code>images_data.h</code>.</p>
+<p>Enregistrer ce script dans <code>tools/</code> :</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># img2c_multi.py : convertit plusieurs images en un seul images_data.h</span>
+<span class="c1"># Usage : python img2c_multi.py banane.jpg mug.jpg pizza.jpg   (ou : python img2c_multi.py photos/*.jpg)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">cv2</span>
+
+<span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="s2">"Usage : python img2c_multi.py image1.jpg image2.jpg ..."</span><span class="p">)</span>
+
+<span class="n">noms</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"images_data.h"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">src</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]):</span>
+        <span class="n">img</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">imread</span><span class="p">(</span><span class="n">src</span><span class="p">)</span>                      <span class="c1"># lit en BGR</span>
+        <span class="k">if</span> <span class="n">img</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="s2">"Impossible de lire "</span> <span class="o">+</span> <span class="n">src</span><span class="p">)</span>
+        <span class="n">h</span><span class="p">,</span> <span class="n">w</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span>
+        <span class="n">c</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span>                              <span class="c1"># recadrage carre centre</span>
+        <span class="n">img</span> <span class="o">=</span> <span class="n">img</span><span class="p">[(</span><span class="n">h</span> <span class="o">-</span> <span class="n">c</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span><span class="p">:(</span><span class="n">h</span> <span class="o">-</span> <span class="n">c</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">c</span><span class="p">,</span> <span class="p">(</span><span class="n">w</span> <span class="o">-</span> <span class="n">c</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span><span class="p">:(</span><span class="n">w</span> <span class="o">-</span> <span class="n">c</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">c</span><span class="p">]</span>
+        <span class="n">img</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">resize</span><span class="p">(</span><span class="n">img</span><span class="p">,</span> <span class="p">(</span><span class="mi">128</span><span class="p">,</span> <span class="mi">128</span><span class="p">),</span> <span class="n">interpolation</span><span class="o">=</span><span class="n">cv2</span><span class="o">.</span><span class="n">INTER_AREA</span><span class="p">)</span>
+        <span class="n">img</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">cvtColor</span><span class="p">(</span><span class="n">img</span><span class="p">,</span> <span class="n">cv2</span><span class="o">.</span><span class="n">COLOR_BGR2RGB</span><span class="p">)</span>  <span class="c1"># le modele attend du RGB</span>
+        <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"static const uint8_t image_</span><span class="si">%d</span><span class="s2">[] = {</span><span class="se">\n</span><span class="s2">"</span> <span class="o">%</span> <span class="n">i</span><span class="p">)</span>
+        <span class="n">img</span><span class="o">.</span><span class="n">tofile</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="s2">", "</span><span class="p">,</span> <span class="s2">"0x</span><span class="si">%02X</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">};</span><span class="se">\n\n</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">noms</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">splitext</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">src</span><span class="p">))[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"image_</span><span class="si">%d</span><span class="s2"> : </span><span class="si">%-15s</span><span class="s2"> </span><span class="si">%s</span><span class="s2"> = </span><span class="si">%d</span><span class="s2"> octets"</span> <span class="o">%</span> <span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">noms</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">img</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">img</span><span class="o">.</span><span class="n">size</span><span class="p">))</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">noms</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"#define NB_IMAGES </span><span class="si">%d</span><span class="se">\n</span><span class="s2">"</span> <span class="o">%</span> <span class="n">n</span><span class="p">)</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"static const uint8_t* const images[NB_IMAGES] = {</span><span class="si">%s</span><span class="s2">};</span><span class="se">\n</span><span class="s2">"</span>
+            <span class="o">%</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s2">"image_</span><span class="si">%d</span><span class="s2">"</span> <span class="o">%</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)))</span>
+    <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"static const char* const noms_images[NB_IMAGES] = {</span><span class="si">%s</span><span class="s2">};</span><span class="se">\n</span><span class="s2">"</span>
+            <span class="o">%</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s1">'"</span><span class="si">%s</span><span class="s1">"'</span> <span class="o">%</span> <span class="n">s</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">noms</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"images_data.h ecrit :"</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="s2">"images"</span><span class="p">)</span>
+</code></pre></div>
+<p>Le fichier produit contient :</p>
+<ul>
+<li>un tableau par image : <code>image_0</code>, <code>image_1</code>… ;</li>
+<li><code>images[]</code> : la liste de ces tableaux, pour pouvoir écrire <code>images[i]</code> dans une boucle ;</li>
+<li><code>noms_images[]</code> : les noms des fichiers, sans l'extension ;</li>
+<li><code>NB_IMAGES</code> : le nombre d'images.</li>
+</ul>
+<p>Lancer la conversion :</p>
+<ol>
+<li>Clic droit sur <code>tools/</code> → <strong>Show in Local Terminal → Git Bash</strong> (ou <strong>Terminal</strong>).</li>
+<li>Une seule fois : <code>python -m pip install --upgrade opencv-python numpy</code></li>
+<li>Convertir <strong>toutes</strong> les photos du dossier : <code>python img2c_multi.py *.jpg</code></li>
+<li>Le script affiche une ligne par image, chacune de <code>(128, 128, 3) = 49152 octets</code>, puis <code>images_data.h ecrit : N images</code>.</li>
+<li>Copier <code>images_data.h</code> dans <code>source/image/</code>, puis clic droit sur le projet → <strong>Refresh</strong> (F5).</li>
+</ol>
+<p>On peut ajouter l'image du chronomètre fournie par NXP comme image témoin : <code>python img2c_multi.py ../doc/stopwatch.bmp *.jpg</code>. Son score peut être un peu différent de 86 %, car le script la recadre en carré.</p>
+<p><strong>2.3 Écrire la boucle dans <code>main.cpp</code></strong></p>
+<p>Ouvrir <code>source/main.cpp</code>. Le <code>while (1)</code> d'origine appelle <code>IMAGE_GetImage()</code>, qui ne fournit qu'une image. On le remplace par une boucle <code>for</code> sur les images de <code>images_data.h</code>.</p>
+<p>Remplacer <strong>tout le contenu</strong> de <code>source/main.cpp</code> par :</p>
+<div class="highlight"><pre><span></span><code><span class="cm">/* main.cpp (TP1 E4FE, partie 2) : classe toutes les images de images_data.h */</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"board_init.h"</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"demo_config.h"</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"demo_info.h"</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"fsl_debug_console.h"</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"image.h"</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"image_utils.h"</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"model.h"</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"output_postproc.h"</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"timer.h"</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"images_data.h"</span><span class="w">   </span><span class="cm">/* NB_IMAGES, images[], noms_images[] (img2c_multi.py) */</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">BOARD_Init</span><span class="p">();</span>
+<span class="w">    </span><span class="n">TIMER_Init</span><span class="p">();</span>
+
+<span class="w">    </span><span class="n">DEMO_PrintInfo</span><span class="p">();</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">MODEL_Init</span><span class="p">()</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">kStatus_Success</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">PRINTF</span><span class="p">(</span><span class="s">"Failed initializing model"</span><span class="w"> </span><span class="n">EOL</span><span class="p">);</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(;;)</span><span class="w"> </span><span class="p">{}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="n">tensor_dims_t</span><span class="w"> </span><span class="n">inputDims</span><span class="p">;</span>
+<span class="w">    </span><span class="n">tensor_type_t</span><span class="w"> </span><span class="n">inputType</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint8_t</span><span class="o">*</span><span class="w"> </span><span class="n">inputData</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MODEL_GetInputTensorData</span><span class="p">(</span><span class="o">&amp;</span><span class="n">inputDims</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">inputType</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">tensor_dims_t</span><span class="w"> </span><span class="n">outputDims</span><span class="p">;</span>
+<span class="w">    </span><span class="n">tensor_type_t</span><span class="w"> </span><span class="n">outputType</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint8_t</span><span class="o">*</span><span class="w"> </span><span class="n">outputData</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MODEL_GetOutputTensorData</span><span class="p">(</span><span class="o">&amp;</span><span class="n">outputDims</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">outputType</span><span class="p">);</span>
+
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">tempsTotal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">   </span><span class="cm">/* somme des temps d'inference, en microsecondes */</span>
+
+<span class="w">    </span><span class="cm">/* La boucle : une inference par image */</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">NB_IMAGES</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">PRINTF</span><span class="p">(</span><span class="n">EOL</span><span class="w"> </span><span class="s">"Image %d/%d : %s"</span><span class="w"> </span><span class="n">EOL</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">NB_IMAGES</span><span class="p">,</span><span class="w"> </span><span class="n">noms_images</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span>
+
+<span class="w">        </span><span class="cm">/* 1. copier l'image i dans le tenseur d'entree (pixels 0..255 -&gt; int8) */</span>
+<span class="w">        </span><span class="n">IMAGE_Decode</span><span class="p">(</span><span class="n">images</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="w"> </span><span class="n">inputData</span><span class="p">,</span><span class="w"> </span><span class="n">inputDims</span><span class="p">.</span><span class="n">data</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span><span class="w"> </span><span class="n">inputDims</span><span class="p">.</span><span class="n">data</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="n">inputDims</span><span class="p">.</span><span class="n">data</span><span class="p">[</span><span class="mi">3</span><span class="p">]);</span>
+<span class="w">        </span><span class="n">MODEL_ConvertInput</span><span class="p">(</span><span class="n">inputData</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">inputDims</span><span class="p">,</span><span class="w"> </span><span class="n">inputType</span><span class="p">);</span>
+
+<span class="w">        </span><span class="cm">/* 2. lancer l'inference et la chronometrer */</span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">debut</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TIMER_GetTimeInUS</span><span class="p">();</span>
+<span class="w">        </span><span class="n">MODEL_RunInference</span><span class="p">();</span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">duree</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TIMER_GetTimeInUS</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">debut</span><span class="p">;</span>
+<span class="w">        </span><span class="n">tempsTotal</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">duree</span><span class="p">;</span>
+
+<span class="w">        </span><span class="cm">/* 3. afficher la classe trouvee, son score et le temps */</span>
+<span class="w">        </span><span class="n">MODEL_ProcessOutput</span><span class="p">(</span><span class="n">outputData</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">outputDims</span><span class="p">,</span><span class="w"> </span><span class="n">outputType</span><span class="p">,</span><span class="w"> </span><span class="n">duree</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="n">PRINTF</span><span class="p">(</span><span class="n">EOL</span><span class="w"> </span><span class="s">"========================================"</span><span class="w"> </span><span class="n">EOL</span><span class="p">);</span>
+<span class="w">    </span><span class="n">PRINTF</span><span class="p">(</span><span class="s">"%d images classees, temps moyen : %d us"</span><span class="w"> </span><span class="n">EOL</span><span class="p">,</span><span class="w"> </span><span class="n">NB_IMAGES</span><span class="p">,</span><span class="w"> </span><span class="n">tempsTotal</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">NB_IMAGES</span><span class="p">);</span>
+<span class="w">    </span><span class="n">PRINTF</span><span class="p">(</span><span class="s">"========================================"</span><span class="w"> </span><span class="n">EOL</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(;;)</span><span class="w"> </span><span class="p">{}</span><span class="w">   </span><span class="cm">/* fin : appuyer sur RESET pour relancer */</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><strong>Ce qui a changé par rapport à l'original</strong></p>
+<ul>
+<li><code>#include "images_data.h"</code> donne accès aux images et à leurs noms.</li>
+<li>La boucle <code>for</code> parcourt les <code>NB_IMAGES</code> images. Pour chacune, on appelle directement <code>IMAGE_Decode</code> avec <code>images[i]</code> (cette fonction copie les 49 152 octets dans l'entrée du modèle), puis <code>MODEL_ConvertInput</code>, qui transforme les pixels 0 à 255 en entiers int8 comme le modèle l'attend.</li>
+<li>On additionne les temps d'inférence pour afficher la <strong>moyenne</strong> en microsecondes, plus précise que les millisecondes entières affichées pour chaque image.</li>
+<li>Le fichier <code>image_load.c</code> et l'ancien <code>image_data.h</code> ne servent plus, mais on peut les laisser : ils compilent toujours.</li>
+</ul>
+<p><strong>2.4 Essai</strong></p>
+<ol>
+<li><strong>Build</strong>. Dans le résumé mémoire, la Flash augmente d'environ 48 Ko par image.</li>
+<li><strong>Debug</strong> → <strong>Resume</strong>. Le terminal affiche un bloc par image, puis le résumé :</li>
+</ol>
+<div class="highlight"><pre><span></span><code>Image 1/5 : banane
+----------------------------------------
+     Inference time: 12 ms
+     Detected: banana (...%)
+----------------------------------------
+
+Image 2/5 : mug
+...
+========================================
+5 images classees, temps moyen : ... us
+========================================
+</code></pre></div>
+<ol>
+<li>Appuyer sur <strong>RESET</strong> relance toute la série.</li>
+</ol>
+<p><strong>2.5 Résultats à remplir</strong></p>
+<table>
+<thead>
+<tr>
+<th>Image</th>
+<th>Objet réel</th>
+<th>Classe détectée</th>
+<th>Score (%)</th>
+<th>Temps (ms)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>3</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>4</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>5 (hors ImageNet)</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Temps moyen (µs)</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Si une ligne affiche <code>Detected: No label detected (0%)</code>, aucune classe ne dépasse le seuil de 23 %. Mettre <code>DETECTION_TRESHOLD</code> à 5 dans <code>source/demo_config.h</code> pour voir quand même la classe la plus probable.</p>
+<p><strong>Questions</strong></p>
+<ol>
+<li>Le temps d'inférence change-t-il d'une image à l'autre ? Pourquoi ?</li>
+<li>Que répond le réseau pour l'objet hors ImageNet ? Pourquoi un classifieur répond-il toujours quelque chose ?</li>
+<li>Chaque image occupe 48 Ko de Flash. Combien d'images pourrait-on ajouter dans 1 Mo, en gardant le code ?</li>
+</ol>
+<p><strong>Variante (facultative) : tourner en continu.</strong> Mettre la boucle <code>for</code> dans un <code>while (1)</code> et ajouter une pause d'une seconde après chaque image : <code>SDK_DelayAtLeastUs(1000000, SystemCoreClock);</code>. Les images défilent alors sans fin, comme le ferait une caméra.</p>
+<h2 id="partie-3-lire-le-modele-dans-netron-quest-ce-qui-tourne-sur-le-npu">Partie 3 — Lire le modèle dans Netron : qu'est-ce qui tourne sur le NPU ?</h2>
+<p>Le CPU exécute le moteur TensorFlow Lite Micro. Quand ce moteur rencontre un opérateur <strong><code>NeutronGraph</code></strong>, il confie ce morceau du réseau au NPU. Le reste est calculé par le Cortex-M33. On compare deux fichiers dans Netron.</p>
+<ol>
+<li>Ouvrir <a href="https://netron.app">netron.app</a> et y glisser le modèle NPU du projet : <code>doc/mobilenet_v1_0.25_128_quant_int8_npu.tflite</code>.</li>
+<li>Dans un autre onglet, ouvrir le modèle <strong>non converti</strong> : <a href="https://github.com/nxp-mcuxpresso/mcuxsdk-examples/blob/main/_boards/evkbmimxrt1170/eiq_examples/tflm_label_image/pcq/mobilenet_v1_0.25_128_quant_int8.tflite">mobilenet_v1_0.25_128_quant_int8.tflite</a> (sur GitHub, bouton <em>Download raw file</em>). Le garder aussi dans <code>tools/</code>.</li>
+<li>Cliquer sur l'entrée <code>input</code> : forme <code>1×128×128×3</code>, type <code>int8</code>.</li>
+</ol>
+<p><img alt="Netron : modèle NPU" src="../../../ia-embarquee/tp/tp1/img/14_netron_npu.png" /></p>
+<p><em>Figure 4 — Le modèle NPU : un seul NeutronGraph (NPU), puis quelques opérations sur le CPU.</em></p>
+<p><img alt="Netron : modèle d'origine" src="../../../ia-embarquee/tp/tp1/img/15_netron_cpu.png" /></p>
+<p><em>Figure 5 — Le modèle non converti : uniquement des couches standard, toutes exécutées par le CPU.</em></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Modèle non converti</th>
+<th>Modèle converti pour le NPU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nombre d'opérateurs</td>
+<td>32</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Détail</td>
+<td>15 × Conv2D, 13 × DepthwiseConv2D, AveragePool2D, Reshape, Softmax, Dequantize</td>
+<td>NeutronGraph, Slice, Reshape, Softmax, Dequantize</td>
+</tr>
+<tr>
+<td>Sur le NPU</td>
+<td>rien</td>
+<td>NeutronGraph : toutes les convolutions et le pooling</td>
+</tr>
+<tr>
+<td>Sur le CPU</td>
+<td>tout</td>
+<td>Slice, Reshape, Softmax, Dequantize</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Comment reconnaître ce qui tourne sur le NPU</strong></p>
+<ul>
+<li>Un nœud <strong><code>NeutronGraph</code></strong> s'exécute sur le NPU. Il contient deux tenseurs constants : le <strong>microcode</strong> (le programme du NPU, environ 3 Ko) et les <strong>poids</strong> réorganisés pour le NPU (environ 484 Ko).</li>
+<li>Tout opérateur TFLite standard encore visible (<code>Slice</code>, <code>Reshape</code>, <code>Softmax</code>…) s'exécute sur le CPU.</li>
+<li>Un opérateur non supporté par le NPU <strong>au milieu</strong> du réseau coupe le graphe en plusieurs <code>NeutronGraph</code>. Chaque aller-retour NPU → CPU → NPU coûte du temps.</li>
+</ul>
+<p><strong>Questions</strong></p>
+<ol>
+<li>Ouvrir <code>source/model/model_mobilenet_ops_npu.cpp</code>. Combien d'opérateurs l'ops resolver enregistre-t-il ? Pourquoi si peu pour un réseau de 28 convolutions ?</li>
+<li>Pourquoi <code>Softmax</code> peut-il rester sur le CPU sans gêner les performances ? (Comparez sa taille, 1001 valeurs, à celle d'une convolution.)</li>
+</ol>
+<h2 id="partie-4-preparer-le-jeu-de-donnees-de-fleurs">Partie 4 — Préparer le jeu de données de fleurs</h2>
+<p>On passe à <strong>votre propre modèle</strong> : un classifieur de 5 fleurs (marguerite, pissenlit, rose, tournesol, tulipe). On part du jeu <strong>flower_photos</strong> de TensorFlow (3 670 photos). Pour que l'entraînement soit rapide sur un PC sans carte graphique, on garde 300 photos par classe, recadrées en carré et réduites à 128 × 128 pixels.</p>
+<p><strong>4.1 Le format attendu par eIQ Portal</strong></p>
+<p>L'importeur <strong>Structured folders</strong> d'eIQ Portal attend un dossier <code>train</code> et un dossier <code>test</code>, et dans chacun <strong>un dossier par classe</strong>. Le nom du dossier devient le nom de la classe.</p>
+<div class="highlight"><pre><span></span><code>dataset_fleurs/          &lt;- le dossier à sélectionner dans eIQ Portal
+├── train/               (240 images par fleur)
+│   ├── marguerite/
+│   ├── pissenlit/
+│   ├── rose/
+│   ├── tournesol/
+│   └── tulipe/
+└── test/                (60 images par fleur)
+    └── (les 5 mêmes dossiers)
+</code></pre></div>
+<p><strong>4.2 Lancer le script de préparation</strong></p>
+<ol>
+<li>Créer un dossier de travail, par exemple <code>C:\TP1-E4FE\</code>.</li>
+<li>Y enregistrer le script <a href="fichiers/prepare_dataset.py">prepare_dataset.py</a> ci-dessous.</li>
+<li>Ouvrir un terminal dans ce dossier et lancer <code>python prepare_dataset.py</code>. Il télécharge environ 220 Mo, puis affiche une ligne par fleur : <code>marguerite : 240 train, 60 test</code>, etc.</li>
+</ol>
+<div class="highlight"><pre><span></span><code><span class="c1"># prepare_dataset.py : telecharge flower_photos et cree dataset_fleurs/ pour eIQ Portal</span>
+<span class="c1"># Usage : python prepare_dataset.py [nombre_images_par_classe]</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span><span class="o">,</span><span class="w"> </span><span class="nn">random</span><span class="o">,</span><span class="w"> </span><span class="nn">shutil</span><span class="o">,</span><span class="w"> </span><span class="nn">tarfile</span><span class="o">,</span><span class="w"> </span><span class="nn">urllib.request</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">cv2</span>
+
+<span class="n">URL</span> <span class="o">=</span> <span class="s2">"https://storage.googleapis.com/download.tensorflow.org/example_images/flower_photos.tgz"</span>
+<span class="n">N_PAR_CLASSE</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="mi">300</span>
+<span class="n">PART_TEST</span> <span class="o">=</span> <span class="mf">0.2</span>          <span class="c1"># 20 % des images dans test/</span>
+<span class="n">N_CARTE</span> <span class="o">=</span> <span class="mi">3</span>              <span class="c1"># photos gardees a part pour tester sur la carte</span>
+<span class="n">TAILLE</span> <span class="o">=</span> <span class="mi">128</span>             <span class="c1"># taille d'entree du modele</span>
+<span class="n">NOMS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"daisy"</span><span class="p">:</span> <span class="s2">"marguerite"</span><span class="p">,</span> <span class="s2">"dandelion"</span><span class="p">:</span> <span class="s2">"pissenlit"</span><span class="p">,</span> <span class="s2">"roses"</span><span class="p">:</span> <span class="s2">"rose"</span><span class="p">,</span>
+        <span class="s2">"sunflowers"</span><span class="p">:</span> <span class="s2">"tournesol"</span><span class="p">,</span> <span class="s2">"tulips"</span><span class="p">:</span> <span class="s2">"tulipe"</span><span class="p">}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">carre_128</span><span class="p">(</span><span class="n">chemin</span><span class="p">):</span>
+    <span class="n">img</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">imread</span><span class="p">(</span><span class="n">chemin</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">img</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">h</span><span class="p">,</span> <span class="n">w</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span>                          <span class="c1"># recadrage carre centre</span>
+    <span class="n">img</span> <span class="o">=</span> <span class="n">img</span><span class="p">[(</span><span class="n">h</span> <span class="o">-</span> <span class="n">c</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span><span class="p">:(</span><span class="n">h</span> <span class="o">-</span> <span class="n">c</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">c</span><span class="p">,</span> <span class="p">(</span><span class="n">w</span> <span class="o">-</span> <span class="n">c</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span><span class="p">:(</span><span class="n">w</span> <span class="o">-</span> <span class="n">c</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">c</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">cv2</span><span class="o">.</span><span class="n">resize</span><span class="p">(</span><span class="n">img</span><span class="p">,</span> <span class="p">(</span><span class="n">TAILLE</span><span class="p">,</span> <span class="n">TAILLE</span><span class="p">),</span> <span class="n">interpolation</span><span class="o">=</span><span class="n">cv2</span><span class="o">.</span><span class="n">INTER_AREA</span><span class="p">)</span>
+
+<span class="c1"># 1. Telechargement (environ 220 Mo, une seule fois)</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="s2">"flower_photos"</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="s2">"flower_photos.tgz"</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Telechargement de flower_photos.tgz ..."</span><span class="p">)</span>
+        <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlretrieve</span><span class="p">(</span><span class="n">URL</span><span class="p">,</span> <span class="s2">"flower_photos.tgz"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Decompression ..."</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">tarfile</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"flower_photos.tgz"</span><span class="p">)</span> <span class="k">as</span> <span class="n">t</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">tarfile</span><span class="p">,</span> <span class="s2">"data_filter"</span><span class="p">):</span>   <span class="c1"># Python recent : extraction securisee</span>
+            <span class="n">t</span><span class="o">.</span><span class="n">extractall</span><span class="p">(</span><span class="s2">"."</span><span class="p">,</span> <span class="nb">filter</span><span class="o">=</span><span class="s2">"data"</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">t</span><span class="o">.</span><span class="n">extractall</span><span class="p">(</span><span class="s2">"."</span><span class="p">)</span>
+
+<span class="c1"># 2. dataset_fleurs/train/&lt;classe&gt; et dataset_fleurs/test/&lt;classe&gt;</span>
+<span class="c1">#    + quelques photos pour la carte</span>
+<span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"dataset_fleurs"</span><span class="p">,</span> <span class="s2">"photos_carte"</span><span class="p">):</span>   <span class="c1"># repart de zero</span>
+    <span class="n">shutil</span><span class="o">.</span><span class="n">rmtree</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">ignore_errors</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="s2">"photos_carte"</span><span class="p">)</span>
+<span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>           <span class="c1"># meme tirage pour tout le monde</span>
+<span class="k">for</span> <span class="n">en</span><span class="p">,</span> <span class="n">fr</span> <span class="ow">in</span> <span class="n">NOMS</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">fichiers</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">listdir</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s2">"flower_photos"</span><span class="p">,</span> <span class="n">en</span><span class="p">)))</span>
+    <span class="n">random</span><span class="o">.</span><span class="n">shuffle</span><span class="p">(</span><span class="n">fichiers</span><span class="p">)</span>
+    <span class="n">n_test</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">N_PAR_CLASSE</span> <span class="o">*</span> <span class="n">PART_TEST</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">nom</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">fichiers</span><span class="p">[:</span><span class="n">N_PAR_CLASSE</span><span class="p">]):</span>
+        <span class="n">groupe</span> <span class="o">=</span> <span class="s2">"test"</span> <span class="k">if</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">n_test</span> <span class="k">else</span> <span class="s2">"train"</span>
+        <span class="n">dossier</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s2">"dataset_fleurs"</span><span class="p">,</span> <span class="n">groupe</span><span class="p">,</span> <span class="n">fr</span><span class="p">)</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">dossier</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">img</span> <span class="o">=</span> <span class="n">carre_128</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s2">"flower_photos"</span><span class="p">,</span> <span class="n">en</span><span class="p">,</span> <span class="n">nom</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">img</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">cv2</span><span class="o">.</span><span class="n">imwrite</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">dossier</span><span class="p">,</span> <span class="s2">"</span><span class="si">%s</span><span class="s2">_</span><span class="si">%03d</span><span class="s2">.jpg"</span> <span class="o">%</span> <span class="p">(</span><span class="n">fr</span><span class="p">,</span> <span class="n">i</span><span class="p">)),</span> <span class="n">img</span><span class="p">)</span>
+    <span class="c1"># photos jamais vues par eIQ Portal, pour le test sur la carte</span>
+    <span class="k">for</span> <span class="n">j</span><span class="p">,</span> <span class="n">nom</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">fichiers</span><span class="p">[</span><span class="n">N_PAR_CLASSE</span><span class="p">:</span><span class="n">N_PAR_CLASSE</span> <span class="o">+</span> <span class="n">N_CARTE</span><span class="p">]):</span>
+        <span class="n">img</span> <span class="o">=</span> <span class="n">carre_128</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s2">"flower_photos"</span><span class="p">,</span> <span class="n">en</span><span class="p">,</span> <span class="n">nom</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">img</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">cv2</span><span class="o">.</span><span class="n">imwrite</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s2">"photos_carte"</span><span class="p">,</span> <span class="s2">"</span><span class="si">%s</span><span class="s2">_</span><span class="si">%d</span><span class="s2">.jpg"</span> <span class="o">%</span> <span class="p">(</span><span class="n">fr</span><span class="p">,</span> <span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)),</span> <span class="n">img</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="si">%-11s</span><span class="s2"> : </span><span class="si">%d</span><span class="s2"> train, </span><span class="si">%d</span><span class="s2"> test"</span> <span class="o">%</span> <span class="p">(</span><span class="n">fr</span><span class="p">,</span> <span class="n">N_PAR_CLASSE</span> <span class="o">-</span> <span class="n">n_test</span><span class="p">,</span> <span class="n">n_test</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Termine : importer le dossier dataset_fleurs dans eIQ Portal"</span><span class="p">)</span>
+</code></pre></div>
+<p>Le script crée aussi le dossier <code>photos_carte\</code> : 15 photos (<code>marguerite_1.jpg</code> … <code>tulipe_3.jpg</code>) que le modèle ne verra <strong>jamais</strong> pendant l'entraînement. Elles serviront au test sur la carte en partie 7. Leur nom commence par la bonne réponse : le firmware s'en servira pour compter les bonnes réponses.</p>
+<p>Si le téléchargement échoue, utiliser l'archive de secours donnée en annexe.</p>
+<h2 id="partie-5-entrainer-et-valider-le-modele-dans-eiq-portal">Partie 5 — Entraîner et valider le modèle dans eIQ Portal</h2>
+<p><strong>5.1 Créer le projet et importer les images</strong></p>
+<ol>
+<li>Lancer <strong>eIQ Portal</strong> → <strong>CREATE PROJECT</strong> → <strong>IMPORT DATASET</strong> → <strong>Structured folders</strong>.</li>
+<li>Sélectionner <code>C:\TP1-E4FE\dataset_fleurs</code>, le dossier qui contient <strong><code>train</code> et <code>test</code></strong>. <strong>IMPORT</strong>, nommer le projet <code>fleurs</code>, <strong>Save</strong>.</li>
+<li>Dans le <strong>Data Set Curator</strong>, vérifier : <strong>5 labels</strong> (les 5 fleurs), 240 images en <em>Train</em> et 60 en <em>Test</em> pour chacune, <strong>Unlabeled Images : 0</strong>.</li>
+</ol>
+<p><img alt="Data Set Curator : bon import" src="../../../ia-embarquee/tp/tp2/img/03b_curator_bon_import.png" /></p>
+<p><em>Figure 6 — Bon import : 5 labels, 240 images d'entraînement et 60 de test par fleur.</em></p>
+<p>Si les labels sont <code>test</code> et <code>train</code>, vous avez sélectionné le dossier du dessus. S'il y a 1 500 images sans label, il manque les dossiers <code>train</code> et <code>test</code>. Dans les deux cas, recréer le projet avec le bon dossier.</p>
+<p><strong>5.2 Choisir le modèle de base</strong></p>
+<p>Cliquer <strong>SELECT MODEL</strong>, puis répondre : <strong>Classification</strong>, priorité <strong>Performance</strong>, cible <strong>MCU</strong>. eIQ Portal propose une <strong>MobileNet V2</strong> avec <strong>Alpha = 0.35</strong> : 35 % des filtres du MobileNet V2 complet, assez petit pour la Flash et la SRAM du MCX N947.</p>
+<p><strong>5.3 Entraîner</strong></p>
+<p>Le modèle part d'un réseau déjà entraîné sur ImageNet et on le réentraîne seulement pour nos 5 fleurs : c'est le <strong>transfer learning</strong>. Il faut donc peu d'images et peu de temps.</p>
+<p>Dans le <strong>Trainer</strong>, régler seulement :</p>
+<table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Valeur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Weight Initialization</strong></td>
+<td><code>imagenet</code> (par défaut)</td>
+</tr>
+<tr>
+<td><strong>Input Size</strong></td>
+<td><code>128,128,3</code></td>
+</tr>
+<tr>
+<td><strong>Learning Rate</strong></td>
+<td><code>0.0001</code> (par défaut)</td>
+</tr>
+<tr>
+<td><strong>Batch Size</strong></td>
+<td><code>10</code> (par défaut)</td>
+</tr>
+<tr>
+<td><strong>Epochs To Train</strong></td>
+<td><code>10</code></td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Réglages du Trainer" src="../../../ia-embarquee/tp/tp2/img/03c_trainer_reglages.png" /></p>
+<p><em>Figure 7 — Les réglages du Trainer.</em></p>
+<p>Cliquer <strong>START TRAINING</strong>. Lors de notre essai, 10 époques ont pris environ 2 minutes sur un PC portable sans carte graphique. Une <strong>époque</strong> est un passage complet sur toutes les images d'entraînement.</p>
+<p>Pendant l'entraînement, la courbe <strong>Train Accuracy</strong> (images d'entraînement) et les points <strong>Evaluation Accuracy</strong> (images de test, jamais apprises) montent. C'est la précision d'évaluation qui compte : lors de notre essai, elle atteint environ <strong>0,9</strong>.</p>
+<p><img alt="Courbe de précision" src="../../../ia-embarquee/tp/tp2/img/04_trainer_precision_v2.png" /></p>
+<p><em>Figure 8 — Précision sur 10 époques : entraînement (ligne) et évaluation (points).</em></p>
+<p><strong>5.4 Valider</strong></p>
+<ol>
+<li>Cliquer <strong>VALIDATE</strong>, laisser <code>float32</code> en entrée et en sortie, puis cliquer le bouton jaune <strong>VALIDATE</strong>.</li>
+<li>Lire la <strong>matrice de confusion</strong> : une ligne par fleur réelle, une colonne par fleur prédite. La diagonale compte les bonnes réponses, le reste les erreurs.</li>
+</ol>
+<p><img alt="Matrice de confusion" src="../../../ia-embarquee/tp/tp2/img/06_confusion.png" /></p>
+<p><em>Figure 9 — Matrice de confusion : la diagonale (bonnes réponses) domine.</em></p>
+<p><strong>À noter :</strong> la précision d'évaluation finale et les deux fleurs le plus souvent confondues. <strong>Notez aussi l'ordre des fleurs</strong> dans la matrice : il servira en partie 7.</p>
+<h2 id="partie-6-exporter-en-int8-et-convertir-pour-le-npu">Partie 6 — Exporter en int8 et convertir pour le NPU</h2>
+<p>Le NPU Neutron ne calcule qu'avec des <strong>entiers sur 8 bits (int8)</strong>. Il faut donc d'abord <strong>quantifier</strong> le modèle : remplacer ses nombres à virgule (float32, 4 octets) par des int8 (1 octet). Ensuite, le <strong>convertisseur Neutron</strong> regroupe les couches que le NPU sait calculer dans des <code>NeutronGraph</code>.</p>
+<p><strong>6.1 Exporter le modèle quantifié int8</strong></p>
+<ol>
+<li>Cliquer <strong>DEPLOY</strong> (en bas à droite de la page de validation).</li>
+<li><strong>Export File Type</strong> : <strong>TensorFlow Lite</strong>. <strong>Input Data Type</strong> : <strong>int8</strong>. <strong>Output Data Type</strong> : <strong>int8</strong>. <strong>Export Quantized Model</strong> : activé, <strong>Per Channel</strong>.</li>
+<li>Vérifier que la ligne <strong>Labels</strong> du résumé liste les 5 fleurs.</li>
+<li><strong>EXPORT MODEL</strong>, enregistrer sous <code>C:\TP1-E4FE\fleurs_int8.tflite</code>.</li>
+</ol>
+<p><img alt="Export du modèle" src="../../../ia-embarquee/tp/tp2/img/08_export_v2.png" /></p>
+<p><em>Figure 10 — Export en TensorFlow Lite, int8 en entrée et en sortie, quantification Per Channel.</em></p>
+<p><strong>6.2 Régler la version du convertisseur : la même que le SDK</strong></p>
+<p>Le <code>.tflite</code> converti contient le <strong>microcode</strong> du NPU. Le pilote Neutron compilé dans le firmware doit le comprendre : le convertisseur et le SDK doivent avoir <strong>exactement la même version</strong>. Sinon, la compilation passe, mais la carte redémarre en boucle au chargement du modèle.</p>
+<ol>
+<li>Page d'accueil d'eIQ Portal → <strong>SETTINGS</strong> (en haut à droite).</li>
+<li>Liste <strong>Neutron converter</strong> : choisir la version notée en 1.1, ici <strong>MCUXpresso SDK 2.14.0</strong>. <strong>APPLY</strong> si le bouton est actif, puis <strong>OK</strong>.</li>
+</ol>
+<p><img alt="Settings d'eIQ Portal, Neutron converter" src="../../../ia-embarquee/tp/tp2/img/02_eiq_settings_neutron.png" /></p>
+<p><em>Figure 11 — Le convertisseur Neutron réglé sur la version du SDK de la carte.</em></p>
+<p><strong>6.3 Convertir</strong></p>
+<ol>
+<li>Page d'accueil → <strong>MODEL TOOL</strong> → <strong>File → Open</strong> : <code>fleurs_int8.tflite</code>.</li>
+<li><strong>File → Convert → TensorFlow Lite for Neutron (.tflite)</strong>.</li>
+<li>Contrôler la ligne du haut de la fenêtre : le chemin du convertisseur doit contenir <strong>2.14.0</strong>. Sinon, refaire 6.2.</li>
+<li><strong>Neutron target</strong> : <strong>mcxn94x</strong>. <strong>Custom options</strong> : vide.</li>
+<li><strong>Convert</strong>, enregistrer sous <code>C:\TP1-E4FE\fleurs_npu.tflite</code>.</li>
+</ol>
+<p><strong>6.4 Vérifier dans Netron</strong></p>
+<p>Ouvrir les deux fichiers dans Netron et remplir :</p>
+<table>
+<thead>
+<tr>
+<th>Fichier</th>
+<th>Taille (Ko)</th>
+<th>Nombre d'opérateurs</th>
+<th>Opérateurs visibles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fleurs_int8.tflite</code></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>fleurs_npu.tflite</code></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Avec notre modèle, on obtient : <code>fleurs_int8.tflite</code> = 65 opérateurs (35 <code>Conv2D</code>, 17 <code>DepthwiseConv2D</code>, 10 <code>Add</code>, <code>Mean</code>, <code>FullyConnected</code>, <code>Softmax</code>) ; <code>fleurs_npu.tflite</code> = 4 opérateurs (<code>NeutronGraph</code>, <code>Slice</code>, <code>Reshape</code>, <code>Softmax</code>). Les vôtres peuvent être un peu différents : <strong>notez la liste exacte des opérateurs restés hors du <code>NeutronGraph</code></strong>.</p>
+<h2 id="partie-7-executer-le-modele-de-fleurs-sur-la-carte-en-boucle-sur-les-fleurs">Partie 7 — Exécuter le modèle de fleurs sur la carte, en boucle sur les fleurs</h2>
+<p>On garde le projet des parties 1 et 2. On y change quatre choses : le modèle, l'ops resolver, la liste des classes et les images. La boucle de <code>main.cpp</code> compte en plus les <strong>bonnes réponses</strong>.</p>
+<p><strong>7.1 Sauvegarder le projet MobileNet</strong></p>
+<p>Copier <code>source/model/model_data.h</code> dans <code>tools/</code> sous deux noms : <code>model_data_dorigin.h</code> (point de départ du script ci-dessous) et <code>model_data_mobilenet.h</code> (sauvegarde). Copier aussi <code>fleurs_int8.tflite</code> et <code>fleurs_npu.tflite</code> dans <code>tools/</code>.</p>
+<p><strong>7.2 Remplacer le modèle</strong></p>
+<p>Le script <code>swap_model.py</code> garde l'en-tête du <code>model_data.h</code> d'origine (placement en Flash, taille de la mémoire de travail) et remplace seulement les octets du modèle. L'enregistrer dans <code>tools/</code> :</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># swap_model.py : remplace les octets du modele dans le model_data.h d'origine</span>
+<span class="c1"># Usage : python swap_model.py model_data_dorigin.h mobilenet.tflite</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span><span class="o">,</span><span class="w"> </span><span class="nn">re</span>
+
+<span class="n">orig_h</span><span class="p">,</span> <span class="n">tflite</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+<span class="n">txt</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="n">orig_h</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+<span class="n">data</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="n">tflite</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+
+<span class="c1"># repere le tableau model_data[] ... = { ... };</span>
+<span class="n">m</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(model_data\s*\[\s*\][^=]*=\s*\{)(.*?)(\}\s*;)"</span><span class="p">,</span> <span class="n">txt</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">S</span><span class="p">)</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">m</span><span class="p">:</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="s2">"Tableau model_data introuvable dans "</span> <span class="o">+</span> <span class="n">orig_h</span><span class="p">)</span>
+
+<span class="n">lines</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"    "</span> <span class="o">+</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s2">"0x</span><span class="si">%02X</span><span class="s2">"</span> <span class="o">%</span> <span class="n">b</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">data</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span><span class="o">+</span><span class="mi">16</span><span class="p">])</span> <span class="o">+</span> <span class="s2">","</span>
+         <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">),</span> <span class="mi">16</span><span class="p">)]</span>
+<span class="n">new</span> <span class="o">=</span> <span class="n">txt</span><span class="p">[:</span><span class="n">m</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="mi">2</span><span class="p">)]</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="o">+</span> <span class="n">txt</span><span class="p">[</span><span class="n">m</span><span class="o">.</span><span class="n">end</span><span class="p">(</span><span class="mi">2</span><span class="p">):]</span>
+
+<span class="c1"># met a jour une eventuelle longueur codee en dur</span>
+<span class="n">new</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(model_data_len\s*=\s*)\d+"</span><span class="p">,</span> <span class="sa">r</span><span class="s2">"\g&lt;1&gt;</span><span class="si">%d</span><span class="s2">"</span> <span class="o">%</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">),</span> <span class="n">new</span><span class="p">)</span>
+
+<span class="nb">open</span><span class="p">(</span><span class="s2">"model_data.h"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">new</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"model_data.h ecrit :"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">),</span> <span class="s2">"octets (en-tete d'origine conserve)"</span><span class="p">)</span>
+</code></pre></div>
+<ol>
+<li>Dans le terminal ouvert sur <code>tools/</code> : <code>python swap_model.py model_data_dorigin.h fleurs_npu.tflite</code></li>
+<li>Ouvrir le <code>model_data.h</code> créé et modifier deux lignes :<ul>
+<li><code>#define MODEL_NAME "fleurs_npu"</code> : le nom affiché sur le terminal ;</li>
+<li><code>constexpr int kTensorArenaSize = 300 * 1024;</code> : le MobileNet V2 a besoin d'environ 288 Ko de <strong>mémoire de travail</strong> (<em>tensor arena</em>, en SRAM), contre 256 Ko prévus pour l'exemple.</li>
+</ul>
+</li>
+<li>Copier ce <code>model_data.h</code> à la place de <code>source/model/model_data.h</code>.</li>
+</ol>
+<p><strong>7.3 Mettre à jour l'ops resolver</strong></p>
+<p>Le firmware doit connaître <strong>chaque opérateur</strong> du modèle. Pour ne pas retoucher ce fichier en partie 8, on enregistre d'un coup tous les opérateurs possibles du modèle de fleurs, qu'ils tournent sur le CPU ou dans le NPU. Dans <code>source/model/model_mobilenet_ops_npu.cpp</code>, garder les <code>#include</code> et remplacer la fonction par :</p>
+<div class="highlight"><pre><span></span><code><span class="n">tflite</span><span class="o">::</span><span class="n">MicroOpResolver</span><span class="w"> </span><span class="o">&amp;</span><span class="nf">MODEL_GetOpsResolver</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="n">tflite</span><span class="o">::</span><span class="n">MicroMutableOpResolver</span><span class="o">&lt;</span><span class="mi">11</span><span class="o">&gt;</span><span class="w"> </span><span class="n">s_microOpResolver</span><span class="p">;</span>
+
+<span class="w">    </span><span class="cm">/* operateurs executes par le CPU */</span>
+<span class="w">    </span><span class="n">s_microOpResolver</span><span class="p">.</span><span class="n">AddConv2D</span><span class="p">();</span>
+<span class="w">    </span><span class="n">s_microOpResolver</span><span class="p">.</span><span class="n">AddDepthwiseConv2D</span><span class="p">();</span>
+<span class="w">    </span><span class="n">s_microOpResolver</span><span class="p">.</span><span class="n">AddAdd</span><span class="p">();</span>
+<span class="w">    </span><span class="n">s_microOpResolver</span><span class="p">.</span><span class="n">AddMean</span><span class="p">();</span>
+<span class="w">    </span><span class="n">s_microOpResolver</span><span class="p">.</span><span class="n">AddFullyConnected</span><span class="p">();</span>
+<span class="w">    </span><span class="n">s_microOpResolver</span><span class="p">.</span><span class="n">AddSoftmax</span><span class="p">();</span>
+<span class="w">    </span><span class="n">s_microOpResolver</span><span class="p">.</span><span class="n">AddSlice</span><span class="p">();</span>
+<span class="w">    </span><span class="n">s_microOpResolver</span><span class="p">.</span><span class="n">AddReshape</span><span class="p">();</span>
+<span class="w">    </span><span class="n">s_microOpResolver</span><span class="p">.</span><span class="n">AddQuantize</span><span class="p">();</span>
+<span class="w">    </span><span class="n">s_microOpResolver</span><span class="p">.</span><span class="n">AddDequantize</span><span class="p">();</span>
+<span class="w">    </span><span class="cm">/* le morceau de reseau execute par le NPU */</span>
+<span class="w">    </span><span class="n">s_microOpResolver</span><span class="p">.</span><span class="n">AddCustom</span><span class="p">(</span><span class="n">tflite</span><span class="o">::</span><span class="n">GetString_NEUTRON_GRAPH</span><span class="p">(),</span>
+<span class="w">                                </span><span class="n">tflite</span><span class="o">::</span><span class="n">Register_NEUTRON_GRAPH</span><span class="p">());</span>
+
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">s_microOpResolver</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Le nombre entre <code>&lt; &gt;</code> doit être au moins égal au nombre de lignes <code>Add...</code> (ici 11). Un opérateur en trop prend seulement un peu de Flash. Un opérateur manquant empêche le modèle de démarrer : le terminal affiche alors <code>Didn't find op for builtin opcode ...</code>.</p>
+<p><strong>7.4 Remplacer les classes</strong></p>
+<p>Dans <code>source/labels.h</code>, remplacer <strong>le contenu du tableau</strong> (les 1001 noms ImageNet) par les 5 fleurs, en gardant la ligne de déclaration :</p>
+<div class="highlight"><pre><span></span><code><span class="w">    </span><span class="s">"marguerite"</span><span class="p">,</span>
+<span class="w">    </span><span class="s">"pissenlit"</span><span class="p">,</span>
+<span class="w">    </span><span class="s">"rose"</span><span class="p">,</span>
+<span class="w">    </span><span class="s">"tournesol"</span><span class="p">,</span>
+<span class="w">    </span><span class="s">"tulipe"</span>
+</code></pre></div>
+<p><strong>L'ordre est essentiel :</strong> la sortie n° 0 du modèle correspond au premier nom, etc. Il doit être le même que dans la matrice de confusion d'eIQ Portal (partie 5.4), en général l'ordre alphabétique.</p>
+<p><strong>7.5 Mettre les fleurs dans le firmware</strong></p>
+<ol>
+<li>Copier le dossier <code>C:\TP1-E4FE\photos_carte\</code> dans <code>tools/</code>.</li>
+<li>Dans le terminal ouvert sur <code>tools/</code>, convertir 2 photos par fleur (10 images, environ 480 Ko) :</li>
+</ol>
+<div class="highlight"><pre><span></span><code>python img2c_multi.py photos_carte/*_1.jpg photos_carte/*_2.jpg
+</code></pre></div>
+<ol>
+<li>Copier le nouveau <code>images_data.h</code> dans <code>source/image/</code> (il remplace celui de la partie 2), puis <strong>Refresh</strong> (F5).</li>
+</ol>
+<p>On peut ajouter vos propres photos de fleurs, à condition que leur nom commence par la fleur : <code>rose_telephone.jpg</code>. Au-delà d'une quinzaine d'images, la Flash risque de déborder.</p>
+<p><strong>7.6 Compter les bonnes réponses dans la boucle</strong></p>
+<p>Le nom de chaque image commence par la bonne réponse (<code>rose_2</code> est une rose). Après chaque inférence, on cherche la classe au score maximal avec <code>MODEL_GetTopN</code> et on la compare au début du nom.</p>
+<p>Remplacer <strong>tout le contenu</strong> de <code>source/main.cpp</code> par :</p>
+<div class="highlight"><pre><span></span><code><span class="cm">/* main.cpp (TP1 E4FE, partie 7) : boucle sur les fleurs + nombre de bonnes reponses */</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"board_init.h"</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"demo_config.h"</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"demo_info.h"</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"fsl_debug_console.h"</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"image.h"</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"image_utils.h"</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"model.h"</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"output_postproc.h"</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"get_top_n.h"</span><span class="w">     </span><span class="cm">/* MODEL_GetTopN, result_t */</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"labels.h"</span><span class="w">        </span><span class="cm">/* labels[] : les 5 fleurs */</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"timer.h"</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"images_data.h"</span><span class="w">   </span><span class="cm">/* NB_IMAGES, images[], noms_images[] (img2c_multi.py) */</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">BOARD_Init</span><span class="p">();</span>
+<span class="w">    </span><span class="n">TIMER_Init</span><span class="p">();</span>
+
+<span class="w">    </span><span class="n">DEMO_PrintInfo</span><span class="p">();</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">MODEL_Init</span><span class="p">()</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">kStatus_Success</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">PRINTF</span><span class="p">(</span><span class="s">"Failed initializing model"</span><span class="w"> </span><span class="n">EOL</span><span class="p">);</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(;;)</span><span class="w"> </span><span class="p">{}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="n">tensor_dims_t</span><span class="w"> </span><span class="n">inputDims</span><span class="p">;</span>
+<span class="w">    </span><span class="n">tensor_type_t</span><span class="w"> </span><span class="n">inputType</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint8_t</span><span class="o">*</span><span class="w"> </span><span class="n">inputData</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MODEL_GetInputTensorData</span><span class="p">(</span><span class="o">&amp;</span><span class="n">inputDims</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">inputType</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">tensor_dims_t</span><span class="w"> </span><span class="n">outputDims</span><span class="p">;</span>
+<span class="w">    </span><span class="n">tensor_type_t</span><span class="w"> </span><span class="n">outputType</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint8_t</span><span class="o">*</span><span class="w"> </span><span class="n">outputData</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MODEL_GetOutputTensorData</span><span class="p">(</span><span class="o">&amp;</span><span class="n">outputDims</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">outputType</span><span class="p">);</span>
+
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">tempsTotal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">   </span><span class="cm">/* somme des temps d'inference, en microsecondes */</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">bonnes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">       </span><span class="cm">/* nombre d'images bien classees */</span>
+
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">NB_IMAGES</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">PRINTF</span><span class="p">(</span><span class="n">EOL</span><span class="w"> </span><span class="s">"Image %d/%d : %s"</span><span class="w"> </span><span class="n">EOL</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">NB_IMAGES</span><span class="p">,</span><span class="w"> </span><span class="n">noms_images</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span>
+
+<span class="w">        </span><span class="n">IMAGE_Decode</span><span class="p">(</span><span class="n">images</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="w"> </span><span class="n">inputData</span><span class="p">,</span><span class="w"> </span><span class="n">inputDims</span><span class="p">.</span><span class="n">data</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span><span class="w"> </span><span class="n">inputDims</span><span class="p">.</span><span class="n">data</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="n">inputDims</span><span class="p">.</span><span class="n">data</span><span class="p">[</span><span class="mi">3</span><span class="p">]);</span>
+<span class="w">        </span><span class="n">MODEL_ConvertInput</span><span class="p">(</span><span class="n">inputData</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">inputDims</span><span class="p">,</span><span class="w"> </span><span class="n">inputType</span><span class="p">);</span>
+
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">debut</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TIMER_GetTimeInUS</span><span class="p">();</span>
+<span class="w">        </span><span class="n">MODEL_RunInference</span><span class="p">();</span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">duree</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TIMER_GetTimeInUS</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">debut</span><span class="p">;</span>
+<span class="w">        </span><span class="n">tempsTotal</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">duree</span><span class="p">;</span>
+
+<span class="w">        </span><span class="n">MODEL_ProcessOutput</span><span class="p">(</span><span class="n">outputData</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">outputDims</span><span class="p">,</span><span class="w"> </span><span class="n">outputType</span><span class="p">,</span><span class="w"> </span><span class="n">duree</span><span class="p">);</span>
+
+<span class="w">        </span><span class="cm">/* La bonne reponse est dans le nom du fichier : "rose_2" -&gt; "rose" */</span>
+<span class="w">        </span><span class="n">result_t</span><span class="w"> </span><span class="n">meilleur</span><span class="p">;</span>
+<span class="w">        </span><span class="n">MODEL_GetTopN</span><span class="p">(</span><span class="n">outputData</span><span class="p">,</span><span class="w"> </span><span class="n">outputDims</span><span class="p">.</span><span class="n">data</span><span class="p">[</span><span class="n">outputDims</span><span class="p">.</span><span class="n">size</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="n">outputType</span><span class="p">,</span>
+<span class="w">                      </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0f</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">meilleur</span><span class="p">);</span>
+<span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">classe</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">labels</span><span class="p">[</span><span class="n">meilleur</span><span class="p">.</span><span class="n">index</span><span class="p">];</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">strncmp</span><span class="p">(</span><span class="n">noms_images</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="w"> </span><span class="n">classe</span><span class="p">,</span><span class="w"> </span><span class="n">strlen</span><span class="p">(</span><span class="n">classe</span><span class="p">))</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="n">bonnes</span><span class="o">++</span><span class="p">;</span>
+<span class="w">            </span><span class="n">PRINTF</span><span class="p">(</span><span class="s">"     -&gt; correct"</span><span class="w"> </span><span class="n">EOL</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">else</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="n">PRINTF</span><span class="p">(</span><span class="s">"     -&gt; ERREUR (trouve : %s)"</span><span class="w"> </span><span class="n">EOL</span><span class="p">,</span><span class="w"> </span><span class="n">classe</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="n">PRINTF</span><span class="p">(</span><span class="n">EOL</span><span class="w"> </span><span class="s">"========================================"</span><span class="w"> </span><span class="n">EOL</span><span class="p">);</span>
+<span class="w">    </span><span class="n">PRINTF</span><span class="p">(</span><span class="s">"Modele : %s"</span><span class="w"> </span><span class="n">EOL</span><span class="p">,</span><span class="w"> </span><span class="n">MODEL_GetModelName</span><span class="p">());</span>
+<span class="w">    </span><span class="n">PRINTF</span><span class="p">(</span><span class="s">"Bonnes reponses : %d / %d"</span><span class="w"> </span><span class="n">EOL</span><span class="p">,</span><span class="w"> </span><span class="n">bonnes</span><span class="p">,</span><span class="w"> </span><span class="n">NB_IMAGES</span><span class="p">);</span>
+<span class="w">    </span><span class="n">PRINTF</span><span class="p">(</span><span class="s">"Temps moyen d'inference : %d us"</span><span class="w"> </span><span class="n">EOL</span><span class="p">,</span><span class="w"> </span><span class="n">tempsTotal</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">NB_IMAGES</span><span class="p">);</span>
+<span class="w">    </span><span class="n">PRINTF</span><span class="p">(</span><span class="s">"========================================"</span><span class="w"> </span><span class="n">EOL</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(;;)</span><span class="w"> </span><span class="p">{}</span><span class="w">   </span><span class="cm">/* fin : appuyer sur RESET pour relancer */</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><strong>Ce qui est nouveau par rapport à la partie 2</strong></p>
+<ul>
+<li><code>MODEL_GetTopN(..., 1, 0.0f, &amp;meilleur)</code> cherche <strong>la</strong> meilleure classe (1 résultat, seuil 0) : <code>meilleur.index</code> est son numéro, <code>labels[meilleur.index]</code> son nom.</li>
+<li><code>strncmp(nom, classe, strlen(classe)) == 0</code> est vrai si le nom de l'image <strong>commence</strong> par le nom de la classe.</li>
+<li>Le résumé final donne le nom du modèle, le <strong>nombre de bonnes réponses</strong> et le <strong>temps moyen</strong>. C'est ce résumé qu'on comparera en partie 8.</li>
+</ul>
+<p><strong>7.7 Essai</strong></p>
+<ol>
+<li><strong>Clean</strong>, <strong>Build</strong>. Noter la taille de <strong>PROGRAM_FLASH1</strong> (le modèle) et de <strong>SRAM</strong>, et les comparer à la partie 1.</li>
+<li><strong>Debug</strong> → <strong>Resume</strong>. Le terminal affiche <code>Model: fleurs_npu</code>, un bloc par fleur, puis le résumé. Lors de notre essai, une photo de tournesol a été reconnue à <strong>80 % en 16 ms</strong> sur le NPU.</li>
+</ol>
+<p><img alt="Résultat sur la carte" src="../../../ia-embarquee/tp/tp2/img/09_resultat_carte.png" /></p>
+<p><em>Figure 12 — Le modèle de fleurs tourne sur le NPU de la carte (essai avec une seule image : tournesol 80 % en 16 ms).</em></p>
+<table>
+<thead>
+<tr>
+<th>Image</th>
+<th>Fleur réelle</th>
+<th>Fleur détectée</th>
+<th>Score (%)</th>
+<th>Correct ?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>marguerite</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td>pissenlit</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>…</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>10</td>
+<td>tulipe</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Résumé</strong></td>
+<td></td>
+<td><strong>Bonnes réponses :</strong></td>
+<td><strong>Temps moyen (µs) :</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Questions</strong></p>
+<ol>
+<li>Le taux de bonnes réponses sur la carte est-il cohérent avec la précision d'évaluation d'eIQ Portal (partie 5) ?</li>
+<li>Les erreurs de la carte sont-elles celles de la matrice de confusion ?</li>
+<li>Comparez le temps moyen à celui du MobileNet V1 de la partie 2. Le modèle de fleurs n'a que 5 classes : pourquoi est-il pourtant plus lent ? (Comparez les deux modèles dans Netron : nombre de couches, nombre de filtres.)</li>
+</ol>
+<h2 id="partie-8-task-mapping-comparer-plusieurs-repartitions-npu-cpu">Partie 8 — Task mapping : comparer plusieurs répartitions NPU / CPU</h2>
+<p>Par défaut, le convertisseur envoie sur le NPU <strong>toutes</strong> les couches qu'il sait calculer. Avec les <strong>Custom options</strong> de la fenêtre de conversion, c'est vous qui choisissez quelles couches restent sur le CPU : c'est le <strong>task mapping</strong>. On convertit le même modèle <code>fleurs_int8.tflite</code> de plusieurs façons, puis on compare, grâce à la boucle, le temps moyen et le nombre de bonnes réponses.</p>
+<p><strong>8.1 Les options du convertisseur</strong></p>
+<p>D'après la <a href="https://eiq.nxp.com/learning-hub/tools/neutronSdk/softwareTools/NeutronConverter.html">documentation du Neutron Converter</a>, on les écrit sous la forme <code>option valeur</code> (plusieurs options séparées par <code>;</code>) :</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Effet</th>
+<th>Exemple de valeur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>exclude-operator-types</code></td>
+<td>Les couches de ces <strong>types</strong> restent sur le CPU</td>
+<td><code>DEPTHWISE_CONV_2D</code></td>
+</tr>
+<tr>
+<td><code>include-operator-types</code></td>
+<td>Seules les couches de ces types vont sur le NPU</td>
+<td><code>CONV_2D</code></td>
+</tr>
+<tr>
+<td><code>exclude-operators</code></td>
+<td>Ces couches <strong>précises</strong> restent sur le CPU</td>
+<td><code>0</code> ou <code>30,31</code></td>
+</tr>
+<tr>
+<td><code>include-operators</code></td>
+<td>Seules ces couches précises vont sur le NPU</td>
+<td><code>0,1,2</code></td>
+</tr>
+</tbody>
+</table>
+<p>Le <strong>numéro d'une couche</strong> est sa position dans le modèle, à partir de 0. Dans Netron, il apparaît dans les propriétés de la couche (attribut <em>location</em>). Dans <code>fleurs_int8.tflite</code> : la couche 0 est la première <code>Conv2D</code> (elle reçoit l'image 128 × 128 et produit 64 × 64 × 16 valeurs), la couche 31 est une <code>Add</code> au milieu du réseau (8 × 8 × 24), et la couche 61 est la dernière <code>Conv2D</code> (4 × 4 × 1280), juste avant <code>Mean</code> et <code>FullyConnected</code>. Le convertisseur peut renuméroter après une première optimisation : vérifiez toujours le résultat dans Netron.</p>
+<p><strong>8.2 Les configurations à tester</strong></p>
+<table>
+<thead>
+<tr>
+<th>Config</th>
+<th>Custom options</th>
+<th>Ce qui change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td><em>(vide)</em></td>
+<td>Référence : tout ce qui est possible va sur le NPU (le modèle de la partie 7)</td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>exclude-operator-types DEPTHWISE_CONV_2D</code></td>
+<td>Les 17 <code>DepthwiseConv2D</code> restent sur le CPU</td>
+</tr>
+<tr>
+<td>C</td>
+<td><code>exclude-operator-types ADD</code></td>
+<td>Les 10 additions (les raccourcis du MobileNet V2) restent sur le CPU</td>
+</tr>
+<tr>
+<td>D</td>
+<td><code>exclude-operators 0</code></td>
+<td>Seule la première couche (la plus grande image) reste sur le CPU</td>
+</tr>
+<tr>
+<td>E</td>
+<td><code>exclude-operators 61</code></td>
+<td>Seule la dernière <code>Conv2D</code> (la plus petite image, mais 1280 filtres) reste sur le CPU</td>
+</tr>
+<tr>
+<td>F</td>
+<td><code>exclude-operators 31</code></td>
+<td>Une couche au milieu reste sur le CPU : le réseau est coupé en deux</td>
+</tr>
+<tr>
+<td>G</td>
+<td><em>(pas de conversion)</em></td>
+<td>Tout sur le CPU : on intègre directement <code>fleurs_int8.tflite</code></td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Conversion avec une Custom option" src="../../../ia-embarquee/tp/tp1/img/21_config_E.png" /></p>
+<p><em>Figure 13 — Exemple de fenêtre de conversion avec une Custom option (ici <code>exclude-operators 14</code> sur le MobileNet V1). On contrôle aussi la version 2.14.0 en haut.</em></p>
+<p><strong>8.3 Procédure pour chaque configuration</strong></p>
+<ol>
+<li>Model Tool → ouvrir <code>fleurs_int8.tflite</code> → <strong>File → Convert → TensorFlow Lite for Neutron</strong>.</li>
+<li>Cible <strong>mcxn94x</strong>, saisir la <strong>Custom option</strong> de la configuration, <strong>Convert</strong>. Enregistrer sous <code>tools/config_B.tflite</code> (une lettre par configuration).</li>
+<li>Ouvrir le fichier dans Netron : compter les <code>NeutronGraph</code> et noter les couches restées en dehors.</li>
+<li>Dans <code>tools/</code> : <code>python swap_model.py model_data_dorigin.h config_B.tflite</code>. Dans le <code>model_data.h</code> créé, mettre <code>#define MODEL_NAME "config_B"</code> et <code>kTensorArenaSize = 300 * 1024</code>, puis le copier dans <code>source/model/</code>.</li>
+<li><strong>Refresh</strong>, <strong>Clean</strong>, <strong>Build</strong>, <strong>Debug</strong> → <strong>Resume</strong>. Lire le résumé de la boucle : bonnes réponses et temps moyen.</li>
+</ol>
+<p>Pour la configuration <strong>G</strong>, sauter les étapes 1 à 3 et passer directement <code>fleurs_int8.tflite</code> à <code>swap_model.py</code>.</p>
+<p><img alt="Netron : réseau coupé en deux" src="../../../ia-embarquee/tp/tp1/img/22_netron_E.png" /></p>
+<p><em>Figure 14 — Exemple dans Netron (MobileNet V1, une couche exclue) : la couche restée sur le CPU coupe le réseau en deux <code>NeutronGraph</code>.</em></p>
+<p><strong>Si le terminal affiche <code>Failed to resize buffer. Requested: ...</code></strong> : la configuration a besoin de plus de mémoire de travail. Mettre <code>kTensorArenaSize</code> un peu au-dessus de la valeur <em>Requested</em>. Si la compilation échoue ensuite avec un débordement de la SRAM (<code>region ... overflowed</code>), la configuration ne tient pas dans la carte : notez-le dans le tableau, c'est aussi un résultat.</p>
+<p><strong>8.4 Tableau de résultats</strong></p>
+<p>Gardez les <strong>mêmes 10 images</strong> et la <strong>même configuration de compilation</strong> (Debug) pour toutes les mesures.</p>
+<table>
+<thead>
+<tr>
+<th>Config</th>
+<th>Nombre de <code>NeutronGraph</code></th>
+<th>Couches sur le CPU</th>
+<th>Temps moyen (µs)</th>
+<th>Bonnes réponses / 10</th>
+<th>Arena demandée (octets)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>B</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>C</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>D</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>E</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>F</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>G</td>
+<td>0</td>
+<td>toutes (65)</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>8.5 Questions d'analyse</strong></p>
+<ol>
+<li>Classez les configurations de la plus rapide à la plus lente. Combien de fois le NPU (A) est-il plus rapide que le CPU seul (G) ?</li>
+<li>Comparez B et C. Les <code>DepthwiseConv2D</code> et les <code>Add</code> sont peu coûteuses en calcul. Pourquoi les laisser sur le CPU ralentit-il quand même beaucoup ? (Comptez les <code>NeutronGraph</code> dans Netron.)</li>
+<li>Comparez D et E : une seule couche reste sur le CPU dans les deux cas. Laquelle coûte le plus cher ? Calculez pour chacune le nombre de multiplications : (taille de la sortie) × (taille d'un filtre).</li>
+<li>Dans F, combien de <code>NeutronGraph</code> voyez-vous ? Que coûte un aller-retour NPU → CPU → NPU ?</li>
+<li>Le nombre de bonnes réponses change-t-il d'une configuration à l'autre ? Qu'est-ce que cela montre sur les calculs en int8 du NPU et du CPU ?</li>
+<li>Un nouveau modèle contient un opérateur que le NPU ne sait pas calculer. À quel endroit du réseau est-il le moins pénalisant ? Pourquoi ?</li>
+</ol>
+<p><strong>Si une option est refusée</strong> à la conversion, votre version du convertisseur l'écrit peut-être autrement. L'exécutable <code>neutron-converter</code> d'eIQ Toolkit lancé avec <code>--help</code> liste les options exactes, et <code>--show-operator-types</code> liste les noms des types.</p>
+<h2 id="depannage-synthese-et-sources">Dépannage, synthèse et sources</h2>
+<table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Cause probable</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Aucune sonde dans <em>Probes discovered</em></td>
+<td>Câble sur le mauvais port USB ou câble « charge seule »</td>
+<td>Brancher sur MCU-Link (J17) avec un câble de données</td>
+</tr>
+<tr>
+<td>Terminal vide ou caractères illisibles</td>
+<td>Mauvais port ou mauvais débit</td>
+<td>Port de la carte, 115200 8N1, puis RESET</td>
+</tr>
+<tr>
+<td><code>'images_data.h' file not found</code></td>
+<td>Fichier pas copié dans <code>source/image/</code> ou pas rafraîchi</td>
+<td>Copier le fichier, puis <strong>Refresh</strong> (F5)</td>
+</tr>
+<tr>
+<td><code>region PROGRAM_FLASH... overflowed</code> à la compilation</td>
+<td>Trop d'images dans <code>images_data.h</code></td>
+<td>Convertir moins d'images</td>
+</tr>
+<tr>
+<td>La carte redémarre en boucle, sans aucun bloc <code>Image 1/...</code></td>
+<td>Modèle converti avec une autre version que le SDK</td>
+<td>Refaire 6.2 : même version dans <strong>Installed SDKs</strong> et dans <strong>SETTINGS → Neutron converter</strong>, puis reconvertir</td>
+</tr>
+<tr>
+<td><code>Didn't find op for builtin opcode ...</code> ou <code>Failed initializing model</code></td>
+<td>Opérateur absent de l'ops resolver</td>
+<td>Ajouter la ligne <code>Add...</code> correspondante (7.3) et augmenter le nombre entre <code>&lt; &gt;</code></td>
+</tr>
+<tr>
+<td><code>Failed to resize buffer ... missing</code> puis <code>AllocateTensors() failed</code></td>
+<td><code>kTensorArenaSize</code> trop petit</td>
+<td>Le mettre au-dessus de la valeur <em>Requested</em></td>
+</tr>
+<tr>
+<td><code>Model:</code> affiche encore <code>mobilenet_v1_...</code></td>
+<td><code>MODEL_NAME</code> pas changé</td>
+<td>Modifier <code>MODEL_NAME</code> dans <code>model_data.h</code> (7.2)</td>
+</tr>
+<tr>
+<td>Toujours la même fleur, quelle que soit l'image</td>
+<td>Export en float32, ou image mal convertie</td>
+<td>Vérifier l'entrée <code>int8</code> dans Netron, refaire <code>img2c_multi.py</code></td>
+</tr>
+<tr>
+<td>Les réponses sont « décalées » (rose affichée pour une tulipe…)</td>
+<td>Ordre de <code>labels.h</code> différent de celui d'eIQ Portal</td>
+<td>Réordonner <code>labels.h</code> comme la matrice de confusion</td>
+</tr>
+<tr>
+<td>Labels <code>test</code> et <code>train</code> dans eIQ Portal</td>
+<td>Dossier sélectionné un niveau trop haut</td>
+<td>Sélectionner <code>dataset_fleurs</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Questions de synthèse</strong></p>
+<ol>
+<li>Citez dans l'ordre les fichiers produits entre les photos de fleurs et le firmware, et l'outil qui produit chacun.</li>
+<li>Pourquoi le modèle doit-il être quantifié en int8 avant la conversion pour le NPU ?</li>
+<li>Pourquoi la version du convertisseur doit-elle être exactement celle du SDK ?</li>
+<li>En regardant un <code>.tflite</code> dans Netron, comment savoir ce qui tourne sur le NPU et ce qui tourne sur le CPU ?</li>
+<li>D'après vos mesures de la partie 8, quelle est la règle d'or d'un bon task mapping ?</li>
+</ol>
+<p><strong>Mesuré lors de nos essais</strong> (MCUXpresso IDE 11.9.0, SDK 2.14.0, FRDM-MCXN947, configuration Debug) : MobileNet V1 sur le NPU, stopwatch 86 % et pizza 96 % en 12 ms ; le même modèle tout sur le CPU, 336 ms ; modèle de fleurs sur le NPU, tournesol 80 % en 16 ms. Les mesures de la boucle et des configurations B à G sont à faire en séance.</p>
+<p><strong>Sources :</strong> <a href="https://docs.mcuxpresso.nxp.com/mcuxsdk/latest/html/examples/eiq_examples/tflm_label_image/readme.html">README tflm_label_image</a> · <a href="https://github.com/nxp-mcuxpresso/mcux-sdk-examples/tree/MCUX_2.14.0_MCXNx4x/frdmmcxn947/eiq_examples/tflm_label_image">exemples du SDK 2.14.0 (MCXNx4x)</a> · <a href="https://eiq.nxp.com/learning-hub/tools/neutronSdk/softwareTools/NeutronConverter.html">Neutron Converter</a> · <a href="https://eiq.nxp.com/learning-hub/tools/neutronSdk/userGuide/mcuxCompatMatrix.html">Compatibilité Neutron SDK / MCUXpresso SDK</a> · <a href="https://community.nxp.com/t5/MCX-Microcontrollers-Knowledge/MCXN947-How-to-Train-and-Deploy-Customer-ML-model-to-NPU/ta-p/1899497">NXP : entraîner et déployer un modèle sur le NPU du MCXN947</a> · <a href="https://www.tensorflow.org/datasets/catalog/tf_flowers">jeu de données tf_flowers</a> · <a href="https://netron.app">Netron</a></p>
+<h2 id="annexe-telecharger-le-jeu-de-donnees-directement">Annexe — Télécharger le jeu de données directement</h2>
+<p>Si le script <code>prepare_dataset.py</code> ne parvient pas à télécharger les photos (réseau bloqué, lien modifié…), téléchargez l'archive du jeu de données déjà préparé : <a href="https://drive.google.com/file/d/1D92jzyF_6p-9NueVvDiXOH_YP4VX9E0h/view?usp=sharing">jeu de données de fleurs (Google Drive)</a>. Décompressez-la avec 7-Zip ou WinRAR, puis importez le dossier <code>dataset_fleurs</code> dans eIQ Portal (partie 5). Le dossier <code>photos_carte</code> sert au test sur la carte (partie 7).</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Retour en haut de la page
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      © Mourad DRIDI
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://scholar.google.com/citations?user=CFmoyZIAAAAJ&hl=fr" target="_blank" rel="noopener" title="Google Scholar" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M390.9 298.5s0 .1.1.1c9.2 19.4 14.4 41.1 14.4 64C405.3 445.1 338.5 512 256 512s-149.3-66.9-149.3-149.3c0-22.9 5.2-44.6 14.4-64 1.7-3.6 3.6-7.2 5.6-10.7q6.6-11.4 15-21.3c27.4-32.6 68.5-53.3 114.4-53.3 33.6 0 64.6 11.1 89.6 29.9 9.1 6.9 17.4 14.7 24.8 23.5 5.6 6.6 10.6 13.8 15 21.3 2 3.4 3.8 7 5.5 10.5zm26.4-18.8c-30.1-58.4-91-98.4-161.3-98.4s-131.2 40-161.3 98.4L0 202.7 256 0l256 202.7-94.7 77.1z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://www.linkedin.com/in/mourad-dridi-285862a8/" target="_blank" rel="noopener" title="LinkedIn" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://www.researchgate.net/profile/Mourad-Dridi/research" target="_blank" rel="noopener" title="ResearchGate" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M0 32v448h448V32zm262.2 334.4c-6.6 3-33.2 6-50-14.2-9.2-10.6-25.3-33.3-42.2-63.6-8.9 0-14.7 0-21.4-.6v46.4c0 23.5 6 21.2 25.8 23.9v8.1c-6.9-.3-23.1-.8-35.6-.8-13.1 0-26.1.6-33.6.8v-8.1c15.5-2.9 22-1.3 22-23.9V225c0-22.6-6.4-21-22-23.9V193c25.8 1 53.1-.6 70.9-.6 31.7 0 55.9 14.4 55.9 45.6 0 21.1-16.7 42.2-39.2 47.5 13.6 24.2 30 45.6 42.2 58.9 7.2 7.8 17.2 14.7 27.2 14.7zm22.9-135c-23.3 0-32.2-15.7-32.2-32.2V167c0-12.2 8.8-30.4 34-30.4s30.4 17.9 30.4 17.9l-10.7 7.2s-5.5-12.5-19.7-12.5c-7.9 0-19.7 7.3-19.7 19.7v26.8c0 13.4 6.6 23.3 17.9 23.3 14.1 0 21.5-10.9 21.5-26.8h-17.9v-10.7h30.4c0 20.5 4.7 49.9-34 49.9m-116.5 44.7c-9.4 0-13.6-.3-20-.8v-69.7c6.4-.6 15-.6 22.5-.6 23.3 0 37.2 12.2 37.2 34.5 0 21.9-15 36.6-39.7 36.6"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="mailto:mourad.dridi@univ-eiffel.fr" target="_blank" rel="noopener" title="E-mail" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m20 8-8 5-8-5V6l8 5 8-5m0-2H4c-1.11 0-2 .89-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copi\u00e9 dans le presse-papier", "clipboard.copy": "Copier dans le presse-papier", "search.result.more.one": "1 de plus sur cette page", "search.result.more.other": "# de plus sur cette page", "search.result.none": "Aucun document trouv\u00e9", "search.result.one": "1 document trouv\u00e9", "search.result.other": "# documents trouv\u00e9s", "search.result.placeholder": "Taper pour d\u00e9marrer la recherche", "search.result.term.missing": "Non trouv\u00e9", "select.version": "S\u00e9lectionner la version"}, "version": null}</script>
+    
+    
+      <script src="../../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../../../javascripts/sections.js"></script>
+      
+    
+  </body>
+</html>
