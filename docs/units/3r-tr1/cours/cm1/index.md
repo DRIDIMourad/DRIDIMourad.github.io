@@ -10,7 +10,7 @@
 
 ## Animations et simulateurs
 
-Pour manipuler les notions du cours, dans l'ordre des chapitres : l'octet et les poids, la conversion vers le décimal, les divisions successives, les paquets de 3 ou 4 bits, l'addition binaire, le complément à 2, le débordement et le codage des caractères. Changez les valeurs, avancez étape par étape et vérifiez vos réponses aux exercices du cours.
+Pour manipuler les notions du cours, dans l'ordre des chapitres : l'octet et les poids, les unités de capacité, la conversion vers le décimal, les divisions successives, les paquets de 3 ou 4 bits, l'addition binaire, le complément à 2, le débordement et le codage des caractères. Changez les valeurs, avancez étape par étape, puis entraînez-vous dans l'onglet **★ S'entraîner** : des exercices tirés au hasard, corrigés avec la méthode du cours.
 
 [:material-play-circle: Ouvrir les simulateurs en plein écran](simulateurs/index.html){ .md-button .md-button--primary target="_blank" }
 
