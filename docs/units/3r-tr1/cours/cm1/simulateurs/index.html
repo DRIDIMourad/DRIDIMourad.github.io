@@ -10,14 +10,22 @@
     --or: #c2410c; --or-vif: #f97316; --or-clair: #fde9dc; --bleu: #1d6a84; --bleu-clair: #e3eef2;
     --vert: #2e7d4f; --vert-clair: #e2f3e8; --rouge: #b42318; --rouge-clair: #fde4e1;
     --mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+    --blanc: #ffffff; --fonce: #0b0b0c; --sur-fonce: #ffffff; --champ: #bfbfb9;
   }
+  html.sombre {
+    --fond: #1e2129; --carte: #262a34; --texte: #e8e8ea; --doux: #a3acb3; --ligne: #3a3f4b; --blanc: #1b1e25;
+    --or: #fb923c; --or-clair: #43281a; --bleu: #5fb3d3; --bleu-clair: #1d3440; --vert: #6fcf97; --vert-clair: #18352a;
+    --rouge: #f8877b; --rouge-clair: #42201d; --fonce: #f2f2f2; --sur-fonce: #111; --champ: #4a5060;
+  }
+  html.sombre .info.ok { color: #b7ecc9; } html.sombre .info.neutre { color: #cfe6ef; }
+  html.sombre .case.un { color: #10161a; } html.sombre .case.or { color: #1a0d05; }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.5 "IBM Plex Sans", "Segoe UI", Arial, sans-serif; }
   .app { padding: 14px; }
   .onglets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
   .onglets button { border: 1px solid var(--ligne); background: var(--carte); color: var(--texte); border-radius: 999px; padding: 6px 13px; font: inherit; font-size: 13.5px; cursor: pointer; }
   .onglets button .n { display: inline-block; width: 20px; height: 20px; line-height: 20px; border-radius: 50%; background: var(--ligne); text-align: center; font-size: 12px; font-weight: 700; margin-right: 6px; }
-  .onglets button[aria-selected="true"] { background: #0b0b0c; color: #fff; border-color: #0b0b0c; }
+  .onglets button[aria-selected="true"] { background: var(--fonce); color: var(--sur-fonce); border-color: var(--fonce); }
   .onglets button[aria-selected="true"] .n { background: var(--or-vif); color: #fff; }
   .panneau { display: none; }
   .panneau.actif { display: block; }
@@ -26,17 +34,18 @@
   .carte { background: var(--carte); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
   .ligne-ctrl { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-bottom: 10px; }
   label { font-size: 14px; }
-  input[type=text], input[type=number], select { font: inherit; font-family: var(--mono); padding: 5px 8px; border: 1px solid #bfbfb9; border-radius: 6px; background: #fff; color: var(--texte); }
+  input[type=text], input[type=number], select { font: inherit; font-family: var(--mono); padding: 5px 8px; border: 1px solid var(--champ); border-radius: 6px; background: var(--blanc); color: var(--texte); }
   input[type=number] { width: 7.5em; }
+  select { font-family: inherit; }
   button.act { font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--or); background: var(--or); color: #fff; cursor: pointer; }
-  button.act.sec { background: #fff; color: var(--or); }
+  button.act.sec { background: var(--blanc); color: var(--or); }
   button.act:disabled { opacity: .45; cursor: default; }
   .mono { font-family: var(--mono); }
   .bits { display: inline-flex; gap: 5px; flex-wrap: wrap; }
   .bit { width: 40px; text-align: center; }
   .bit .poids { font-size: 11px; color: var(--doux); height: 16px; }
   .bit .poids.neg { color: var(--or); font-weight: 700; }
-  .case { width: 40px; height: 40px; border: 1.5px solid var(--bleu); border-radius: 6px; display: flex; align-items: center; justify-content: center; font: 700 19px var(--mono); color: var(--bleu); background: #fff; user-select: none; transition: background .2s, color .2s, transform .15s; }
+  .case { width: 40px; height: 40px; border: 1.5px solid var(--bleu); border-radius: 6px; display: flex; align-items: center; justify-content: center; font: 700 19px var(--mono); color: var(--bleu); background: var(--blanc); user-select: none; transition: background .2s, color .2s, transform .15s; }
   .case.un { background: var(--bleu); color: #fff; }
   .case.cliq { cursor: pointer; }
   .case.cliq:hover { transform: translateY(-2px); }
@@ -46,7 +55,7 @@
   .case.flash { animation: flash .6s; }
   @keyframes flash { 0% { transform: scale(1.25); } 100% { transform: scale(1); } }
   .resultats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 12px; }
-  .res { background: #fff; border-radius: 8px; padding: 8px 10px; border: 1px solid var(--ligne); }
+  .res { background: var(--blanc); border-radius: 8px; padding: 8px 10px; border: 1px solid var(--ligne); }
   .res .t { font-size: 12px; color: var(--doux); }
   .res .v { font: 700 20px var(--mono); color: var(--bleu); word-break: break-all; }
   .res.mise .v { color: var(--or); }
@@ -56,8 +65,8 @@
   .info.ko { background: var(--rouge-clair); color: var(--rouge); }
   .info.neutre { background: var(--bleu-clair); color: #0f3d4c; }
   table.t { border-collapse: collapse; margin-top: 8px; font-size: 14px; }
-  table.t th, table.t td { border: 1px solid var(--ligne); padding: 4px 10px; text-align: center; background: #fff; }
-  table.t th { background: #0b0b0c; color: #fff; font-weight: 600; }
+  table.t th, table.t td { border: 1px solid var(--ligne); padding: 4px 10px; text-align: center; background: var(--blanc); }
+  table.t th { background: var(--fonce); color: var(--sur-fonce); font-weight: 600; }
   table.t td.mono, table.t td .mono { font-family: var(--mono); }
   .somme { font: 700 17px var(--mono); margin-top: 10px; color: var(--texte); word-break: break-word; }
   .somme b { color: var(--or); }
@@ -91,10 +100,17 @@
   .seg-boite svg { display: block; }
   .seg-boite .code { font: 12px var(--mono); color: #e5e7eb; margin-top: 4px; }
   .drapeaux { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
-  .drapeau { border-radius: 8px; padding: 6px 14px; font: 700 15px var(--mono); border: 1.5px solid var(--ligne); background: #fff; }
+  .drapeau { border-radius: 8px; padding: 6px 14px; font: 700 15px var(--mono); border: 1.5px solid var(--ligne); background: var(--blanc); }
   .drapeau.on { border-color: var(--rouge); background: var(--rouge-clair); color: var(--rouge); }
   .drapeau.off { color: var(--vert); }
-  .formule { font-family: var(--mono); background: #fff; border: 1px solid var(--ligne); border-radius: 8px; padding: 8px 12px; display: inline-block; margin-top: 6px; }
+  .ex-q { font-size: 18px; margin: 6px 0 10px; }
+  .ex-q .mono { font-weight: 700; color: var(--or); }
+  .score { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .score .res { min-width: 110px; }
+  .corr { white-space: pre-line; }
+  a { color: var(--bleu); }
+  table.t td.diff { color: var(--or); font-weight: 700; }
+  .formule { font-family: var(--mono); background: var(--blanc); border: 1px solid var(--ligne); border-radius: 8px; padding: 8px 12px; display: inline-block; margin-top: 6px; }
   .sur { text-decoration: overline; }
   @media (max-width: 600px) { .bit, .case { width: 32px; } .case { height: 34px; font-size: 16px; } .etape .lib { width: 100%; } }
 </style>
@@ -102,14 +118,16 @@
 <body>
 <div class="app">
   <div class="onglets" role="tablist">
-    <button role="tab" data-p="octet" aria-selected="true"><span class="n">1</span>L'octet et les poids</button>
-    <button role="tab" data-p="versdec"><span class="n">2</span>Vers le décimal</button>
-    <button role="tab" data-p="divisions"><span class="n">3</span>Divisions successives</button>
-    <button role="tab" data-p="groupes"><span class="n">4</span>Binaire ↔ octal ↔ hexa</button>
-    <button role="tab" data-p="addition"><span class="n">5</span>Addition binaire</button>
-    <button role="tab" data-p="c2"><span class="n">6</span>Complément à 2</button>
-    <button role="tab" data-p="debord"><span class="n">7</span>Débordement</button>
-    <button role="tab" data-p="carac"><span class="n">8</span>Codage des caractères</button>
+    <button role="tab" data-p="octet" aria-selected="true"><span class="n"></span>L'octet et les poids</button>
+    <button role="tab" data-p="unites"><span class="n"></span>Unités de capacité</button>
+    <button role="tab" data-p="versdec"><span class="n"></span>Vers le décimal</button>
+    <button role="tab" data-p="divisions"><span class="n"></span>Divisions successives</button>
+    <button role="tab" data-p="groupes"><span class="n"></span>Binaire ↔ octal ↔ hexa</button>
+    <button role="tab" data-p="addition"><span class="n"></span>Addition binaire</button>
+    <button role="tab" data-p="c2"><span class="n"></span>Complément à 2</button>
+    <button role="tab" data-p="debord"><span class="n"></span>Débordement</button>
+    <button role="tab" data-p="carac"><span class="n"></span>Codage des caractères</button>
+    <button role="tab" data-p="exos"><span class="n">★</span>S'entraîner</button>
   </div>
 
   <!-- 1. OCTET -->
@@ -132,6 +150,24 @@
       </div>
       <div class="somme" id="oc-somme"></div>
       <p class="note">Préfixes du cours : <span class="mono">0b</span> binaire, <span class="mono">0</span> octal, <span class="mono">0x</span> hexadécimal. Un octet non signé va de 0 à 255.</p>
+    </div>
+  </section>
+
+  <!-- UNITES -->
+  <section class="panneau" id="p-unites">
+    <h2>kB ou kiB : puissances de 10 ou puissances de 2</h2>
+    <p class="chapeau">Le SI compte par 1 000 (k, M, G, T). L'informatique compte souvent par 1 024 = 2¹⁰ (Ki, Mi, Gi, Ti). L'écart grandit avec le préfixe.</p>
+    <div class="carte">
+      <div class="ligne-ctrl">
+        <label>Quantité : <input type="number" id="un-v" value="1" min="0" step="any"></label>
+        <label>Unité : <select id="un-u"></select></label>
+        <span class="note" style="margin:0">Exemples :
+          <a href="#" data-un="1,TB">un disque « 1 To »</a> ·
+          <a href="#" data-un="1,KiB">1 kiB</a> ·
+          <a href="#" data-un="4,GiB">4 GiB de RAM</a></span>
+      </div>
+      <div style="overflow-x:auto"><table class="t" id="un-table"></table></div>
+      <div id="un-msg"></div>
     </div>
   </section>
 
@@ -274,6 +310,43 @@
       <p class="note">Repères : chiffre = 0x30 + sa valeur ; minuscule = majuscule + 32. Hors ASCII (é, ñ, 中…), UTF-8 utilise 2 à 4 octets.</p>
     </div>
   </section>
+  <!-- EXERCICES -->
+  <section class="panneau" id="p-exos">
+    <h2>S'entraîner : des exercices tirés au hasard</h2>
+    <p class="chapeau">Choisissez un thème, répondez, puis vérifiez. Chaque réponse est corrigée avec la méthode du cours. Les préfixes 0b, 0 et 0x sont facultatifs.</p>
+    <div class="carte">
+      <div class="ligne-ctrl">
+        <label>Thème : <select id="ex-theme">
+          <option value="tout">Tous les thèmes</option>
+          <option value="b2d">Binaire → décimal</option>
+          <option value="d2b">Décimal → binaire</option>
+          <option value="o2d">Octal → décimal</option>
+          <option value="h2d">Hexa → décimal</option>
+          <option value="d2h">Décimal → hexa</option>
+          <option value="b2h">Binaire → hexa</option>
+          <option value="h2b">Hexa → binaire</option>
+          <option value="add">Addition binaire</option>
+          <option value="c2">Complément à 2 (coder)</option>
+          <option value="c2l">Complément à 2 (lire)</option>
+          <option value="v">Débordement V</option>
+          <option value="asc">ASCII</option>
+          <option value="bcd">BCD</option>
+        </select></label>
+        <button class="act sec" id="ex-nouveau">Nouvel exercice</button>
+      </div>
+      <div class="score">
+        <div class="res"><div class="t">Réussis</div><div class="v" id="ex-ok">0 / 0</div></div>
+        <div class="res mise"><div class="t">Série en cours</div><div class="v" id="ex-serie">0</div></div>
+      </div>
+      <div class="ex-q" id="ex-q"></div>
+      <div class="ligne-ctrl">
+        <label>Votre réponse : <input type="text" id="ex-rep" size="18" spellcheck="false" autocomplete="off"></label>
+        <button class="act" id="ex-verif">Vérifier</button>
+        <button class="act sec" id="ex-sol">Voir la correction</button>
+      </div>
+      <div id="ex-retour"></div>
+    </div>
+  </section>
 </div>
 
 <script>
@@ -293,15 +366,38 @@
   try { new ResizeObserver(signaleHauteur).observe(document.body); } catch (e) { setInterval(signaleHauteur, 800); }
 
   // ---------- Onglets ----------
-  var onglets = document.querySelectorAll(".onglets button");
-  onglets.forEach(function (b) {
-    b.addEventListener("click", function () {
-      onglets.forEach(function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); });
-      document.querySelectorAll(".panneau").forEach(function (p) { p.classList.toggle("actif", p.id === "p-" + b.dataset.p); });
-      stopCompteur(); stopAddition();
-      signaleHauteur();
+  var onglets = Array.prototype.slice.call(document.querySelectorAll(".onglets button"));
+  onglets.forEach(function (b, i) { var n = b.querySelector(".n"); if (!n.textContent) n.textContent = i + 1; });
+  function ouvrir(b, focus) {
+    onglets.forEach(function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); x.tabIndex = x === b ? 0 : -1; });
+    document.querySelectorAll(".panneau").forEach(function (p) { p.classList.toggle("actif", p.id === "p-" + b.dataset.p); });
+    if (typeof stopCompteur === "function") { stopCompteur(); stopAddition(); }
+    try { history.replaceState(null, "", "#" + b.dataset.p); } catch (e) {}
+    if (focus) b.focus();
+    signaleHauteur();
+  }
+  onglets.forEach(function (b, i) {
+    b.addEventListener("click", function () { ouvrir(b); });
+    b.addEventListener("keydown", function (e) {
+      var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (d) { e.preventDefault(); ouvrir(onglets[(i + d + onglets.length) % onglets.length], true); }
     });
   });
+
+  // ---------- Mode sombre : suit le thème du site (ou du système si la page est ouverte seule) ----------
+  function appliqueTheme() {
+    var sombre = false;
+    try {
+      if (parent !== window && parent.document.body) sombre = parent.document.body.getAttribute("data-md-color-scheme") === "slate";
+      else sombre = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    } catch (e) { sombre = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches; }
+    document.documentElement.classList.toggle("sombre", sombre);
+  }
+  appliqueTheme();
+  try {
+    if (parent !== window) new MutationObserver(appliqueTheme).observe(parent.document.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
+    else window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appliqueTheme);
+  } catch (e) {}
 
   // ================= 1. OCTET =================
   var octet = 0, compteur = null;
@@ -667,6 +763,129 @@
   $("ca-num").addEventListener("input", rendBCD);
   $("ca-txt").addEventListener("input", rendASCII);
   rendBCD(); rendASCII();
+
+  // ================= UNITES =================
+  var UNITES = [["B", 1], ["kB", 1e3], ["KiB", 1024], ["MB", 1e6], ["MiB", Math.pow(2, 20)], ["GB", 1e9], ["GiB", Math.pow(2, 30)], ["TB", 1e12], ["TiB", Math.pow(2, 40)]];
+  UNITES.forEach(function (u) { var o = el("option", "", u[0]); o.value = u[0]; $("un-u").appendChild(o); });
+  $("un-u").value = "TB";
+  function nombre(x) {
+    if (x === 0) return "0";
+    if (Math.abs(x) >= 1e15 || Math.abs(x) < 1e-6) return x.toExponential(3).replace("e+", " × 10^");
+    var r = Math.abs(x) >= 100 ? x.toFixed(2) : x.toPrecision(6);
+    r = String(parseFloat(r));
+    var p = r.split("."); return fmt(p[0]) + (p[1] ? "," + p[1] : "");
+  }
+  function rendUnites() {
+    var v = +$("un-v").value || 0, u = $("un-u").value, octets = v * UNITES.filter(function (x) { return x[0] === u; })[0][1];
+    var t = $("un-table"); t.innerHTML = "";
+    var h = el("tr"); ["Préfixe", "SI (puissances de 10)", "Informatique (puissances de 2)", "Écart"].forEach(function (x) { h.appendChild(el("th", "", x)); }); t.appendChild(h);
+    var r0 = el("tr"); [ "octets", "", "", ""].forEach(function (x, k) { r0.appendChild(el("td", k ? "mono" : "", k === 1 ? nombre(octets) + " B" : x)); }); t.appendChild(r0);
+    [["kilo", "kB", "KiB", "10³", "2¹⁰"], ["méga", "MB", "MiB", "10⁶", "2²⁰"], ["giga", "GB", "GiB", "10⁹", "2³⁰"], ["téra", "TB", "TiB", "10¹²", "2⁴⁰"]].forEach(function (p, k) {
+      var si = Math.pow(1000, k + 1), bi = Math.pow(1024, k + 1), r = el("tr");
+      r.appendChild(el("td", "", p[0]));
+      r.appendChild(el("td", "mono", nombre(octets / si) + " " + p[1]));
+      r.appendChild(el("td", "mono", nombre(octets / bi) + " " + p[2]));
+      r.appendChild(el("td", "diff", "1 " + p[2] + " = " + (bi / si).toFixed(3).replace(".", ",") + " " + p[1] + " (+" + ((bi / si - 1) * 100).toFixed(1).replace(".", ",") + " %)"));
+      t.appendChild(r);
+    });
+    var m = $("un-msg"); m.innerHTML = "";
+    if (u === "TB" || u === "GB") {
+      m.appendChild(el("div", "info neutre", "Un disque vendu « " + nombre(v) + " " + u + " » (puissances de 10) s'affiche souvent « " + nombre(octets / Math.pow(1024, 3)) + " Go » dans le système d'exploitation : c'est la même taille, comptée en GiB (puissances de 2). Rien n'a disparu !"));
+    }
+  }
+  $("un-v").addEventListener("input", rendUnites);
+  $("un-u").addEventListener("change", rendUnites);
+  document.querySelectorAll("[data-un]").forEach(function (a) {
+    a.addEventListener("click", function (e) { e.preventDefault(); var q = a.dataset.un.split(","); $("un-v").value = q[0]; $("un-u").value = q[1]; rendUnites(); });
+  });
+  rendUnites();
+
+  // ================= EXERCICES =================
+  function alea(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function poidsDetail(str, base) {
+    var t = [];
+    for (var i = 0; i < str.length; i++) { var d = CHIFFRES.indexOf(str[i]), p = str.length - 1 - i; if (d) t.push(d + "×" + base + sup(p)); }
+    return t.join(" + ");
+  }
+  function divDetail(n, b) {
+    var l = [], q = n;
+    do { l.push(q + " ÷ " + b + " = " + Math.floor(q / b) + " reste " + CHIFFRES[q % b]); q = Math.floor(q / b); } while (q > 0);
+    return l.join("\n") + "\nOn lit les restes de bas en haut.";
+  }
+  var GEN = {
+    b2d: function () { var n = alea(5, 255), b = n.toString(2); return { q: "Écrire en base 10 :", v: "0b" + b, base: 10, rep: n, sol: "0b" + b + " = " + poidsDetail(b, 2) + " = " + n }; },
+    d2b: function () { var n = alea(5, 255); return { q: "Écrire en binaire :", v: String(n), base: 2, rep: n, sol: divDetail(n, 2) + "\n" + n + " = 0b" + n.toString(2) }; },
+    o2d: function () { var n = alea(20, 4095), o = n.toString(8); return { q: "Écrire en base 10 le nombre octal :", v: "0" + o, base: 10, rep: n, sol: "0" + o + " = " + poidsDetail(o, 8) + " = " + n }; },
+    h2d: function () { var n = alea(20, 4095), h = n.toString(16).toUpperCase(); return { q: "Écrire en base 10 :", v: "0x" + h, base: 10, rep: n, sol: "0x" + h + " = " + poidsDetail(h, 16) + " = " + n + "\n(A = 10, B = 11, C = 12, D = 13, E = 14, F = 15)" }; },
+    d2h: function () { var n = alea(20, 4095); return { q: "Écrire en hexadécimal :", v: String(n), base: 16, rep: n, sol: divDetail(n, 16) + "\n" + n + " = 0x" + n.toString(16).toUpperCase() }; },
+    b2h: function () { var n = alea(64, 4095), b = n.toString(2), lg = Math.ceil(b.length / 4) * 4, pb = pad(b, lg), g = [];
+      for (var i = 0; i < lg; i += 4) g.push(pb.substr(i, 4) + " → " + CHIFFRES[parseInt(pb.substr(i, 4), 2)]);
+      return { q: "Convertir en hexadécimal (paquets de 4 bits) :", v: "0b" + b, base: 16, rep: n, sol: g.join("\n") + "\n0b" + b + " = 0x" + n.toString(16).toUpperCase() }; },
+    h2b: function () { var n = alea(16, 4095), h = n.toString(16).toUpperCase();
+      return { q: "Convertir en binaire (4 bits par chiffre) :", v: "0x" + h, base: 2, rep: n, sol: h.split("").map(function (c) { return c + " → " + pad(parseInt(c, 16).toString(2), 4); }).join("\n") + "\n0x" + h + " = 0b" + n.toString(2) }; },
+    add: function () { var a = alea(5, 120), b = alea(5, 120), A = pad(a.toString(2), 8), B = pad(b.toString(2), 8), S = pad((a + b).toString(2), 8);
+      return { q: "Calculer en binaire sur 8 bits (réponse en binaire) :", v: A + " + " + B, base: 2, rep: a + b, sol: "  " + A + "   (" + a + ")\n+ " + B + "   (" + b + ")\n= " + S + "   (" + (a + b) + ")\nVérification en décimal : " + a + " + " + b + " = " + (a + b) }; },
+    c2: function () { var n = -alea(1, 128), A = pad((-n).toString(2), 8), C1 = A.split("").map(function (c) { return c === "1" ? "0" : "1"; }).join(""), C2 = c2bits(n, 8);
+      return { q: "Coder en complément à 2 sur 8 bits :", v: String(n).replace("-", "−"), base: 2, rep: parseInt(C2, 2), longueur: 8, sol: "① |" + n + "| = " + (-n) + " = " + A + "\n② on inverse : " + C1 + "\n③ on ajoute 1 : " + C2 }; },
+    c2l: function () { var n = -alea(1, 128), B = c2bits(n, 8), t = []; for (var i = 1; i < 8; i++) if (B[i] === "1") t.push(Math.pow(2, 7 - i));
+      return { q: "Quelle valeur décimale représente cet octet en complément à 2 ?", v: B, base: 10, signe: true, rep: n, sol: "Le bit de gauche pèse −128 : (−128)" + (t.length ? " + " + t.join(" + ") : "") + " = " + n }; },
+    v: function () { var a = alea(-128, 127), b = alea(-128, 127); if (Math.random() < .5) { a = alea(60, 127) * (Math.random() < .5 ? -1 : 1); b = (a > 0 ? 1 : -1) * alea(60, 127); }
+      var s = a + b, V = (s > 127 || s < -128) ? 1 : 0, A = c2bits(a, 8), B = c2bits(b, 8), S = c2bits(((s % 256) + 256) % 256 > 127 ? s : s, 8);
+      return { q: "Sur 8 bits en complément à 2, que vaut le débordement V (0 ou 1) ?", v: A + " + " + B, base: 10, rep: V, sol: "a = " + a + ", b = " + b + ", s = " + S + "\nBits de signe : a = " + A[0] + ", b = " + B[0] + ", s = " + S[0] + "\n" + (V ? "Même signe pour a et b, signe opposé pour s : V = 1 (" + a + " + " + b + " = " + s + " sort de [−128 ; 127])." : (A[0] !== B[0] ? "Signes différents : V = 0." : "Le signe de s est le même que celui de a et b : V = 0.")) }; },
+    asc: function () { var pool = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", ch = pool[alea(0, pool.length - 1)], c = ch.charCodeAt(0);
+      var rep = /[a-z]/.test(ch) ? "Minuscule = majuscule + 32 : " + ch.toUpperCase() + " = 0x" + ch.toUpperCase().charCodeAt(0).toString(16).toUpperCase() + ", donc " + ch + " = 0x" + c.toString(16).toUpperCase()
+        : /[0-9]/.test(ch) ? "Chiffre = 0x30 + sa valeur : " + ch + " = 0x" + c.toString(16).toUpperCase() : "A = 0x41, puis on avance dans l'alphabet : " + ch + " = 0x" + c.toString(16).toUpperCase();
+      return { q: "Code ASCII en hexadécimal du caractère :", v: "« " + ch + " »", base: 16, rep: c, sol: rep + " (" + c + " en décimal)" }; },
+    bcd: function () { var n = alea(10, 999), t = String(n);
+      return { q: "Coder en BCD (4 bits par chiffre décimal) :", v: t, base: 2, rep: parseInt(t.split("").map(function (c) { return pad((+c).toString(2), 4); }).join(""), 2), longueur: 4 * t.length,
+        sol: t.split("").map(function (c) { return c + " → " + pad((+c).toString(2), 4); }).join("\n") + "\n" + t + " = " + t.split("").map(function (c) { return pad((+c).toString(2), 4); }).join(" ") + " (BCD)" }; }
+  };
+  var exo = null, nbOk = 0, nbTot = 0, serie = 0, dejaCompte = false;
+  function nouvelExo() {
+    var th = $("ex-theme").value, cles = Object.keys(GEN);
+    exo = GEN[th === "tout" ? cles[alea(0, cles.length - 1)] : th]();
+    dejaCompte = false;
+    var q = $("ex-q"); q.innerHTML = ""; q.appendChild(document.createTextNode(exo.q + " ")); q.appendChild(el("span", "mono", exo.v));
+    $("ex-rep").value = ""; $("ex-retour").innerHTML = ""; $("ex-rep").focus({ preventScroll: true });
+    $("ex-rep").placeholder = { 2: "en binaire", 10: "en décimal", 16: "en hexa" }[exo.base];
+  }
+  function lireRep(t, ex) {
+    t = t.trim().replace(/\s+/g, "").replace(/−/g, "-");
+    if (!t) return null;
+    if (ex.base === 2) { t = t.replace(/^0b/i, ""); if (!/^[01]+$/.test(t)) return NaN; if (ex.longueur && t.length !== ex.longueur) return "long"; return parseInt(t, 2); }
+    if (ex.base === 16) { t = t.replace(/^0x/i, ""); if (!/^[0-9a-f]+$/i.test(t)) return NaN; return parseInt(t, 16); }
+    if (!/^-?\d+$/.test(t)) return NaN; return parseInt(t, 10);
+  }
+  function majScore() { $("ex-ok").textContent = nbOk + " / " + nbTot; $("ex-serie").textContent = serie; }
+  function verifier() {
+    if (!exo) return;
+    var r = lireRep($("ex-rep").value, exo), z = $("ex-retour"); z.innerHTML = "";
+    if (r === null) { z.appendChild(el("div", "info neutre", "Écrivez une réponse d'abord.")); return; }
+    if (r === "long") { z.appendChild(el("div", "info ko", "La réponse doit faire exactement " + exo.longueur + " bits (n'oubliez pas les 0 de gauche).")); return; }
+    if (isNaN(r)) { z.appendChild(el("div", "info ko", "Réponse illisible : écrivez " + { 2: "des 0 et des 1", 10: "un nombre entier", 16: "des chiffres 0-9 et A-F" }[exo.base] + ".")); return; }
+    var bon = r === exo.rep;
+    if (!dejaCompte) { nbTot++; if (bon) { nbOk++; serie++; } else serie = 0; dejaCompte = true; majScore(); }
+    var d = el("div", "info corr " + (bon ? "ok" : "ko"));
+    d.textContent = (bon ? "Bravo, c'est juste !\n" : "Pas tout à fait. Correction :\n") + exo.sol;
+    z.appendChild(d);
+    var n = el("button", "act", "Exercice suivant →"); n.style.marginTop = "8px"; n.addEventListener("click", nouvelExo); z.appendChild(n);
+  }
+  $("ex-verif").addEventListener("click", verifier);
+  $("ex-rep").addEventListener("keydown", function (e) { if (e.key === "Enter") verifier(); });
+  $("ex-sol").addEventListener("click", function () {
+    if (!exo) return;
+    if (!dejaCompte) { nbTot++; serie = 0; dejaCompte = true; majScore(); }
+    var z = $("ex-retour"); z.innerHTML = ""; var d = el("div", "info corr neutre"); d.textContent = "Correction :\n" + exo.sol; z.appendChild(d);
+    var n = el("button", "act", "Exercice suivant →"); n.style.marginTop = "8px"; n.addEventListener("click", nouvelExo); z.appendChild(n);
+  });
+  $("ex-nouveau").addEventListener("click", nouvelExo);
+  $("ex-theme").addEventListener("change", nouvelExo);
+  nouvelExo();
+  $("ex-rep").blur();
+
+  // Ouvrir l'onglet demandé dans l'adresse (#c2, #exos…)
+  var h = location.hash.slice(1), cible = onglets.filter(function (b) { return b.dataset.p === h; })[0];
+  if (cible) ouvrir(cible); else onglets.forEach(function (x, i) { x.tabIndex = i ? -1 : 0; });
 
   signaleHauteur();
 })();
