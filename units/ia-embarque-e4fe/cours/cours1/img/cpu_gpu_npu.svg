@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" font-family="IBM Plex Sans, Arial, sans-serif" font-size="14">
+  <rect width="900" height="360" fill="#ffffff"/>
+  <!-- CPU -->
+  <text x="150" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#1f2937">CPU</text>
+  <text x="150" y="50" text-anchor="middle" font-size="13" fill="#4b5563">quelques cœurs très polyvalents</text>
+  <rect x="20" y="62" width="260" height="200" rx="10" fill="#f3f4f6" stroke="#9ca3af"/>
+  <rect x="40" y="80" width="105" height="70" rx="8" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="92" y="110" text-anchor="middle" fill="#1e3a8a">Cœur 1</text>
+  <text x="92" y="130" text-anchor="middle" font-size="12" fill="#1e3a8a">contrôle + ALU</text>
+  <rect x="155" y="80" width="105" height="70" rx="8" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="207" y="110" text-anchor="middle" fill="#1e3a8a">Cœur 2</text>
+  <text x="207" y="130" text-anchor="middle" font-size="12" fill="#1e3a8a">contrôle + ALU</text>
+  <rect x="40" y="165" width="220" height="80" rx="8" fill="#e5e7eb" stroke="#6b7280"/>
+  <text x="150" y="198" text-anchor="middle" fill="#111827">Caches, registres,</text>
+  <text x="150" y="218" text-anchor="middle" fill="#111827">prédiction, interruptions…</text>
+  <text x="150" y="290" text-anchor="middle" fill="#1f2937" font-weight="bold">Fait tout, une chose à la fois</text>
+  <text x="150" y="312" text-anchor="middle" fill="#4b5563" font-size="13">1 à 2 MAC par cycle (Cortex-M33)</text>
+  <text x="150" y="332" text-anchor="middle" fill="#4b5563" font-size="13">Toujours présent, quelques mW</text>
+  <!-- GPU -->
+  <text x="450" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#1f2937">GPU</text>
+  <text x="450" y="50" text-anchor="middle" font-size="13" fill="#4b5563">des milliers de petits cœurs identiques</text>
+  <rect x="320" y="62" width="260" height="200" rx="10" fill="#f3f4f6" stroke="#9ca3af"/>
+  <g fill="#ede9fe" stroke="#7c3aed">
+    <rect x="335" y="78" width="22" height="22"/><rect x="361" y="78" width="22" height="22"/><rect x="387" y="78" width="22" height="22"/><rect x="413" y="78" width="22" height="22"/><rect x="439" y="78" width="22" height="22"/><rect x="465" y="78" width="22" height="22"/><rect x="491" y="78" width="22" height="22"/><rect x="517" y="78" width="22" height="22"/><rect x="543" y="78" width="22" height="22"/>
+    <rect x="335" y="104" width="22" height="22"/><rect x="361" y="104" width="22" height="22"/><rect x="387" y="104" width="22" height="22"/><rect x="413" y="104" width="22" height="22"/><rect x="439" y="104" width="22" height="22"/><rect x="465" y="104" width="22" height="22"/><rect x="491" y="104" width="22" height="22"/><rect x="517" y="104" width="22" height="22"/><rect x="543" y="104" width="22" height="22"/>
+    <rect x="335" y="130" width="22" height="22"/><rect x="361" y="130" width="22" height="22"/><rect x="387" y="130" width="22" height="22"/><rect x="413" y="130" width="22" height="22"/><rect x="439" y="130" width="22" height="22"/><rect x="465" y="130" width="22" height="22"/><rect x="491" y="130" width="22" height="22"/><rect x="517" y="130" width="22" height="22"/><rect x="543" y="130" width="22" height="22"/>
+    <rect x="335" y="156" width="22" height="22"/><rect x="361" y="156" width="22" height="22"/><rect x="387" y="156" width="22" height="22"/><rect x="413" y="156" width="22" height="22"/><rect x="439" y="156" width="22" height="22"/><rect x="465" y="156" width="22" height="22"/><rect x="491" y="156" width="22" height="22"/><rect x="517" y="156" width="22" height="22"/><rect x="543" y="156" width="22" height="22"/>
+  </g>
+  <rect x="335" y="192" width="230" height="55" rx="8" fill="#e5e7eb" stroke="#6b7280"/>
+  <text x="450" y="216" text-anchor="middle" fill="#111827">Mémoire externe rapide</text>
+  <text x="450" y="236" text-anchor="middle" fill="#111827">(plusieurs Go)</text>
+  <text x="450" y="290" text-anchor="middle" fill="#1f2937" font-weight="bold">Même calcul sur beaucoup de données</text>
+  <text x="450" y="312" text-anchor="middle" fill="#4b5563" font-size="13">Des milliers de MAC par cycle</text>
+  <text x="450" y="332" text-anchor="middle" fill="#4b5563" font-size="13">Des dizaines à des centaines de W</text>
+  <!-- NPU -->
+  <text x="750" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#1f2937">NPU</text>
+  <text x="750" y="50" text-anchor="middle" font-size="13" fill="#4b5563">une matrice de MAC câblée pour l'IA</text>
+  <rect x="620" y="62" width="260" height="200" rx="10" fill="#f3f4f6" stroke="#9ca3af"/>
+  <rect x="635" y="76" width="230" height="30" rx="6" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="750" y="96" text-anchor="middle" fill="#1e3a8a" font-size="13">Contrôleur + microcode + DMA</text>
+  <g fill="#fde68a" stroke="#d97706">
+    <rect x="645" y="114" width="30" height="20"/><rect x="681" y="114" width="30" height="20"/><rect x="717" y="114" width="30" height="20"/><rect x="753" y="114" width="30" height="20"/><rect x="789" y="114" width="30" height="20"/><rect x="825" y="114" width="30" height="20"/>
+    <rect x="645" y="139" width="30" height="20"/><rect x="681" y="139" width="30" height="20"/><rect x="717" y="139" width="30" height="20"/><rect x="753" y="139" width="30" height="20"/><rect x="789" y="139" width="30" height="20"/><rect x="825" y="139" width="30" height="20"/>
+    <rect x="645" y="164" width="30" height="20"/><rect x="681" y="164" width="30" height="20"/><rect x="717" y="164" width="30" height="20"/><rect x="753" y="164" width="30" height="20"/><rect x="789" y="164" width="30" height="20"/><rect x="825" y="164" width="30" height="20"/>
+  </g>
+  <rect x="635" y="196" width="230" height="52" rx="8" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="750" y="218" text-anchor="middle" fill="#14532d">Mémoire locale proche</text>
+  <text x="750" y="237" text-anchor="middle" fill="#14532d">des MAC (int8)</text>
+  <text x="750" y="290" text-anchor="middle" fill="#1f2937" font-weight="bold">Ne fait que des réseaux de neurones</text>
+  <text x="750" y="312" text-anchor="middle" fill="#4b5563" font-size="13">Des dizaines à des milliers de MAC/cycle</text>
+  <text x="750" y="332" text-anchor="middle" fill="#4b5563" font-size="13">Très peu d'énergie par opération</text>
+</svg>
