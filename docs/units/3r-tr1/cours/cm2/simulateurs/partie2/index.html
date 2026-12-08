@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CM2 · Partie 2 : du programme à l'exécutable</title>
+<style>
+:root{
+  --fond:#ffffff; --surface-2:#f6f5f2; --text-primary:#1a1a1a; --text-secondary:#5b6b73;
+  --border:#dcdcd8; --border-strong:#bfbfb9;
+  --or:#c2410c; --or-vif:#f97316;
+  --bg-accent:#fde9dc; --text-accent:#b53a09; --border-accent:#f97316;
+  --fill-primary:#0b0b0c; --on-primary:#ffffff;
+  --bg-neutral:#e9f1f4; --bg-success:#e2f3e8; --text-success:#1d6b40; --border-success:#2e7d4f;
+  --bg-danger:#fde4e1; --text-danger:#b42318; --border-danger:#d9534f;
+  --bg-warning:#fff1cf; --text-warning:#7a4a00; --border-warning:#d99a00;
+  --code-bg:#f6f5f2; --hl:#ffe08a;
+  --font-mono:"IBM Plex Mono",Consolas,"Courier New",monospace; --radius:8px;
+  --n-coral-f:#fde9dc; --n-coral-s:#c2410c; --n-purple-f:#ece9fb; --n-purple-s:#5b50c8; --n-teal-f:#dff3ec; --n-teal-s:#1d8a68;
+  color-scheme:light;
+}
+html.sombre{
+  --fond:#1e2129; --surface-2:#262a34; --text-primary:#e8e8ea; --text-secondary:#a3acb3;
+  --border:#3a3f4b; --border-strong:#4f5566;
+  --or:#fb923c; --or-vif:#f97316;
+  --bg-accent:#43281a; --text-accent:#fdba74; --border-accent:#f97316;
+  --fill-primary:#f2f2f2; --on-primary:#111111;
+  --bg-neutral:#1d3440; --bg-success:#18352a; --text-success:#8fe0b0; --border-success:#4fb37c;
+  --bg-danger:#42201d; --text-danger:#f8a196; --border-danger:#e0665a;
+  --bg-warning:#3d3014; --text-warning:#f5cd78; --border-warning:#c79a2c;
+  --code-bg:#262a34; --hl:#6b5212;
+  --n-coral-f:#43281a; --n-coral-s:#fb923c; --n-purple-f:#2c2950; --n-purple-s:#a59ff0; --n-teal-f:#173a30; --n-teal-s:#5fd3a8;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--text-primary);font:15px/1.5 "IBM Plex Sans","Segoe UI",Arial,sans-serif}
+.app{padding:14px;max-width:1100px;margin:0 auto}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+h2.titre{font-size:19px;margin:0 0 4px}
+.chapeau{color:var(--text-secondary);margin:0 0 12px;font-size:14px}
+b,strong{font-weight:600}
+button{font:inherit;font-size:14px;line-height:1.3;padding:5px 12px;border:1px solid var(--border-strong);border-radius:6px;background:var(--fond);color:var(--text-primary);cursor:pointer}
+button:hover{border-color:var(--border-accent)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--border-accent);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+button.act{background:var(--or);border-color:var(--or);color:#fff}
+html.sombre button.act{color:#1a0d05}
+html.sombre button.act.sec{color:var(--or)}
+button.act.sec{background:var(--fond);color:var(--or)}
+input[type=text],input[type=number],select,textarea{font:inherit;padding:5px 8px;border:1px solid var(--border-strong);border-radius:6px;background:var(--fond);color:var(--text-primary);max-width:100%}
+input[type=range]{accent-color:var(--or-vif);max-width:100%}
+input[type=checkbox]{accent-color:var(--or-vif)}
+details summary{cursor:pointer}
+.onglets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.onglets button{border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary);border-radius:999px;padding:6px 13px;font-size:13.5px}
+.onglets button .n{display:inline-block;min-width:20px;height:20px;line-height:20px;border-radius:50%;background:var(--border);text-align:center;font-size:12px;font-weight:700;margin-right:6px;padding:0 3px}
+.onglets button[aria-selected="true"]{background:var(--fill-primary);color:var(--on-primary);border-color:var(--fill-primary)}
+.onglets button[aria-selected="true"] .n{background:var(--or-vif);color:#fff}
+.panneau{display:none}
+.panneau.actif{display:block}
+.carte{background:var(--surface-2);border-radius:10px;padding:14px;margin-bottom:12px}
+.seq{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 0}
+.seq .etat{font-size:13px;color:var(--text-secondary)}
+.seq-dots{display:inline-flex;gap:4px;vertical-align:middle}
+.seq-dots i{width:9px;height:9px;border-radius:50%;background:var(--border-strong);display:inline-block;transition:background .25s}
+.seq-dots i.on{background:var(--or-vif)}
+.astuce{border-left:3px solid var(--or-vif);background:var(--bg-accent);color:var(--text-primary);padding:8px 12px;border-radius:0 8px 8px 0;font-size:14px;margin:10px 0;line-height:1.55}
+.cle{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:12px}
+.cle>div{background:var(--fond);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.55}
+.cle>div b{display:block;color:var(--or);margin-bottom:2px}
+code,.mono{font-family:var(--font-mono)}
+code{font-size:.92em;background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:0 4px}
+.carte code{background:var(--fond)}
+/* SVG */
+svg text{font-family:"IBM Plex Sans","Segoe UI",Arial,sans-serif}
+svg .ts{font-size:12px;fill:var(--text-secondary)}
+svg .th{font-size:14px;font-weight:600;fill:var(--text-primary)}
+svg .arr{stroke:var(--text-secondary);stroke-width:1.5;fill:none}
+svg .node rect{transition:stroke-width .2s}
+svg .node:hover rect,svg .node:focus rect{stroke-width:2.5}
+svg .c-coral rect{fill:var(--n-coral-f);stroke:var(--n-coral-s)}
+svg .c-purple rect{fill:var(--n-purple-f);stroke:var(--n-purple-s)}
+svg .c-teal rect{fill:var(--n-teal-f);stroke:var(--n-teal-s)}
+svg .c-gray rect{fill:var(--surface-2);stroke:var(--border-strong)}
+/* quiz commun */
+.qz-q{margin-bottom:14px}
+.qz-q .enonce{font-size:15px;margin-bottom:6px}
+.qz-q .opts{display:flex;gap:6px;flex-wrap:wrap}
+.qz-q .opts button.bon{background:var(--bg-success);border-color:var(--border-success);color:var(--text-success)}
+.qz-q .opts button.faux{background:var(--bg-danger);border-color:var(--border-danger);color:var(--text-danger)}
+.qz-q .fb{font-size:13.5px;margin-top:6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.p2-lbl{font-size:13px;color:var(--text-secondary)}
+.p2-msg{font-size:14px;padding:10px 12px;border-radius:var(--radius);margin-top:12px;line-height:1.6}
+.p2-neu{background:var(--bg-neutral);color:var(--text-primary)}
+.p2-ok{background:var(--bg-success);color:var(--text-success)}
+.p2-ko{background:var(--bg-danger);color:var(--text-danger)}
+.p2-code{font-family:var(--font-mono);font-size:12.5px;line-height:1.55;background:var(--fond);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;white-space:pre;overflow-x:auto;margin:0;color:var(--text-primary)}
+.p2-chip{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--border-strong);border-radius:8px;padding:6px 7px;background:var(--fond);font-size:13px;transition:background .3s,border-color .3s,transform .3s;cursor:pointer;color:var(--text-primary)}
+.p2-chip small{font-size:11px;color:var(--text-secondary);font-family:var(--font-mono)}
+.p2-act{background:var(--bg-accent);border-color:var(--border-accent);color:var(--text-accent);transform:translateY(-2px)}
+.p2-act small{color:var(--text-accent)}
+.p2-hl{background:var(--hl);border-radius:3px}
+.p2-seg{border:1px solid var(--border-strong);border-radius:6px;display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:13px;margin-bottom:3px;transition:height .5s,background .3s;overflow:hidden;cursor:pointer;color:var(--text-primary)}
+.p2-seg small{font-family:var(--font-mono);font-size:11px;color:var(--text-secondary)}
+.p2-pc{display:inline-block;border-radius:4px;padding:1px 4px;margin:0 1px}
+.p2-btnl{display:flex;flex-direction:column;gap:6px}
+.p2-btnl button{text-align:left;font-family:var(--font-mono);font-size:12.5px}
+.p2-btnl button.p2-on{background:var(--bg-accent);color:var(--text-accent);border-color:var(--border-accent)}
+.p2-badge{display:inline-block;font-size:11px;border-radius:999px;padding:1px 8px;margin-top:3px}
+.p2-txt{background:var(--bg-neutral);color:var(--text-secondary)}
+.p2-bin{background:var(--bg-warning);color:var(--text-warning)}
+.p2-dim{opacity:.35}
+.p2-byte{font-family:var(--font-mono);font-size:14px;width:44px;height:38px;padding:0}
+.p2-ctrl{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.p2-tog{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.p2-tog button[aria-pressed="true"]{background:var(--fill-primary);color:var(--on-primary);border-color:var(--fill-primary)}
+.p2-flux{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.p2-box{border:1.5px solid var(--border-strong);border-radius:10px;padding:8px 10px;background:var(--fond);min-width:120px;flex:1;font-size:13px;transition:background .3s,border-color .3s,opacity .3s}
+.p2-box b{display:block;font-family:var(--font-mono);font-size:13.5px}
+.p2-box.on{border-color:var(--border-accent);background:var(--bg-accent)}
+.p2-box.err{border-color:var(--border-danger);background:var(--bg-danger);color:var(--text-danger)}
+.p2-box.off{opacity:.35}
+.p2-fl{align-self:center;color:var(--text-secondary);font-size:18px}
+.p2-pile{display:flex;flex-direction:column;gap:3px;font-family:var(--font-mono);font-size:12.5px}
+.p2-pile .l{display:flex;align-items:center;gap:6px}
+.p2-pile .c{border:1px solid var(--border-strong);border-radius:6px;padding:4px 8px;min-width:112px;text-align:center;background:var(--fond);transition:background .3s,opacity .4s,transform .4s}
+.p2-pile .c.top{border-color:var(--border-accent);background:var(--bg-accent)}
+.p2-pile .c.parti{opacity:.25;transform:translateX(14px)}
+.p2-pile .a{color:var(--text-secondary);font-size:11px;width:76px;text-align:right}
+.p2-pile .esp{color:var(--or);font-weight:700;width:46px}
+.p2-reg{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.p2-reg div{border:1px solid var(--border);border-radius:8px;padding:4px 10px;background:var(--fond);font-family:var(--font-mono);font-size:12.5px;transition:background .3s}
+.p2-reg div.chg{background:var(--bg-warning);border-color:var(--border-warning)}
+.p2-term{font-family:var(--font-mono);font-size:12.5px;line-height:1.5;background:#111418;color:#e5e7eb;border-radius:8px;padding:10px 12px;white-space:pre;overflow-x:auto;margin:8px 0 0}
+.p2-term .p{color:#f9a66c}
+.p2-term .k{color:#9ad1ff}
+.p2-term .e{color:#ff9b8f}
+.p2-cons{font-family:var(--font-mono);font-size:12px;line-height:1.5;background:#111418;color:#e5e7eb;border-radius:8px;padding:10px 12px;white-space:pre;overflow:auto;max-height:420px;margin:0}
+.p2-cons .ln{display:block;border-radius:3px}
+.p2-cons .ln.cl{cursor:pointer}
+.p2-cons .ln.cl:hover{background:#2a3140}
+.p2-cons .ln.sel{background:#5a3a16}
+.p2-cons .b.hl{background:#f97316;color:#111;border-radius:2px}
+.p2-cons .cmd{color:#f9a66c}
+.p2-items{display:flex;flex-direction:column;gap:6px}
+.p2-items button{text-align:left;font-size:13px}
+.p2-items button[aria-pressed="true"]{background:var(--bg-accent);border-color:var(--border-accent);color:var(--text-accent)}
+.p2-deux{display:flex;gap:14px;flex-wrap:wrap}
+.p2-deux>div{flex:1 1 260px;min-width:0}
+#p2-dcmd{white-space:pre-wrap;word-break:break-all}
+.p2-flux{flex-direction:column;align-items:stretch}
+.p2-flux .p2-fl{align-self:flex-start;margin-left:18px;line-height:1}
+.p2-box{display:flex;gap:8px;align-items:baseline;padding:5px 10px}
+.p2-box b{display:inline}
+.p2-pile .esp{white-space:nowrap}
+.p2-pile .p2-lbl{flex:1;min-width:80px}
+
+</style>
+</head>
+<body>
+<div class="app">
+<h1 class="sr-only">CM2, partie 2 : du programme à l'exécutable. Module interactif : chaîne de compilation, disposition de la mémoire, format ELF, lecture d'une ligne d'assembleur, constantes, démarrage avec _start ou main, inspection d'un exécutable, et quiz.</h1>
+<div class="onglets" role="tablist" aria-label="Étapes de la partie 2">
+  <button role="tab" data-p="chaine" aria-selected="true"><span class="n"></span>Du C à l'exécutable</button>
+  <button role="tab" data-p="memoire"><span class="n"></span>Disposition mémoire</button>
+  <button role="tab" data-p="elf"><span class="n"></span>ELF et sections</button>
+  <button role="tab" data-p="ligne"><span class="n"></span>Lire une ligne</button>
+  <button role="tab" data-p="constantes"><span class="n"></span>Constantes</button>
+  <button role="tab" data-p="demarrage"><span class="n"></span>as + ld : _start ou main</button>
+  <button role="tab" data-p="inspecter"><span class="n"></span>Inspecter un exécutable</button>
+  <button role="tab" data-p="quiz"><span class="n"></span>Quiz</button>
+</div>
+
+<section class="panneau actif" id="p-chaine">
+  <h2 class="titre">De prog.c à l'exécutable : quatre outils, quatre fichiers</h2>
+  <p class="chapeau">Le processeur ne comprend que le code machine (des octets). gcc n'est pas un seul programme : il enchaîne quatre outils, et chacun produit un fichier. Cliquez sur un fichier, ou suivez la chaîne pas à pas.</p>
+  <div class="carte">
+    <div id="p2-pipe" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap"></div>
+    <div class="p2-ctrl"><label class="p2-lbl" style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="p2-main"> je pars d'un .s écrit à la main</label></div>
+    <div id="p2-seq0"></div>
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0 6px">
+      <span class="p2-lbl" id="p2-cmd" style="font-family:var(--font-mono)"></span>
+      <span class="p2-lbl" id="p2-outil"></span>
+    </div>
+    <pre class="p2-code" id="p2-file"></pre>
+    <div class="p2-lbl" id="p2-type" style="font-family:var(--font-mono);margin-top:6px;word-break:break-word"></div>
+    <div class="p2-msg p2-neu" id="p2-m0" aria-live="polite"></div>
+  </div>
+  <details class="carte"><summary class="p2-lbl">Les options de gcc pour s'arrêter à une étape</summary>
+<pre class="p2-code" style="margin-top:8px">gcc -E prog.c       → s'arrête après le préprocesseur   (texte C)
+gcc -S prog.c       → s'arrête après le compilateur     (prog.s, texte assembleur)
+gcc -c prog.c       → s'arrête après l'assembleur       (prog.o, ELF)
+gcc prog.c -o prog  → va jusqu'au bout                  (prog, ELF exécutable)
+gcc -save-temps prog.c -o prog   → garde tous les fichiers intermédiaires
+
+Piège : -S (majuscule) donne l'assembleur ; -s (minuscule) retire les noms
+des fonctions de l'exécutable : rien à voir !</pre></details>
+</section>
+
+<section class="panneau" id="p-memoire">
+  <h2 class="titre">Où va chaque élément d'un programme qui s'exécute ?</h2>
+  <p class="chapeau">Le programme reçoit une zone de mémoire découpée en segments, toujours dans le même ordre. Les adresses sont celles d'un vrai programme compilé avec gcc -m32.</p>
+  <div class="carte">
+    <div style="display:flex;gap:16px;flex-wrap:wrap">
+      <div style="flex:1 1 250px;min-width:0">
+        <div class="p2-lbl" style="margin-bottom:6px">Cliquez sur un élément du programme :</div>
+        <div class="p2-btnl" id="p2-decl"></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">
+          <button type="button" class="act" id="p2-call">▶ Appeler une fonction</button>
+          <button type="button" class="act sec" id="p2-ret">◀ Retour de fonction</button>
+          <button type="button" class="act" id="p2-mal">▶ malloc</button>
+          <button type="button" class="act sec" id="p2-free">◀ free</button>
+          <button type="button" id="p2-raz">↺ Réinitialiser</button>
+        </div>
+      </div>
+      <div style="flex:0 1 290px;min-width:0">
+        <div class="p2-lbl" style="margin-bottom:4px">adresses hautes ↑</div>
+        <div id="p2-mem"></div>
+        <div class="p2-lbl" style="margin-top:4px">adresses basses ↓</div>
+      </div>
+    </div>
+    <div class="p2-msg p2-neu" id="p2-m1" aria-live="polite">Cliquez sur un élément ou sur un segment.</div>
+  </div>
+  <div class="astuce">La pile descend (vers les adresses basses) à chaque appel ; le tas monte à chaque malloc. Ils grandissent l'un vers l'autre, dans l'espace libre.</div>
+</section>
+
+<section class="panneau" id="p-elf">
+  <h2 class="titre">ELF : le format des fichiers .o et des exécutables</h2>
+  <p class="chapeau">ELF n'est pas un langage : c'est un format de fichier binaire, comme une enveloppe bien rangée (un en-tête, puis des sections). L'assembleur est la langue dans laquelle on écrit ; ELF est l'enveloppe qui contient la traduction en code machine.</p>
+  <div class="carte">
+    <div class="p2-lbl" style="margin-bottom:6px">Les premiers octets de prog.o (<span class="mono">$ od -t x1 prog.o</span>). Cliquez sur un octet.</div>
+    <div id="p2-magic" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px"></div>
+    <div class="p2-msg p2-neu" id="p2-mg" style="margin:0 0 4px"></div>
+  </div>
+  <div class="carte">
+    <div class="p2-deux">
+      <div>
+        <div class="p2-lbl" style="margin-bottom:6px">Ce que gcc -S a produit pour prog.c (extrait). Cliquez sur une section.</div>
+        <pre class="p2-code" id="p2-asm"></pre>
+      </div>
+      <div>
+        <div class="p2-lbl" style="margin-bottom:6px">Le fichier exécutable ELF</div>
+        <div id="p2-elf"></div>
+      </div>
+    </div>
+    <div class="p2-msg p2-neu" id="p2-m2" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="panneau" id="p-ligne">
+  <h2 class="titre">Lire une ligne d'assembleur</h2>
+  <p class="chapeau">Une ligne contient au plus : une étiquette (avec deux-points), une directive (avec un point) ou une instruction (sans point), ses opérandes, et un commentaire.</p>
+  <div class="carte">
+    <div class="p2-lbl" style="margin-bottom:6px">Choisissez une ligne, ou écrivez la vôtre :</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px" id="p2-ex"></div>
+    <input type="text" id="p2-line" aria-label="Ligne d'assembleur" style="width:100%;font-family:var(--font-mono)" spellcheck="false">
+    <div id="p2-parse" style="font-family:var(--font-mono);font-size:15px;margin:12px 0;min-height:28px;word-break:break-word"></div>
+    <div id="p2-leg" style="display:flex;gap:10px;flex-wrap:wrap;font-size:12px"></div>
+    <div class="p2-msg p2-neu" id="p2-m3" aria-live="polite"></div>
+  </div>
+  <div class="cle">
+    <div style="border-color:var(--border-success)"><b style="color:var(--text-success)">Directive : .data, .long, .asciz…</b>Commence par un point. C'est une consigne pour l'assembleur, au moment de fabriquer le fichier : « réserve 4 octets ici et mets-y 5 ». Elle ne s'exécute pas.</div>
+    <div style="border-color:var(--border-warning)"><b style="color:var(--text-warning)">Instruction : movl, ret…</b>Sans point. C'est un ordre pour le processeur, exécuté quand le programme tourne : « copie x dans eax ». Elle devient du code machine dans .text.</div>
+  </div>
+</section>
+
+<section class="panneau" id="p-constantes">
+  <h2 class="titre">Écrire une constante</h2>
+  <p class="chapeau">Mêmes préfixes qu'au CM1 : 0b binaire, 0 octal, 0x hexadécimal, rien pour le décimal. Un caractère entre apostrophes vaut son code ASCII.</p>
+  <div class="carte">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <label class="p2-lbl" for="p2-cst">Constante en assembleur</label><input type="text" id="p2-cst" value="0x4F" style="width:160px;font-family:var(--font-mono)" spellcheck="false">
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0" id="p2-cex"></div>
+    <div id="p2-cres" aria-live="polite"></div>
+  </div>
+  <div class="astuce">Piège : un nombre décimal ne doit pas commencer par 0, sinon il est lu en octal. <span class="mono">.byte 010</span> range 8, pas 10.</div>
+</section>
+
+<section class="panneau" id="p-demarrage">
+  <h2 class="titre">Qui appelle mon programme ? _start ou main</h2>
+  <p class="chapeau">Même petit programme, deux façons de le fabriquer. Avec gcc, la bibliothèque C ajoute un code de démarrage qui appelle <span class="mono">main</span>. Avec <span class="mono">as</span> + <span class="mono">ld</span> seuls, rien n'est ajouté : le système saute directement à <span class="mono">_start</span>. Choisissez un cas, puis avancez étape par étape. Toutes les sorties sont réelles.</p>
+  <div class="p2-tog" id="p2-dmode">
+    <button type="button" data-m="gcc" aria-pressed="true">Avec gcc : main</button>
+    <button type="button" data-m="ld" aria-pressed="false">Avec as + ld : _start</button>
+  </div>
+  <div class="carte">
+    <div class="p2-deux">
+      <div>
+        <div class="p2-lbl" style="margin-bottom:6px" id="p2-dnom"></div>
+        <pre class="p2-code" id="p2-dsrc"></pre>
+        <pre class="p2-term" id="p2-dcmd"></pre>
+      </div>
+      <div>
+        <div class="p2-lbl" style="margin-bottom:6px">Qui appelle qui ?</div>
+        <div class="p2-flux" id="p2-flux"></div>
+        <div class="p2-lbl" style="margin:8px 0 4px">Le sommet de la pile</div>
+        <div class="p2-pile" id="p2-pile"></div>
+        <div class="p2-reg" id="p2-reg"></div>
+      </div>
+    </div>
+    <div id="p2-seq5"></div>
+    <div class="p2-msg p2-neu" id="p2-dmsg" aria-live="polite"></div>
+    <pre class="p2-term" id="p2-dgdb"></pre>
+  </div>
+  <div class="cle">
+    <div><b>_start</b>Le point d'entrée : la première instruction exécutée. ld le cherche par défaut. Avec gcc, il est fourni par crt1.o (bibliothèque C).</div>
+    <div><b>main</b>Une convention de la bibliothèque C : c'est le code de démarrage (crt1.o) qui appelle main avec <span class="mono">call</span>.</div>
+    <div><b>ret</b>Dépile le mot au sommet de la pile et saute à cette adresse. Il faut donc qu'une adresse de retour y ait été empilée par un <span class="mono">call</span>.</div>
+  </div>
+  <details class="carte"><summary class="p2-lbl">Et si on mélange ? (sorties réelles)</summary><pre class="p2-term" id="p2-mix"></pre></details>
+</section>
+
+<section class="panneau" id="p-inspecter">
+  <h2 class="titre">Inspecter un exécutable : file, readelf, size, hexdump</h2>
+  <p class="chapeau">On examine un petit programme d'exemple, <span class="mono">salut</span>. Cliquez sur une commande, puis sur une ligne de sa sortie pour l'explication. Le dernier bouton relie <span class="mono">readelf -S</span> et <span class="mono">hexdump -C</span>.</p>
+  <div class="carte">
+    <div class="p2-deux">
+      <div><div class="p2-lbl" style="margin-bottom:6px">salut.s</div><pre class="p2-code" id="p2-isrc"></pre></div>
+      <div><div class="p2-lbl" style="margin-bottom:6px">Fabrication (sans gcc)</div><pre class="p2-term"><span class="p">$</span> as --32 salut.s -o salut.o
+<span class="p">$</span> ld -m elf_i386 salut.o -o salut
+<span class="p">$</span> wc -c salut
+8696 salut</pre></div>
+    </div>
+    <div class="p2-tog" id="p2-icmds" style="margin-top:12px"></div>
+    <div id="p2-iview"></div>
+    <div class="p2-msg p2-neu" id="p2-imsg" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="panneau" id="p-quiz">
+  <h2 class="titre">Quiz de la partie 2</h2>
+  <p class="chapeau">Une réponse par question. L'explication s'affiche tout de suite.</p>
+  <div class="carte"><div id="p2-quiz"></div><div class="p2-msg p2-neu" id="p2-sc"></div></div>
+</section>
+
+</div>
+<script>
+(function () {
+  var PAGE_ID = "cm2-p2";
+  "use strict";
+  function E(id) { return document.getElementById(id); }
+  function all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  var timers = [];
+  function later(f, ms) { timers.push(setTimeout(f, ms)); }
+  function stopAll() { timers.forEach(clearTimeout); timers = []; SEQS.forEach(function (s) { s.pause(); }); }
+  function pop(el, cls) { if (!el) return; cls = cls || 'pop'; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+
+  /* ---- hauteur pour la page parente ---- */
+  function signaleHauteur() {
+    var h = Math.ceil(document.body.getBoundingClientRect().height + parseFloat(getComputedStyle(document.body).marginTop) + parseFloat(getComputedStyle(document.body).marginBottom)); if (!h || h < 20) return;
+    try { parent.postMessage({ type: 'anim-height', id: PAGE_ID, h: h }, '*'); } catch (e) {}
+  }
+  try { new ResizeObserver(signaleHauteur).observe(document.body); } catch (e) { setInterval(signaleHauteur, 800); }
+  window.addEventListener('load', signaleHauteur);
+
+  /* ---- thème : suit le site (ou le système si la page est seule) ---- */
+  function appliqueTheme() {
+    var sombre = false;
+    try {
+      if (parent !== window && parent.document.body) sombre = parent.document.body.getAttribute('data-md-color-scheme') === 'slate';
+      else sombre = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    } catch (e) { sombre = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); }
+    document.documentElement.classList.toggle('sombre', sombre);
+  }
+  appliqueTheme();
+  try {
+    if (parent !== window) new MutationObserver(appliqueTheme).observe(parent.document.body, { attributes: true, attributeFilter: ['data-md-color-scheme'] });
+    else window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', appliqueTheme);
+  } catch (e) {}
+
+  /* ---- séquences animées : automatique ou pas à pas ---- */
+  var SEQS = [];
+  /* box : conteneur des boutons ; build() renvoie [{f: fonction, d: durée en ms}] */
+  function Seq(box, build, opts) {
+    opts = opts || {};
+    var steps = [], i = 0, tm = null, self = this;
+    box.classList.add('seq');
+    box.innerHTML = '<button type="button" class="act" data-r="auto">' + (opts.auto || '▶ Animer') + '</button>' +
+      '<button type="button" class="act sec" data-r="pas">Étape suivante ▸</button>' +
+      '<button type="button" data-r="raz" title="Recommencer">↺ Recommencer</button>' +
+      '<span class="etat"><span class="seq-dots"></span> <span class="txt"></span></span>';
+    var bA = box.querySelector('[data-r=auto]'), bP = box.querySelector('[data-r=pas]'), bR = box.querySelector('[data-r=raz]');
+    var dots = box.querySelector('.seq-dots'), txt = box.querySelector('.txt');
+    function etat() {
+      dots.innerHTML = steps.map(function (s, k) { return '<i class="' + (k < i ? 'on' : '') + '"></i>'; }).join('');
+      txt.textContent = steps.length ? (i === 0 ? 'prêt' : 'étape ' + i + ' / ' + steps.length) : '';
+      bP.disabled = steps.length > 0 && i >= steps.length && !tm;
+      bA.textContent = tm ? '⏸ Pause' : (opts.auto || '▶ Animer');
+    }
+    function prepare() { steps = build() || []; i = 0; if (opts.init) opts.init(); }
+    function un() { if (i < steps.length) { steps[i].f(); i++; } etat(); signaleHauteur(); }
+    this.pause = function () { if (tm) { clearTimeout(tm); tm = null; } etat(); };
+    this.reset = function () { self.pause(); prepare(); etat(); };
+    function boucle() {
+      if (i >= steps.length) { tm = null; etat(); return; }
+      var d = steps[i].d || 1200; un();
+      tm = setTimeout(boucle, d);
+      etat();
+    }
+    bA.addEventListener('click', function () {
+      if (tm) { self.pause(); return; }
+      SEQS.forEach(function (s) { if (s !== self) s.pause(); });
+      if (!steps.length || i >= steps.length) prepare();
+      tm = setTimeout(boucle, 30); etat();
+    });
+    bP.addEventListener('click', function () { self.pause(); if (!steps.length || i >= steps.length) { prepare(); } un(); });
+    bR.addEventListener('click', function () { self.reset(); });
+    this.box = box;
+    SEQS.push(this);
+    prepare(); etat();
+  }
+
+  /* ---- onglets accessibles (flèches, Début/Fin) + ouverture par #hash ---- */
+  var onglets = all('.onglets [role=tab]');
+  onglets.forEach(function (b, k) { var n = b.querySelector('.n'); if (n && !n.textContent) n.textContent = k + 1; b.setAttribute('aria-controls', 'p-' + b.dataset.p); b.id = 't-' + b.dataset.p; });
+  all('.panneau').forEach(function (p) { p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', 't-' + p.id.slice(2)); });
+  var surOuverture = [];
+  function ouvrir(b, focus, noHash) {
+    stopAll();
+    onglets.forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); x.tabIndex = x === b ? 0 : -1; });
+    all('.panneau').forEach(function (p) { p.classList.toggle('actif', p.id === 'p-' + b.dataset.p); });
+    if (!noHash) { try { history.replaceState(null, '', '#' + b.dataset.p); } catch (e) {} }
+    if (focus) b.focus();
+    surOuverture.forEach(function (f) { f(b.dataset.p); });
+    signaleHauteur();
+  }
+  onglets.forEach(function (b, k) {
+    b.addEventListener('click', function () { ouvrir(b); });
+    b.addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0, cible = null;
+      if (d) cible = onglets[(k + d + onglets.length) % onglets.length];
+      if (e.key === 'Home') cible = onglets[0];
+      if (e.key === 'End') cible = onglets[onglets.length - 1];
+      if (cible) { e.preventDefault(); ouvrir(cible, true); }
+    });
+  });
+  function ouvrirHash() {
+    var h = location.hash.slice(1), c = onglets.filter(function (b) { return b.dataset.p === h; })[0];
+    ouvrir(c || onglets[0], false, !c);
+  }
+  window.addEventListener('hashchange', ouvrirHash);
+
+  /* ---- quiz commun ---- */
+  function Quiz(zone, scoreEl, Q, nomPartie) {
+    var rep = {};
+    function score() {
+      var n = 0, k = 0; for (var x in rep) { k++; if (rep[x]) n++; }
+      scoreEl.textContent = k ? ('Score : ' + n + ' / ' + k + (k === Q.length ? (n === Q.length ? ' — ' + nomPartie + ' est acquise.' : ' — relisez les explications en rouge, puis réessayez.') : '')) : 'Répondez aux ' + Q.length + ' questions.';
+    }
+    zone.innerHTML = Q.map(function (q, i) {
+      return '<div class="qz-q"><div class="enonce">' + (i + 1) + '. ' + esc(q[0]) + '</div><div class="opts">' +
+        q[1].map(function (o, j) { return '<button type="button" data-q="' + i + '" data-o="' + j + '">' + esc(o) + '</button>'; }).join('') +
+        '</div><div class="fb" id="' + zone.id + '-f' + i + '" aria-live="polite"></div></div>';
+    }).join('');
+    all('button', zone).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var i = +b.dataset.q, o = +b.dataset.o, q = Q[i], bon = o === q[2], f = E(zone.id + '-f' + i);
+        all('button[data-q="' + i + '"]', zone).forEach(function (x) { x.classList.remove('bon', 'faux'); });
+        b.classList.add(bon ? 'bon' : 'faux');
+        rep[i] = bon; f.style.color = bon ? 'var(--text-success)' : 'var(--text-danger)';
+        f.textContent = (bon ? 'Juste. ' : 'Pas tout à fait. ') + q[3]; score(); signaleHauteur();
+      });
+    });
+    score();
+  }
+
+  var REAL = {
+ "src_salut": "  .data\nmsg:  .asciz \"Salut\"\n\n  .bss\n  .lcomm tampon, 512\n\n  .text\n  .global _start\n  .type _start, @function\n\n_start:\n  ret",
+ "src_salut_main": "  .data\nmsg:  .asciz \"Salut\"\n\n  .bss\n  .lcomm tampon, 512\n\n  .text\n  .global main\n\nmain:\n  ret",
+ "file": "salut: ELF 32-bit LSB executable, Intel 80386, version 1 (SYSV), statically linked, not stripped",
+ "readelf_h": "ELF Header:\n  Magic:   7f 45 4c 46 01 01 01 00 00 00 00 00 00 00 00 00 \n  Class:                             ELF32\n  Data:                              2's complement, little endian\n  Version:                           1 (current)\n  OS/ABI:                            UNIX - System V\n  ABI Version:                       0\n  Type:                              EXEC (Executable file)\n  Machine:                           Intel 80386\n  Version:                           0x1\n  Entry point address:               0x8049000\n  Start of program headers:          52 (bytes into file)\n  Start of section headers:          8416 (bytes into file)\n  Flags:                             0x0\n  Size of this header:               52 (bytes)\n  Size of program headers:           32 (bytes)\n  Number of program headers:         3\n  Size of section headers:           40 (bytes)\n  Number of section headers:         7\n  Section header string table index: 6",
+ "readelf_S": "There are 7 section headers, starting at offset 0x20e0:\n\nSection Headers:\n  [Nr] Name              Type            Addr     Off    Size   ES Flg Lk Inf Al\n  [ 0]                   NULL            00000000 000000 000000 00      0   0  0\n  [ 1] .text             PROGBITS        08049000 001000 000001 00  AX  0   0  1\n  [ 2] .data             PROGBITS        0804a000 002000 000006 00  WA  0   0  1\n  [ 3] .bss              NOBITS          0804a008 002006 000200 00  WA  0   0  8\n  [ 4] .symtab           SYMTAB          00000000 002008 000080 10      5   4  4\n  [ 5] .strtab           STRTAB          00000000 002088 00002c 00      0   0  1\n  [ 6] .shstrtab         STRTAB          00000000 0020b4 00002c 00      0   0  1\nKey to Flags:\n  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),\n  L (link order), O (extra OS processing required), G (group), T (TLS),\n  C (compressed), x (unknown), o (OS specific), E (exclude),\n  D (mbind), p (processor specific)",
+ "size": "   text\t   data\t    bss\t    dec\t    hex\tfilename\n      1\t      6\t    512\t    519\t    207\tsalut",
+ "hexdump": "00000000  7f 45 4c 46 01 01 01 00  00 00 00 00 00 00 00 00  |.ELF............|\n00000010  02 00 03 00 01 00 00 00  00 90 04 08 34 00 00 00  |............4...|\n00000020  e0 20 00 00 00 00 00 00  34 00 20 00 03 00 28 00  |. ......4. ...(.|\n00000030  07 00 06 00 01 00 00 00  00 00 00 00 00 80 04 08  |................|\n00000040  00 80 04 08 94 00 00 00  94 00 00 00 04 00 00 00  |................|\n00000050  00 10 00 00 01 00 00 00  00 10 00 00 00 90 04 08  |................|\n00000060  00 90 04 08 01 00 00 00  01 00 00 00 05 00 00 00  |................|\n00000070  00 10 00 00 01 00 00 00  00 20 00 00 00 a0 04 08  |......... ......|\n00000080  00 a0 04 08 06 00 00 00  08 02 00 00 06 00 00 00  |................|\n00000090  00 10 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n000000a0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n*\n00001000  c3 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n00001010  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n*\n00002000  53 61 6c 75 74 00 00 00  00 00 00 00 00 00 00 00  |Salut...........|\n00002010  00 00 00 00 00 00 00 00  01 00 00 00 00 00 00 00  |................|\n00002020  00 00 00 00 04 00 f1 ff  09 00 00 00 00 a0 04 08  |................|\n00002030  00 00 00 00 00 00 02 00  0d 00 00 00 08 a0 04 08  |................|\n00002040  00 02 00 00 01 00 03 00  19 00 00 00 00 90 04 08  |................|\n00002050  00 00 00 00 12 00 01 00  14 00 00 00 08 a0 04 08  |................|\n00002060  00 00 00 00 10 00 03 00  20 00 00 00 06 a0 04 08  |........ .......|\n00002070  00 00 00 00 10 00 02 00  27 00 00 00 08 a2 04 08  |........'.......|\n00002080  00 00 00 00 10 00 03 00  00 73 61 6c 75 74 2e 6f  |.........salut.o|\n00002090  00 6d 73 67 00 74 61 6d  70 6f 6e 00 5f 5f 62 73  |.msg.tampon.__bs|\n000020a0  73 5f 73 74 61 72 74 00  5f 65 64 61 74 61 00 5f  |s_start._edata._|\n000020b0  65 6e 64 00 00 2e 73 79  6d 74 61 62 00 2e 73 74  |end...symtab..st|\n000020c0  72 74 61 62 00 2e 73 68  73 74 72 74 61 62 00 2e  |rtab..shstrtab..|\n000020d0  74 65 78 74 00 2e 64 61  74 61 00 2e 62 73 73 00  |text..data..bss.|\n000020e0  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  |................|\n*\n00002100  00 00 00 00 00 00 00 00  1b 00 00 00 01 00 00 00  |................|\n00002110  06 00 00 00 00 90 04 08  00 10 00 00 01 00 00 00  |................|\n00002120  00 00 00 00 00 00 00 00  01 00 00 00 00 00 00 00  |................|\n00002130  21 00 00 00 01 00 00 00  03 00 00 00 00 a0 04 08  |!...............|\n00002140  00 20 00 00 06 00 00 00  00 00 00 00 00 00 00 00  |. ..............|\n00002150  01 00 00 00 00 00 00 00  27 00 00 00 08 00 00 00  |........'.......|\n00002160  03 00 00 00 08 a0 04 08  06 20 00 00 00 02 00 00  |......... ......|\n00002170  00 00 00 00 00 00 00 00  08 00 00 00 00 00 00 00  |................|\n00002180  01 00 00 00 02 00 00 00  00 00 00 00 00 00 00 00  |................|\n00002190  08 20 00 00 80 00 00 00  05 00 00 00 04 00 00 00  |. ..............|\n000021a0  04 00 00 00 10 00 00 00  09 00 00 00 03 00 00 00  |................|\n000021b0  00 00 00 00 00 00 00 00  88 20 00 00 2c 00 00 00  |......... ..,...|\n000021c0  00 00 00 00 00 00 00 00  01 00 00 00 00 00 00 00  |................|\n000021d0  11 00 00 00 03 00 00 00  00 00 00 00 00 00 00 00  |................|\n000021e0  b4 20 00 00 2c 00 00 00  00 00 00 00 00 00 00 00  |. ..,...........|\n000021f0  01 00 00 00 00 00 00 00                           |........|\n000021f8",
+ "wc": "8696 salut",
+ "gcc_start": "/usr/bin/ld: /tmp/ccIBZaUX.o: in function `_start':\n(.text+0x0): multiple definition of `_start'; /usr/lib/gcc/x86_64-linux-gnu/13/../../../../lib32/crt1.o:(.text+0x0): first defined here\n/usr/bin/ld: /usr/lib/gcc/x86_64-linux-gnu/13/../../../../lib32/crt1.o: in function `_start':\n(.text+0x2e): undefined reference to `main'\ncollect2: error: ld returned 1 exit status",
+ "ld_main": "ld: warning: cannot find entry symbol _start; defaulting to 08049000",
+ "gdb_ld": "Reading symbols from ./salut...\n(No debugging symbols found in ./salut)\n(gdb) Breakpoint 1 at 0x8049000\n(gdb) Starting program: /home/etudiant/salut \n\nBreakpoint 1, 0x08049000 in _start ()\n(gdb) 0xffff9630:\t0x00000001\t0xffff9b1d\n(gdb) 0x00000001 in ?? ()\n(gdb) eip            0x1                 0x1\n(gdb) Continuing.\n\nProgram received signal SIGSEGV, Segmentation fault.\n0x00000001 in ?? ()\n(gdb) A debugging session is active.\n\n\tInferior 1 [process 3320] will be killed.\n\nQuit anyway? (y or n) [answered Y; input not from terminal]",
+ "gdb_gcc": "Reading symbols from ./salut_main...\n(gdb) Breakpoint 1 at 0x8049156: file salut_main.s, line 11.\n(gdb) Starting program: /home/etudiant/salut_main \n\nBreakpoint 1, main () at salut_main.s:11\n11\t  ret\n(gdb) 0xffff957c:\t0xf7da0c75\t0x00000001\n(gdb) eax            0x804906d           134516845\n(gdb) 0xf7da0c75 in ?? () from /lib32/libc.so.6\n(gdb) eip            0xf7da0c75          0xf7da0c75\n(gdb) Continuing.\n[Inferior 1 (process 3330) exited with code 0155]\n(gdb) ",
+ "rc_ld": "139\nSegmentation fault",
+ "rc_gcc": "109",
+ "gdb_ld_p": [
+  "Reading symbols from ./salut...\n(No debugging symbols found in ./salut)",
+  [
+   [
+    "break _start",
+    "Breakpoint 1 at 0x8049000"
+   ],
+   [
+    "run",
+    "Starting program: /home/etudiant/salut \n\nBreakpoint 1, 0x08049000 in _start ()"
+   ],
+   [
+    "x/2xw $esp",
+    "0xffff9630:\t0x00000001\t0xffff9b1d"
+   ],
+   [
+    "stepi",
+    "0x00000001 in ?? ()"
+   ],
+   [
+    "info registers eip",
+    "eip            0x1                 0x1"
+   ],
+   [
+    "continue",
+    "Continuing.\n\nProgram received signal SIGSEGV, Segmentation fault.\n0x00000001 in ?? ()"
+   ]
+  ]
+ ],
+ "gdb_gcc_p": [
+  "Reading symbols from ./salut_main...",
+  [
+   [
+    "break main",
+    "Breakpoint 1 at 0x8049156: file salut_main.s, line 11."
+   ],
+   [
+    "run",
+    "Starting program: /home/etudiant/salut_main \n\nBreakpoint 1, main () at salut_main.s:11\n11\t  ret"
+   ],
+   [
+    "x/2xw $esp",
+    "0xffff957c:\t0xf7da0c75\t0x00000001"
+   ],
+   [
+    "info registers eax",
+    "eax            0x804906d           134516845"
+   ],
+   [
+    "stepi",
+    "0xf7da0c75 in ?? () from /lib32/libc.so.6"
+   ],
+   [
+    "info registers eip",
+    "eip            0xf7da0c75          0xf7da0c75"
+   ],
+   [
+    "continue",
+    "Continuing.\n[Inferior 1 (process 3330) exited with code 0155]"
+   ]
+  ]
+ ]
+};
+
+  function hl(s) { return esc(s).replace(/&lt;mark&gt;/g, '<span class="p2-hl">').replace(/&lt;\/mark&gt;/g, '</span>'); }
+
+  /* ================= 1. CHAÎNE DE COMPILATION ================= */
+  var ST = [
+    { f: 'prog.c', t: 'source C', o: 'écrit par vous, dans un éditeur', ty: 'texte', fi: 'C source, ASCII text', cmd: 'le fichier de départ',
+      c: '#define N 5\nint x = N;\nint t[100];\nint main(void) {\n    return x;\n}',
+      m: 'Le point de départ : un fichier texte écrit en C. Le processeur ne sait pas l’exécuter : il faut le traduire.' },
+    { f: 'prog.i', t: 'préprocesseur', o: 'outil : préprocesseur (cpp)', ty: 'texte', fi: 'C source, ASCII text', cmd: '$ gcc -E prog.c -o prog.i',
+      c: '# 1 "prog.c"          (extrait)\n\nint x = <mark>5</mark>;\nint t[100];\nint main(void) {\n    return x;\n}',
+      m: 'Le préprocesseur traite les lignes qui commencent par # : il remplace N par 5, recopie les #include, supprime les commentaires. Le résultat est encore du C.' },
+    { f: 'prog.s', t: 'compilateur', o: 'outil : compilateur (cc1)', ty: 'texte', fi: 'assembler source, ASCII text', cmd: '$ gcc -m32 -S prog.c        (produit prog.s)',
+      c: '    .data              # (extrait simplifié)\n<mark>x:</mark>  .long 5\n    .bss\n<mark>t:</mark>  .zero 400\n    .text\n<mark>main:</mark>\n    pushl %ebp\n    movl  %esp, %ebp\n    movl  x, %eax\n    popl  %ebp\n    ret',
+      m: 'Le compilateur traduit le C en assembleur x86. C’est encore du texte lisible : chaque ligne correspond à une instruction simple du processeur. Remarquez les sections .data, .bss et .text.' },
+    { f: 'prog.o', t: 'assembleur', o: 'outil : assembleur (as)', ty: 'binaire ELF', fi: 'ELF 32-bit LSB relocatable, Intel 80386, version 1 (SYSV), not stripped', cmd: '$ gcc -m32 -c prog.c        (produit prog.o)',
+      c: 'main:  55                 push %ebp\n       89 e5              mov  %esp,%ebp\n       a1 <mark>00 00 00 00</mark>     mov  x,%eax     ← adresse de x ?\n       5d                 pop  %ebp\n       c3                 ret',
+      m: 'Ce n’est plus du texte. L’outil assembleur (as) traduit chaque instruction en code machine (des octets) et range le tout dans un fichier au format ELF. L’adresse de x n’est pas encore connue : elle est laissée à 00 00 00 00, comme un « voir page ?? » dans un livre pas encore mis en page.' },
+    { f: 'prog', t: 'édition de liens', o: 'outil : éditeur de liens (ld)', ty: 'binaire ELF', fi: 'ELF 32-bit LSB executable, Intel 80386, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux.so.2, …, not stripped', cmd: '$ gcc -m32 prog.o -o prog   (puis ./prog)',
+      c: '8049156:  55                 push %ebp\n8049157:  89 e5              mov  %esp,%ebp\n8049159:  a1 <mark>0c c0 04 08</mark>     mov  0x804c00c,%eax\n804915e:  5d                 pop  %ebp\n804915f:  c3                 ret',
+      m: 'L’éditeur de liens (ld) rassemble les .o et les bibliothèques, puis place chaque élément à une adresse définitive. x est à 0x0804C00C, et cette adresse est écrite 0c c0 04 08 dans le code : en little-endian, comme en partie 1 ! Tous les « ?? » sont remplis. Le résultat est un exécutable, lui aussi au format ELF.' }
+  ];
+  var cur = 0;
+  function pipe() {
+    var h = '', main = E('p2-main').checked;
+    ST.forEach(function (s, i) {
+      if (i) h += '<span style="color:var(--text-secondary)">→</span>';
+      h += '<button type="button" class="p2-chip' + (i === cur ? ' p2-act' : '') + (main && i < 2 ? ' p2-dim' : '') + '" data-i="' + i + '" aria-pressed="' + (i === cur) + '"><b style="font-family:var(--font-mono)">' + s.f + '</b><small>' + s.t + '</small><span class="p2-badge ' + (s.ty === 'texte' ? 'p2-txt' : 'p2-bin') + '">' + s.ty + '</span></button>';
+    });
+    E('p2-pipe').innerHTML = h;
+    all('#p2-pipe .p2-chip').forEach(function (c) { c.addEventListener('click', function () { seqCh.pause(); cur = +c.dataset.i; pipe(); }); });
+    var s = ST[cur];
+    E('p2-cmd').textContent = s.cmd;
+    E('p2-outil').textContent = s.o;
+    E('p2-type').textContent = '$ file ' + s.f + '  →  ' + s.fi;
+    E('p2-file').innerHTML = hl(s.c);
+    E('p2-m0').textContent = (cur + 1) + '/5 · ' + s.m + (main && cur < 2 ? ' (Étape sautée : votre programme est déjà écrit en assembleur.)' : '') + (main && cur === 2 ? ' Ici, c’est vous qui avez écrit le .s, sans passer par le C. gcc saute alors le préprocesseur et le compilateur : gcc -m32 prog.s -o prog.' : '');
+  }
+  var seqCh = new Seq(E('p2-seq0'), function () {
+    var d = E('p2-main').checked ? 2 : 0, s = [];
+    for (var i = d; i < ST.length; i++) (function (i) { s.push({ d: 3800, f: function () { cur = i; pipe(); } }); })(i);
+    return s;
+  }, { auto: '▶ Animer toute la chaîne' });
+  E('p2-main').addEventListener('change', function () { seqCh.reset(); if (E('p2-main').checked && cur < 2) cur = 2; pipe(); });
+
+  /* ================= 2. DISPOSITION MÉMOIRE ================= */
+  var SEG = [
+    { k: 'pile', n: 'Pile (stack)', a: '0xFFFF95D4', d: 'Les variables locales des fonctions et les adresses de retour. Elle grandit vers les adresses basses à chaque appel de fonction, et rétrécit au retour.' },
+    { k: 'libre', n: 'espace libre', a: '', d: 'De la place libre : la pile descend dedans, le tas monte dedans.' },
+    { k: 'tas', n: 'Tas (heap)', a: '0x0804D1A0', d: 'La mémoire demandée pendant l’exécution avec malloc. Il grandit vers les adresses hautes.' },
+    { k: 'bss', n: '.bss', a: '0x0804C024', d: 'Les variables globales non initialisées. Elles valent 0 au démarrage. Elles n’occupent pas de place dans le fichier : seule leur taille y est notée.' },
+    { k: 'data', n: '.data', a: '0x0804C018', d: 'Les variables globales initialisées (int x = 5;). Leurs valeurs sont copiées depuis le fichier au lancement. Lecture et écriture.' },
+    { k: 'rodata', n: '.rodata', a: '0x0804A008', d: 'Les constantes, comme les chaînes "Bonjour". Lecture seule : y écrire fait planter le programme.' },
+    { k: 'text', n: '.text (code)', a: '0x08049186', d: 'Les instructions du programme (le code machine de main…). Lecture seule.' }
+  ];
+  var DECL = [['int main(void) { … }', 'text'], ['"Bonjour"   (chaîne constante)', 'rodata'], ['int g_init = 5;   (globale)', 'data'], ['int g_zero;       (globale)', 'bss'], ['p = malloc(16);', 'tas'], ['int locale = 1;   (dans main)', 'pile']];
+  var pileN = 0, tasN = 0, selK = null;
+  function segOf(k) { return SEG.filter(function (x) { return x.k === k; })[0]; }
+  function mem() {
+    var h = '', pileH = 46 + pileN * 22, tasH = 46 + tasN * 22, libre = Math.max(34, 190 - pileN * 22 - tasN * 22);
+    SEG.forEach(function (s) {
+      var hh = s.k === 'pile' ? pileH : s.k === 'tas' ? tasH : s.k === 'libre' ? libre : 40;
+      var st = s.k === 'libre' ? 'border-style:dashed;background:transparent;justify-content:center;color:var(--text-secondary)' : (selK === s.k ? 'background:var(--bg-accent);border-color:var(--border-accent);color:var(--text-accent)' : 'background:var(--fond)');
+      h += '<div class="p2-seg" data-k="' + s.k + '" role="button" tabindex="0" style="height:' + hh + 'px;' + st + '"><span>' + s.n + (s.k === 'pile' ? ' ↓' : s.k === 'tas' ? ' ↑' : '') + (s.k === 'pile' && pileN ? ' · ' + pileN + ' bloc' + (pileN > 1 ? 's' : '') : '') + (s.k === 'tas' && tasN ? ' · ' + tasN + ' bloc' + (tasN > 1 ? 's' : '') : '') + '</span><small>' + s.a + '</small></div>';
+    });
+    E('p2-mem').innerHTML = h;
+    all('#p2-mem .p2-seg').forEach(function (e) {
+      function go() { var k = e.dataset.k; selK = k; mem(); declBtns(); E('p2-m1').textContent = segOf(k).n + ' : ' + segOf(k).d; }
+      e.addEventListener('click', go);
+      e.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
+    });
+  }
+  function declBtns() {
+    E('p2-decl').innerHTML = DECL.map(function (d, i) { return '<button type="button" data-d="' + i + '"' + (selK === d[1] ? ' class="p2-on"' : '') + '>' + esc(d[0]) + '</button>'; }).join('');
+    all('#p2-decl button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var d = DECL[+b.dataset.d], s = segOf(d[1]);
+        selK = d[1]; mem(); declBtns();
+        E('p2-m1').textContent = d[0].replace(/\s+\(.*\)$/, '') + '  →  ' + s.n + (s.a ? ' (vers ' + s.a + ')' : '') + '. ' + s.d;
+      });
+    });
+  }
+  E('p2-call').addEventListener('click', function () { if (pileN < 4) { pileN++; selK = 'pile'; mem(); declBtns(); E('p2-m1').textContent = 'Appel de fonction : un nouveau bloc (adresse de retour, variables locales) est empilé. La pile descend vers les adresses basses.'; } else E('p2-m1').textContent = 'Assez d’appels pour l’exemple ! Faites « Retour de fonction ».'; });
+  E('p2-ret').addEventListener('click', function () { if (pileN > 0) { pileN--; selK = 'pile'; mem(); declBtns(); E('p2-m1').textContent = 'Retour de fonction (ret) : le bloc du haut est dépilé, ses variables locales disparaissent. La pile remonte.'; } else E('p2-m1').textContent = 'Aucune fonction appelée : rien à dépiler.'; });
+  E('p2-mal').addEventListener('click', function () { if (tasN < 4) { tasN++; selK = 'tas'; mem(); declBtns(); E('p2-m1').textContent = 'malloc : le programme réserve de la mémoire dans le tas, qui monte vers les adresses hautes.'; } else E('p2-m1').textContent = 'Assez de malloc pour l’exemple ! Faites « free ».'; });
+  E('p2-free').addEventListener('click', function () { if (tasN > 0) { tasN--; selK = 'tas'; mem(); declBtns(); E('p2-m1').textContent = 'free : la zone réservée est rendue. Oublier free, c’est une « fuite de mémoire ».'; } else E('p2-m1').textContent = 'Rien à libérer.'; });
+  E('p2-raz').addEventListener('click', function () { pileN = 0; tasN = 0; selK = null; mem(); declBtns(); E('p2-m1').textContent = 'Pile et tas remis à leur taille de départ.'; });
+
+  /* ================= 3. ELF ================= */
+  var ASM = [{ s: 'data', l: ['    .data', 'x:  .long 5'] }, { s: 'bss', l: ['    .bss', 't:  .zero 400'] }, { s: 'text', l: ['    .text', 'main:', '    pushl %ebp', '    movl  %esp, %ebp', '    movl  x, %eax', '    popl  %ebp', '    ret'] }];
+  var SEC = {
+    text: { n: '.text', fic: 'oui (le code machine)', m: '.text contient les instructions (ici main). Lecture seule. Un programme assembleur doit contenir au moins cette section.', r: '[13] .text    PROGBITS  08049040  taille 0x120' },
+    rodata: { n: '.rodata', fic: 'oui', m: '.rodata contient les constantes en lecture seule (chaînes de caractères…). Notre prog.c n’en a pas, mais gcc en ajoute une petite.', r: '[15] .rodata  PROGBITS  0804a000  taille 0x8' },
+    data: { n: '.data', fic: 'oui (les valeurs initiales)', m: '.data contient les variables globales initialisées : ici x = 5. La valeur 5 est écrite dans le fichier, puis copiée en mémoire au lancement.', r: '[23] .data    PROGBITS  0804c004  taille 0xc' },
+    bss: { n: '.bss', fic: 'non : seulement sa taille', m: '.bss contient les variables globales non initialisées : ici t[100], soit 400 octets. Inutile de stocker 400 zéros dans le fichier : on note seulement la taille (type NOBITS). La mémoire est réservée et mise à 0 au lancement.', r: '[24] .bss     NOBITS    0804c020  taille 0x1b0' }
+  };
+  var selS = 'data';
+  function elf() {
+    var h = '';
+    ASM.forEach(function (b) { b.l.forEach(function (l) { h += '<span data-s="' + b.s + '" style="display:block;cursor:pointer;' + (b.s === selS ? 'background:var(--bg-accent);color:var(--text-accent)' : '') + '">' + esc(l) + '</span>'; }); });
+    E('p2-asm').innerHTML = h;
+    var e = '<div class="p2-seg" style="height:34px;background:var(--bg-neutral);cursor:default"><span>en-tête ELF</span><small>ELF32, little endian</small></div>';
+    ['text', 'rodata', 'data', 'bss'].forEach(function (k) {
+      var on = k === selS;
+      e += '<div class="p2-seg" role="button" tabindex="0" data-s="' + k + '" style="height:' + (k === 'text' ? 46 : 34) + 'px;' + (k === 'bss' ? 'border-style:dashed;' : '') + (on ? 'background:var(--bg-accent);border-color:var(--border-accent);color:var(--text-accent)' : 'background:var(--fond)') + '"><span>' + SEC[k].n + '</span><small>' + (k === 'bss' ? 'taille seule' : '') + '</small></div>';
+    });
+    E('p2-elf').innerHTML = e + '<div class="p2-lbl" style="margin-top:6px">$ file prog → ELF 32-bit LSB executable, Intel 80386, …</div>';
+    all('#p2-asm [data-s], #p2-elf [data-s]').forEach(function (x) {
+      x.addEventListener('click', function () { selS = x.dataset.s; elf(); });
+      x.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); selS = x.dataset.s; elf(); } });
+    });
+    var s = SEC[selS];
+    E('p2-m2').textContent = s.m + ' Stockée dans le fichier : ' + s.fic + '. Vue par readelf -S : ' + s.r + '.';
+  }
+  var MAG = [['7f', 'Un octet spécial, qui ne correspond à aucun caractère imprimable : il marque le début d’un fichier ELF.'], ['45', '0x45 = 69 = code ASCII de « E ».'], ['4c', '0x4C = 76 = code ASCII de « L ».'], ['46', '0x46 = 70 = code ASCII de « F ». Les 4 premiers octets d’un fichier ELF sont donc toujours 7f « E » « L » « F » : c’est sa signature.'], ['01', 'Classe : 01 = fichier 32 bits (02 = 64 bits).'], ['01', 'Ordre des octets : 01 = little-endian (02 = big-endian). Le boutisme de la partie 1 est écrit dans le fichier !'], ['01', 'Version du format ELF : 1.']];
+  function magic(sel) {
+    E('p2-magic').innerHTML = MAG.map(function (m, i) { return '<button type="button" class="p2-byte' + (i === sel ? ' p2-act' : '') + '" data-m="' + i + '">' + m[0] + '</button>'; }).join('') + '<span class="p2-lbl" style="align-self:center;margin-left:6px">… puis le reste de l’en-tête et les sections</span>';
+    all('#p2-magic button').forEach(function (b) { b.addEventListener('click', function () { magic(+b.dataset.m); E('p2-magic').querySelector('[data-m="' + b.dataset.m + '"]').focus(); }); });
+    E('p2-mg').textContent = sel === undefined ? 'En ASCII, les octets 45 4c 46 s’affichent « ELF ». Cliquez sur chaque octet.' : 'Octet ' + (sel + 1) + ' : ' + MAG[sel][1];
+  }
+
+  /* ================= 4. LIRE UNE LIGNE ================= */
+  var COL = { lab: ['étiquette', 'var(--bg-accent)', 'var(--text-accent)'], dir: ['directive', 'var(--bg-success)', 'var(--text-success)'], ins: ['instruction', 'var(--bg-warning)', 'var(--text-warning)'], arg: ['attributs / opérandes', 'var(--bg-neutral)', 'var(--text-primary)'], com: ['commentaire', 'transparent', 'var(--text-secondary)'] };
+  var EXL = ['x:  .long 5      # variable globale', 'main:  movl x, %eax   # charge x dans eax', '.data', 'msg: .asciz "Bonjour" ; len = 7', '/* zone de code */ .text', 'tab: .int 10, 20, 30'];
+  function piece(k, t) { var c = COL[k]; return '<span class="p2-pc" style="background:' + c[1] + ';color:' + c[2] + (k === 'com' ? ';font-style:italic' : '') + '">' + esc(t) + '</span>'; }
+  function parseDecl(d, out, expl) {
+    d = d.trim(); if (!d) return;
+    var m = d.match(/^([A-Za-z_.$][\w.$]*)\s*:\s*(.*)$/);
+    if (m) { out.push(piece('lab', m[1] + ':')); expl.push('« ' + m[1] + ': » est une étiquette : un nom donné à l’adresse de ce qui suit.'); d = m[2]; }
+    if (!d) return;
+    var m2 = d.match(/^(\S+)\s*(.*)$/), mot = m2[1], reste = m2[2];
+    if (/^[A-Za-z_.$][\w.$]*$/.test(mot) && /^=/.test(reste)) { out.push(piece('lab', mot)); out.push(piece('arg', reste)); expl.push('« ' + mot + ' = … » définit un symbole égal à une expression, calculée à l’assemblage.'); return; }
+    if (mot[0] === '.') { out.push(piece('dir', mot)); expl.push('« ' + mot + ' » commence par un point : c’est une directive, une consigne pour l’assembleur (pas une instruction du processeur).'); if (reste) { out.push(piece('arg', reste)); expl.push('« ' + reste + ' » : les attributs de la directive.'); } }
+    else { out.push(piece('ins', mot)); expl.push('« ' + mot + ' » n’a pas de point : c’est une instruction que le processeur exécutera.'); if (reste) { out.push(piece('arg', reste)); expl.push('« ' + reste + ' » : ses opérandes.'); } }
+  }
+  function parse() {
+    var s = E('p2-line').value, out = [], expl = [], i = 0, c = '', inStr = false, decls = [], coms = 0;
+    while (i < s.length) {
+      var ch = s[i];
+      if (ch === '"') { inStr = !inStr; c += ch; i++; continue; }
+      if (!inStr && s.substr(i, 2) === '/*') { var j = s.indexOf('*/', i + 2); j = j < 0 ? s.length : j + 2; decls.push(c); c = ''; decls.push({ com: s.slice(i, j) }); i = j; continue; }
+      if (!inStr && ch === '#') { decls.push(c); c = ''; decls.push({ com: s.slice(i) }); i = s.length; break; }
+      if (!inStr && ch === ';') { decls.push(c); decls.push({ sep: true }); c = ''; i++; continue; }
+      c += ch; i++;
+    }
+    decls.push(c);
+    decls.forEach(function (d) {
+      if (typeof d === 'string') parseDecl(d, out, expl);
+      else if (d.com) { out.push(piece('com', d.com)); coms++; }
+      else if (d.sep) { out.push('<span style="color:var(--text-secondary)"> ; </span>'); expl.push('« ; » sépare deux déclarations sur la même ligne (comme un saut de ligne).'); }
+    });
+    if (coms) expl.push('Les commentaires (# jusqu’à la fin de la ligne, ou /* … */) sont ignorés par l’assembleur.');
+    E('p2-parse').innerHTML = out.join(' ') || '<span class="p2-lbl">(ligne vide)</span>';
+    E('p2-m3').textContent = expl.join(' ') || 'Écrivez une ligne d’assembleur.';
+  }
+  function exl() {
+    E('p2-ex').innerHTML = EXL.map(function (l, i) { return '<button type="button" data-l="' + i + '" style="font-family:var(--font-mono);font-size:12px">' + esc(l) + '</button>'; }).join('');
+    all('#p2-ex button').forEach(function (b) { b.addEventListener('click', function () { E('p2-line').value = EXL[+b.dataset.l]; parse(); }); });
+    E('p2-leg').innerHTML = Object.keys(COL).map(function (k) { return piece(k, COL[k][0]); }).join('');
+    E('p2-line').value = EXL[0];
+    E('p2-line').addEventListener('input', parse);
+    parse();
+  }
+
+  /* ================= 5. CONSTANTES ================= */
+  var CEX = ['0b10110101', '04657', '19351', '0x4F', '\'A\'', '010', '0b102', '0x1G'];
+  function cst() {
+    var s = E('p2-cst').value.trim(), z = E('p2-cres'), v = null, base = '', info = '', err = '', m;
+    if (!s) { z.innerHTML = '<div style="font-size:13px;color:var(--text-danger)">Entrez une constante.</div>'; return; }
+    if ((m = s.match(/^'(.)'$/))) { v = m[1].charCodeAt(0); base = 'caractère'; info = 'Un caractère entre apostrophes vaut son code ASCII.'; if (v > 127) { err = 'Caractère hors ASCII.'; } }
+    else if (/^0[bB]/.test(s)) { if (/^0[bB][01]+$/.test(s)) { v = parseInt(s.slice(2), 2); base = 'binaire (0b)'; } else err = 'Après 0b, seuls les chiffres 0 et 1 sont permis.'; }
+    else if (/^0[xX]/.test(s)) { if (/^0[xX][0-9a-fA-F]+$/.test(s)) { v = parseInt(s.slice(2), 16); base = 'hexa (0x)'; } else err = 'Après 0x, seuls 0-9 et A-F sont permis.'; }
+    else if (/^0\d*$/.test(s)) { if (/^0[0-7]*$/.test(s)) { v = parseInt(s, 8); base = 'octal (0…)'; if (s.length > 1) info = s + ' commence par 0 : il est lu en octal et vaut ' + v + ' (et non ' + parseInt(s, 10) + ').'; } else err = 'Un nombre qui commence par 0 est en octal : chiffres 0 à 7 seulement.'; }
+    else if (/^[1-9]\d*$/.test(s)) { v = parseInt(s, 10); base = 'décimal'; }
+    else err = 'Notation non reconnue. Essayez 0b…, 0…, 0x…, un nombre décimal ou \'A\'.';
+    if (err) { z.innerHTML = '<div class="p2-msg p2-ko">' + esc(err) + '</div>'; return; }
+    var cards = [['Notation', base], ['Décimal', String(v)], ['Hexadécimal', '0x' + v.toString(16).toUpperCase()], ['Binaire', '0b' + v.toString(2)]];
+    z.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">' + cards.map(function (c) { return '<div style="background:var(--fond);border:1px solid var(--border);border-radius:var(--radius);padding:10px"><div class="p2-lbl">' + c[0] + '</div><div style="font-size:15px;font-weight:600;font-family:var(--font-mono);word-break:break-word">' + esc(c[1]) + '</div></div>'; }).join('') + '</div>' + (info ? '<div class="p2-msg p2-neu">' + esc(info) + '</div>' : '');
+  }
+  function cexs() {
+    E('p2-cex').innerHTML = CEX.map(function (c, i) { return '<button type="button" data-c="' + i + '" style="font-family:var(--font-mono);font-size:12px">' + esc(c) + '</button>'; }).join('');
+    all('#p2-cex button').forEach(function (b) { b.addEventListener('click', function () { E('p2-cst').value = CEX[+b.dataset.c]; cst(); }); });
+    E('p2-cst').addEventListener('input', cst); cst();
+  }
+
+  /* ================= 6. DÉMARRAGE : _start OU main ================= */
+  function gdbPairs(k, idx) { var P = REAL[k][1]; return idx.map(function (i) { return '<span class="p">(gdb)</span> <span class="k">' + esc(P[i][0]) + '</span>\n' + esc(P[i][1]); }).join('\n'); }
+  function motsPile(k) { var x = REAL[k][1][2][1].match(/^(0x[0-9a-f]+):\s+(0x[0-9a-f]+)\s+(0x[0-9a-f]+)/); return { a: x[1], w0: x[2], w1: x[3] }; }
+  var PL = motsPile('gdb_ld_p'), PG = motsPile('gdb_gcc_p');
+  var dmode = 'gcc';
+  function adrPlus(a, n) { return '0x' + (parseInt(a, 16) + n).toString(16); }
+  function flux(etat) {
+    var B = dmode === 'gcc'
+      ? [['Linux', 'charge le programme'], ['_start', 'crt1.o (libc)'], ['main', 'votre code'], ['libc → exit', 'fin propre']]
+      : [['Linux', 'charge le programme'], ['_start', 'votre code'], ['adresse 0x1', '???']];
+    E('p2-flux').innerHTML = B.map(function (b, i) {
+      var cls = etat[i] || '';
+      return (i ? '<span class="p2-fl" aria-hidden="true">↓</span>' : '') + '<div class="p2-box ' + cls + '"><b>' + esc(b[0]) + '</b>' + esc(b[1]) + '</div>';
+    }).join('');
+  }
+  function pile(cells, espIdx, parti) {
+    var base = dmode === 'gcc' ? PG.a : PL.a;
+    E('p2-pile').innerHTML = cells.map(function (c, i) {
+      return '<div class="l"><span class="esp">' + (i === espIdx ? 'esp →' : '') + '</span><span class="a">' + adrPlus(base, 4 * i) + '</span><span class="c' + (i === espIdx ? ' top' : '') + (parti === i ? ' parti' : '') + '">' + esc(c[0]) + '</span><span class="p2-lbl">' + esc(c[1]) + '</span></div>';
+    }).join('');
+  }
+  function regs(r, chg) { E('p2-reg').innerHTML = Object.keys(r).map(function (k) { return '<div class="' + (chg === k ? 'chg' : '') + '">' + k + ' = ' + esc(r[k]) + '</div>'; }).join(''); }
+  function dterm(t) { E('p2-dgdb').innerHTML = t; E('p2-dgdb').style.display = t ? 'block' : 'none'; }
+  function dinit() {
+    var g = dmode === 'gcc';
+    E('p2-dnom').textContent = g ? 'salut_main.s' : 'salut.s';
+    E('p2-dsrc').textContent = g ? REAL.src_salut_main : REAL.src_salut;
+    E('p2-dcmd').innerHTML = g ? '<span class="p">$</span> gcc -m32 salut_main.s -g -o salut_main -no-pie -z noexecstack' : '<span class="p">$</span> as --32 salut.s -o salut.o\n<span class="p">$</span> ld -m elf_i386 salut.o -o salut';
+    flux({}); E('p2-pile').innerHTML = ''; regs({ eip: '?' });
+    E('p2-dmsg').className = 'p2-msg p2-neu';
+    E('p2-dmsg').textContent = g ? 'Le fichier ne contient que main: et ret. Pas de _start : gcc va en ajouter un. Avancez étape par étape.' : 'Le fichier commence à _start: et ne contient que ret. ld ne rajoute rien. Avancez étape par étape.';
+    dterm('');
+  }
+  var seqD = new Seq(E('p2-seq5'), function () {
+    var m = E('p2-dmsg');
+    function msg(t, k) { m.className = 'p2-msg ' + (k || 'p2-neu'); m.textContent = t; }
+    if (dmode === 'gcc') return [
+      { d: 3200, f: function () { flux({ 0: 'on', 1: 'on' }); pile([[PG.w1, 'argc = 1']], 0); regs({ eip: '_start (crt1.o)' }, 'eip'); msg('1. Linux charge le programme, prépare la pile (argc, argv…) et saute au point d’entrée _start. Ce _start n’est pas dans votre fichier : il vient de crt1.o, ajouté automatiquement par gcc.'); dterm(''); } },
+      { d: 3600, f: function () { flux({ 0: 'off', 1: 'on', 2: 'on' }); pile([[PG.w0, 'retour (libc)'], [PG.w1, 'argc = 1']], 0); regs({ eip: 'main', eax: '0x804906d' }, 'eip'); msg('2. Le code de démarrage de la libc appelle main avec call. call empile l’adresse de retour : ' + PG.w0 + ', une adresse dans la libc. On est arrêté sur ret.'); dterm(gdbPairs('gdb_gcc_p', [0, 1, 2, 3])); } },
+      { d: 3600, f: function () { flux({ 0: 'off', 1: 'off', 2: 'on', 3: 'on' }); pile([[PG.w0, 'retour (libc)'], [PG.w1, 'argc = 1']], 1, 0); regs({ eip: PG.w0, eax: '0x804906d' }, 'eip'); msg('3. ret dépile le sommet de la pile et y saute : eip = ' + PG.w0 + '. On revient dans la libc, comme prévu.', 'p2-ok'); dterm(gdbPairs('gdb_gcc_p', [4, 5])); } },
+      { d: 3600, f: function () { flux({ 0: 'off', 1: 'off', 2: 'off', 3: 'on' }); msg('4. La libc termine proprement le programme. Le code de retour est l’octet de poids faible de eax : main n’a pas touché eax, qui valait 0x0804906d, donc 0x6d = 109 (gdb l’écrit en octal : 0155). Pour renvoyer 0, il faudrait mettre eax à 0 avant ret.', 'p2-ok'); dterm(gdbPairs('gdb_gcc_p', [6]) + '\n\n<span class="p">$</span> ./salut_main\n<span class="p">$</span> echo $?\n' + esc(REAL.rc_gcc)); } }
+    ];
+    return [
+      { d: 3600, f: function () { flux({ 0: 'on', 1: 'on' }); pile([[PL.w0, 'argc = 1'], [PL.w1, 'argv[0]']], 0); regs({ eip: '0x8049000 (_start)' }, 'eip'); msg('1. Linux charge le programme, prépare la pile et saute directement à _start : votre code, rien avant. Au sommet de la pile : argc = 1 (un seul argument, le nom du programme). Personne n’a fait de call : il n’y a PAS d’adresse de retour.'); dterm(gdbPairs('gdb_ld_p', [0, 1, 2])); } },
+      { d: 3600, f: function () { flux({ 0: 'off', 1: 'on', 2: 'err' }); pile([[PL.w0, 'argc = 1'], [PL.w1, 'argv[0]']], 1, 0); regs({ eip: '0x1' }, 'eip'); msg('2. ret dépile quand même le sommet de la pile… c’est argc = 1 ! Le processeur saute à l’adresse 0x1 : eip = 0x1.', 'p2-ko'); dterm(gdbPairs('gdb_ld_p', [3, 4])); } },
+      { d: 3600, f: function () { flux({ 0: 'off', 1: 'off', 2: 'err' }); msg('3. L’adresse 0x1 n’appartient pas au programme : impossible d’y lire une instruction. Le système arrête le programme : Segmentation fault (signal 11). Le shell affiche le code 139 = 128 + 11. Pour finir proprement sans la libc, il faut demander au système de terminer le programme (un appel système), au lieu de ret.', 'p2-ko'); dterm(gdbPairs('gdb_ld_p', [5]) + '\n\n<span class="p">$</span> ./salut\n<span class="e">Segmentation fault</span>\n<span class="p">$</span> echo $?\n139'); } }
+    ];
+  }, { auto: '▶ Animer le démarrage', init: dinit });
+  all('#p2-dmode button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      dmode = b.dataset.m;
+      all('#p2-dmode button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      seqD.reset();
+    });
+  });
+  E('p2-mix').innerHTML = '<span class="p">$</span> gcc -m32 salut.s -o salut_gcc -no-pie -z noexecstack     <span class="k"># _start avec gcc</span>\n<span class="e">' + esc(REAL.gcc_start) + '</span>\n\n<span class="p">$</span> as --32 salut_main.s -o salut_main.o\n<span class="p">$</span> ld -m elf_i386 salut_main.o -o salut_ld                  <span class="k"># main avec ld</span>\n<span class="e">' + esc(REAL.ld_main) + '</span>\n\n<span class="k">gcc ajoute crt1.o, qui contient déjà un _start et qui appelle main : deux _start, et pas de main → erreur.\nld seul ne trouve pas _start : il prend le début de .text, sans garantie → à éviter.</span>';
+
+  /* ================= 7. INSPECTER UN EXÉCUTABLE ================= */
+  E('p2-isrc').textContent = REAL.src_salut;
+  var XH = [
+    [/^ELF Header/, 'L’en-tête ELF : la « carte d’identité » du fichier, au tout début (offset 0). readelf -h le décode pour nous.'],
+    [/Magic/, 'Les 16 premiers octets du fichier : 7f 45 4c 46 = signature « .ELF », puis 01 (32 bits), 01 (little-endian), 01 (version).'],
+    [/Class/, 'ELF32 : fichier pour un processeur 32 bits (octet 01 dans Magic).'],
+    [/Data:/, 'Les nombres sont en complément à 2 et rangés en little-endian (octet 01 dans Magic).'],
+    [/Version:\s+1 \(current\)/, 'Version du format ELF : 1.'],
+    [/OS\/ABI/, 'Le système visé : UNIX System V (Linux).'],
+    [/ABI Version/, 'Version de l’interface binaire : 0.'],
+    [/Type:/, 'EXEC : fichier exécutable. Un .o serait de type REL (relocatable) : pas encore d’adresses définitives.'],
+    [/Machine/, 'Le processeur visé : Intel 80386, c’est-à-dire x86 32 bits.'],
+    [/Version:\s+0x1/, 'Encore la version du format : 1.'],
+    [/Entry point/, 'Le point d’entrée : l’adresse de la première instruction exécutée, celle de _start (0x8049000). Dans le fichier, elle est écrite à l’offset 0x18 : 00 90 04 08, en little-endian. Voir « Correspondance ».'],
+    [/Start of program headers/, 'Les « program headers » disent au système quoi charger en mémoire. Ils commencent à l’octet 52 du fichier, juste après l’en-tête.'],
+    [/Start of section headers/, 'La table des sections commence à l’octet 8416 = 0x20e0 du fichier, presque à la fin. readelf -S la décode.'],
+    [/Flags/, 'Options propres au processeur : aucune.'],
+    [/Size of this header/, 'L’en-tête ELF fait 52 octets (0x34) en 32 bits.'],
+    [/Size of program headers/, 'Chaque program header fait 32 octets.'],
+    [/Number of program headers/, '3 program headers : 3 zones à charger en mémoire (en-tête, code, données).'],
+    [/Size of section headers/, 'Chaque description de section fait 40 octets.'],
+    [/Number of section headers/, '7 sections, numérotées de 0 à 6 dans readelf -S.'],
+    [/string table index/, 'La section n°6 (.shstrtab) contient les noms des sections (".text", ".data"…).']
+  ];
+  var XS = [
+    [/^There are/, 'readelf -S liste les sections du fichier. Il y en a 7, décrites à partir de l’offset 0x20e0.'],
+    [/\[Nr\] Name/, 'Les colonnes : Addr = adresse en mémoire quand le programme tourne ; Off = position dans le FICHIER (offset) ; Size = taille en octets (en hexa) ; Flg = droits (A : chargée en mémoire, X : exécutable, W : modifiable).'],
+    [/\[ 0\]/, 'La section 0 est toujours vide (NULL) : une convention du format ELF.'],
+    [/\.text/, '.text : le code. Addr 08049000 (= le point d’entrée), Off 0x1000 dans le fichier, Size 1 : un seul octet, c3 = ret. Elle n’est pas vide ! Flags AX : chargée et exécutable.'],
+    [/\.data/, '.data : les données initialisées. Off 0x2000, Size 6 : "Salut" = 5 lettres + le \\0 de .asciz. Flags WA : modifiable.'],
+    [/\.bss/, '.bss : tampon, 512 = 0x200 octets. Type NOBITS : RIEN dans le fichier (l’offset 0x2006 n’a pas d’octets à lui). La mémoire sera réservée et mise à 0 au lancement.'],
+    [/\.symtab/, '.symtab : la table des symboles (msg, tampon, _start…). Addr 0 : elle n’est pas chargée en mémoire, elle sert aux outils (gdb, nm…).'],
+    [/\.strtab/, '.strtab : les noms des symboles, sous forme de chaînes.'],
+    [/\.shstrtab/, '.shstrtab : les noms des sections.'],
+    [/Key to Flags|W \(write\)|L \(link|C \(compressed|D \(mbind/, 'La légende des drapeaux (colonne Flg).']
+  ];
+  var XZ = [[/text\s+data/, 'size additionne les tailles par catégorie : text (code et constantes), data (données initialisées), bss (données à 0). dec = total en décimal, hex = le même total en hexa.'], [/salut$/, '1 + 6 + 512 = 519 octets = 0x207. Le fichier, lui, fait 8696 octets : il contient aussi l’en-tête, des octets de remplissage (le code et les données commencent à des multiples de 0x1000) et la table des symboles. Et .bss ne prend aucune place dans le fichier.']];
+  var XF = [[/salut/, 'file reconnaît le format grâce aux premiers octets (la signature 7f « ELF ») : ELF 32 bits, little-endian (LSB), exécutable, pour x86 (Intel 80386). statically linked : aucune bibliothèque n’est utilisée. not stripped : les noms des symboles sont encore présents.']];
+  var XX = [
+    [/^00000000/, 'Offset 0 : l’en-tête ELF commence par la signature 7f 45 4c 46 (« .ELF » à droite), puis 01 01 01.'],
+    [/^00000010/, 'Offset 0x10 : type (02 00 = EXEC), machine (03 00 = 80386)… puis, à l’offset 0x18, le point d’entrée 00 90 04 08, c’est-à-dire 0x08049000 lu en little-endian.'],
+    [/^00000020/, 'Offset 0x20 : e0 20 00 00 = 0x20e0, le début de la table des sections (8416 en décimal, comme dans readelf -h).'],
+    [/^\*/, 'Une étoile : hexdump n’affiche pas les lignes identiques à la précédente (ici, des zéros de remplissage).'],
+    [/^00001000/, 'Offset 0x1000 : le contenu de .text. Un seul octet utile : c3 = l’instruction ret. Le reste est du remplissage.'],
+    [/^00002000/, 'Offset 0x2000 : le contenu de .data : 53 61 6c 75 74 00 = "Salut" + \\0. Les octets suivants n’appartiennent plus à .data (la table des symboles commence à 0x2008).'],
+    [/^000020[89a-d]0/, 'La table des symboles et les noms des symboles (« msg », « tampon », « _start »…).'],
+    [/^000021f8/, 'La dernière ligne donne la taille du fichier : 0x21f8 = 8696 octets.']
+  ];
+  var CMDS = [['file', 'file salut', REAL.file, XF], ['readelf -h', 'readelf -h salut', REAL.readelf_h, XH], ['readelf -S', 'readelf -S salut', REAL.readelf_S, XS], ['size', 'size salut', REAL.size, XZ], ['hexdump -C', 'hexdump -C salut', REAL.hexdump, XX], ['Correspondance readelf -S ↔ hexdump', null, null, null]];
+  var INTRO = {
+    'file': 'file : quel est le type de ce fichier ? Cliquez sur la ligne.',
+    'readelf -h': 'readelf -h (header) : décode l’en-tête ELF. Cliquez sur une ligne pour son explication.',
+    'readelf -S': 'readelf -S (sections) : la liste des sections, avec leur adresse en mémoire (Addr), leur position dans le fichier (Off) et leur taille (Size). Cliquez sur une ligne.',
+    'size': 'size : la taille de chaque catégorie de section. Cliquez sur une ligne.',
+    'hexdump -C': 'hexdump -C : tout le fichier, octet par octet. À gauche l’offset (en hexa), au milieu 16 octets, à droite les mêmes octets en caractères (un point si non imprimable). Cliquez sur une ligne.'
+  };
+  function explique(lignes, X) {
+    return lignes.map(function (l) { for (var i = 0; i < X.length; i++) if (X[i][0].test(l)) return X[i][1]; return null; });
+  }
+  function vueCmd(k) {
+    var c = CMDS[k], lignes = c[2].split('\n'), ex = explique(lignes, c[3]);
+    E('p2-iview').innerHTML = '<pre class="p2-cons" id="p2-icons"><span class="cmd">$ ' + esc(c[1]) + '</span>\n' + lignes.map(function (l, i) { return '<span class="ln' + (ex[i] ? ' cl' : '') + '" data-i="' + i + '"' + (ex[i] ? ' tabindex="0" role="button"' : '') + '>' + (esc(l) || ' ') + '</span>'; }).join('') + '</pre>';
+    E('p2-imsg').textContent = INTRO[c[0]];
+    all('#p2-icons .ln.cl').forEach(function (s) {
+      function go() { all('#p2-icons .ln').forEach(function (x) { x.classList.remove('sel'); }); s.classList.add('sel'); E('p2-imsg').textContent = ex[+s.dataset.i]; }
+      s.addEventListener('click', go);
+      s.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
+    });
+  }
+  /* hexdump avec un <span> par octet (le texte reste identique à la sortie réelle) */
+  function hexSpans() {
+    return REAL.hexdump.split('\n').map(function (l) {
+      var m = l.match(/^([0-9a-f]{8})  /);
+      if (!m || l.indexOf('|') < 0) return '<span class="ln">' + esc(l) + '</span>';
+      var off = parseInt(m[1], 16), bar = l.indexOf('|'), out = l.slice(0, 10), pos = 10, n = 0;
+      while (n < 16) {
+        var p = 10 + 3 * n + (n >= 8 ? 1 : 0);
+        if (p + 2 > bar || !/[0-9a-f]{2}/.test(l.substr(p, 2))) break;
+        out = out.replace(/$/, ''); out += esc(l.slice(pos, p)) + '<span class="b" data-o="' + (off + n) + '">' + l.substr(p, 2) + '</span>'; pos = p + 2; n++;
+      }
+      out += esc(l.slice(pos, bar + 1));
+      var asc = l.slice(bar + 1, l.length - 1);
+      for (var j = 0; j < asc.length; j++) out += '<span class="b" data-o="' + (off + j) + '">' + esc(asc[j]) + '</span>';
+      return '<span class="ln">' + out + '|</span>';
+    }).join('');
+  }
+  var CORR = [
+    ['Signature ELF', 0, 4, 'Offset 0, 4 octets : 7f 45 4c 46 = « .ELF ». C’est grâce à eux que file reconnaît le format.'],
+    ['Classe et boutisme', 4, 2, 'Offsets 4 et 5 : 01 = 32 bits, 01 = little-endian (lignes Class et Data de readelf -h).'],
+    ['Point d’entrée (readelf -h)', 0x18, 4, 'Offset 0x18 : 00 90 04 08. Lu en little-endian : 0x08049000, l’« Entry point address » de readelf -h, l’adresse de _start.'],
+    ['Début de la table des sections', 0x20, 4, 'Offset 0x20 : e0 20 00 00 = 0x000020e0 = 8416, le « Start of section headers » de readelf -h.'],
+    ['.text  (Off 0x1000, Size 0x1)', 0x1000, 1, 'readelf -S : .text à l’offset 0x1000, taille 1. Dans hexdump, à 0x1000 : c3 = ret. .text n’est pas vide : elle contient 1 octet.'],
+    ['.data  (Off 0x2000, Size 0x6)', 0x2000, 6, 'readelf -S : .data à l’offset 0x2000, taille 6. Dans hexdump : 53 61 6c 75 74 00 = "Salut" et son \\0 (à droite : Salut.).'],
+    ['.bss  (Off 0x2006, Size 0x200, NOBITS)', 0x2006, 0, 'readelf -S : .bss est de type NOBITS. Aucun octet dans le fichier : les 512 octets de tampon seront créés (à 0) en mémoire au lancement. Rien à surligner !'],
+    ['Table des sections (Off 0x20e0)', 0x20e0, 280, 'À partir de 0x20e0 : 7 descriptions de 40 octets (7 × 40 = 280). La première (section NULL) n’est que des zéros. C’est ce que readelf -S décode.']
+  ];
+  function vueCorr(sel) {
+    var h = '<div class="p2-deux"><div style="flex:0 1 280px"><div class="p2-items" id="p2-citems">' + CORR.map(function (c, i) { return '<button type="button" data-c="' + i + '" aria-pressed="' + (i === sel) + '">' + esc(c[0]) + '</button>'; }).join('') + '</div></div>' +
+      '<div style="flex:1 1 380px"><pre class="p2-cons" id="p2-chex">' + hexSpans() + '</pre></div></div>';
+    E('p2-iview').innerHTML = h;
+    all('#p2-citems button').forEach(function (b) { b.addEventListener('click', function () { choisitCorr(+b.dataset.c); }); });
+    if (sel !== undefined) choisitCorr(sel);
+    else E('p2-imsg').textContent = 'Choisissez un élément à gauche : ses octets sont surlignés dans hexdump. L’offset (Off) de readelf -S est la position dans le fichier, la colonne de gauche de hexdump.';
+  }
+  function choisitCorr(i) {
+    var c = CORR[i], pre = E('p2-chex');
+    all('#p2-citems button').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.c === i ? 'true' : 'false'); });
+    all('.b', pre).forEach(function (b) { var o = +b.dataset.o; b.classList.toggle('hl', o >= c[1] && o < c[1] + c[2]); });
+    var first = pre.querySelector('.b.hl') || pre.querySelector('.b[data-o="' + c[1] + '"]');
+    if (!first) { var lns = all('.ln', pre); first = lns.filter(function (l) { return /^000020/.test(l.textContent); })[0]; }
+    if (first) pre.scrollTop = Math.max(0, first.offsetTop - pre.offsetTop - 60);
+    E('p2-imsg').textContent = c[3];
+  }
+  E('p2-icmds').innerHTML = CMDS.map(function (c, i) { return '<button type="button" data-k="' + i + '" aria-pressed="false" style="font-family:var(--font-mono);font-size:13px">' + esc(c[0]) + '</button>'; }).join('');
+  all('#p2-icmds button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var k = +b.dataset.k;
+      all('#p2-icmds button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      if (CMDS[k][1]) vueCmd(k); else vueCorr();
+      signaleHauteur();
+    });
+  });
+
+  /* ================= 8. QUIZ ================= */
+  Quiz(E('p2-quiz'), E('p2-sc'), [
+    ['Quelle étape transforme prog.s en prog.o ?', ['Le préprocesseur', 'L’assembleur', 'L’éditeur de liens'], 1, 'L’assembleur traduit le texte assembleur en code machine (fichier objet .o).'],
+    ['Quelle commande s’arrête après la compilation et donne le fichier .s ?', ['gcc -E', 'gcc -S', 'gcc -c'], 1, '-E : préprocesseur seul ; -S : jusqu’à l’assembleur texte (.s) ; -c : jusqu’au fichier objet (.o).'],
+    ['Dans quelle section va int compteur = 3; (variable globale) ?', ['.text', '.data', '.bss'], 1, 'Globale initialisée : .data.'],
+    ['Dans quelle section va int tab[1000]; (variable globale, non initialisée) ?', ['.data', '.bss', 'la pile'], 1, 'Globale non initialisée : .bss. Elle ne prend pas de place dans le fichier.'],
+    ['Une variable locale d’une fonction est rangée…', ['dans le tas', 'dans la pile', 'dans .data'], 1, 'Les variables locales sont dans la pile.'],
+    ['Dans « tab: .int 10, 20 », .int est…', ['une instruction', 'une directive', 'une étiquette'], 1, 'Elle commence par un point : c’est une directive pour l’assembleur.'],
+    ['En assembleur, la constante 010 vaut…', ['10', '8', '2'], 1, 'Elle commence par 0 : elle est lue en octal, 010 = 8.'],
+    ['ELF, c’est…', ['un langage, comme l’assembleur', 'un format de fichier binaire', 'un compilateur'], 1, 'ELF est un format de fichier : il contient du code machine rangé en sections. L’assembleur est un langage (du texte).'],
+    ['Pourquoi l’adresse de x vaut 00 00 00 00 dans prog.o ?', ['x vaut 0', 'l’adresse n’est pas encore connue', 'c’est une erreur'], 1, 'Seul l’éditeur de liens connaît les adresses définitives : il complète ces « ?? ».'],
+    ['Programme fabriqué avec as + ld, dont _start se termine par ret. Que se passe-t-il ?', ['il se termine normalement', 'ret dépile argc (1) et saute à l’adresse 1 : Segmentation fault', 'ld refuse de créer le fichier'], 1, 'Personne n’a appelé _start avec call : ret dépile argc = 1, eip = 0x1, et le programme plante.'],
+    ['Avec gcc, qui appelle main ?', ['Linux directement', 'le code de démarrage de la libc (crt1.o)', 'personne'], 1, 'gcc ajoute crt1.o, dont le _start finit par appeler main. Au ret de main, on revient dans la libc.'],
+    ['Dans readelf -S, la colonne Off d’une section donne…', ['son adresse en mémoire', 'sa position dans le fichier', 'sa taille'], 1, 'Off = offset dans le fichier : c’est là qu’on retrouve ses octets dans hexdump -C. Addr = adresse en mémoire.'],
+    ['Une section .bss de 512 octets occupe dans le fichier…', ['512 octets', '0 octet (type NOBITS)', '1 octet'], 1, 'NOBITS : seule la taille est notée. Les octets sont créés à 0 en mémoire au lancement.']
+  ], 'la partie 2');
+
+  /* ================= démarrage ================= */
+  pipe(); mem(); declBtns(); elf(); magic(); exl(); cexs(); dinit();
+  surOuverture.push(function (p) { seqCh.reset(); pipe(); seqD.reset(); if (p === 'inspecter' && !E('p2-iview').innerHTML) E('p2-icmds').querySelector('button').click(); });
+
+  ouvrirHash();
+  setInterval(function () { var b = document.body.getBoundingClientRect().height; if (b && b !== window.__hPrev) { window.__hPrev = b; signaleHauteur(); } }, 700);
+})();
+</script>
+</body>
+</html>

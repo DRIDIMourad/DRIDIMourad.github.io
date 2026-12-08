@@ -118,9 +118,15 @@ nav:
           - Cours:
               - units/3r-tr1/cours/index.md
               - "CM1 : Systèmes de numération et arithmétique binaire": units/3r-tr1/cours/cm1/index.md
+              - "CM2 : La mémoire centrale":
+                  - units/3r-tr1/cours/cm2/index.md
+                  - "Partie 1 · La mémoire centrale": units/3r-tr1/cours/cm2/partie1.md
+                  - "Partie 2 · Du programme à l'exécutable": units/3r-tr1/cours/cm2/partie2.md
+                  - "Partie 3 · Les données en mémoire": units/3r-tr1/cours/cm2/partie3.md
           - TP:
               - units/3r-tr1/tp/index.md
               - "TP : Systèmes de numération et arithmétique binaire": units/3r-tr1/tp/tp1/index.md
+              - "TP2 : La mémoire centrale": units/3r-tr1/tp/tp2/index.md
       - "Application des réseaux industriels":
           - units/reseaux-industriels/index.md
           - Cours:
