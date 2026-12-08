@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CM2 · Partie 3 : les données en mémoire</title>
+<style>
+:root{
+  --fond:#ffffff; --surface-2:#f6f5f2; --text-primary:#1a1a1a; --text-secondary:#5b6b73;
+  --border:#dcdcd8; --border-strong:#bfbfb9;
+  --or:#c2410c; --or-vif:#f97316;
+  --bg-accent:#fde9dc; --text-accent:#b53a09; --border-accent:#f97316;
+  --fill-primary:#0b0b0c; --on-primary:#ffffff;
+  --bg-neutral:#e9f1f4; --bg-success:#e2f3e8; --text-success:#1d6b40; --border-success:#2e7d4f;
+  --bg-danger:#fde4e1; --text-danger:#b42318; --border-danger:#d9534f;
+  --bg-warning:#fff1cf; --text-warning:#7a4a00; --border-warning:#d99a00;
+  --code-bg:#f6f5f2; --hl:#ffe08a;
+  --font-mono:"IBM Plex Mono",Consolas,"Courier New",monospace; --radius:8px;
+  --n-coral-f:#fde9dc; --n-coral-s:#c2410c; --n-purple-f:#ece9fb; --n-purple-s:#5b50c8; --n-teal-f:#dff3ec; --n-teal-s:#1d8a68;
+  color-scheme:light;
+}
+html.sombre{
+  --fond:#1e2129; --surface-2:#262a34; --text-primary:#e8e8ea; --text-secondary:#a3acb3;
+  --border:#3a3f4b; --border-strong:#4f5566;
+  --or:#fb923c; --or-vif:#f97316;
+  --bg-accent:#43281a; --text-accent:#fdba74; --border-accent:#f97316;
+  --fill-primary:#f2f2f2; --on-primary:#111111;
+  --bg-neutral:#1d3440; --bg-success:#18352a; --text-success:#8fe0b0; --border-success:#4fb37c;
+  --bg-danger:#42201d; --text-danger:#f8a196; --border-danger:#e0665a;
+  --bg-warning:#3d3014; --text-warning:#f5cd78; --border-warning:#c79a2c;
+  --code-bg:#262a34; --hl:#6b5212;
+  --n-coral-f:#43281a; --n-coral-s:#fb923c; --n-purple-f:#2c2950; --n-purple-s:#a59ff0; --n-teal-f:#173a30; --n-teal-s:#5fd3a8;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--text-primary);font:15px/1.5 "IBM Plex Sans","Segoe UI",Arial,sans-serif}
+.app{padding:14px;max-width:1100px;margin:0 auto}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+h2.titre{font-size:19px;margin:0 0 4px}
+.chapeau{color:var(--text-secondary);margin:0 0 12px;font-size:14px}
+b,strong{font-weight:600}
+button{font:inherit;font-size:14px;line-height:1.3;padding:5px 12px;border:1px solid var(--border-strong);border-radius:6px;background:var(--fond);color:var(--text-primary);cursor:pointer}
+button:hover{border-color:var(--border-accent)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--border-accent);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+button.act{background:var(--or);border-color:var(--or);color:#fff}
+html.sombre button.act{color:#1a0d05}
+html.sombre button.act.sec{color:var(--or)}
+button.act.sec{background:var(--fond);color:var(--or)}
+input[type=text],input[type=number],select,textarea{font:inherit;padding:5px 8px;border:1px solid var(--border-strong);border-radius:6px;background:var(--fond);color:var(--text-primary);max-width:100%}
+input[type=range]{accent-color:var(--or-vif);max-width:100%}
+input[type=checkbox]{accent-color:var(--or-vif)}
+details summary{cursor:pointer}
+.onglets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.onglets button{border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary);border-radius:999px;padding:6px 13px;font-size:13.5px}
+.onglets button .n{display:inline-block;min-width:20px;height:20px;line-height:20px;border-radius:50%;background:var(--border);text-align:center;font-size:12px;font-weight:700;margin-right:6px;padding:0 3px}
+.onglets button[aria-selected="true"]{background:var(--fill-primary);color:var(--on-primary);border-color:var(--fill-primary)}
+.onglets button[aria-selected="true"] .n{background:var(--or-vif);color:#fff}
+.panneau{display:none}
+.panneau.actif{display:block}
+.carte{background:var(--surface-2);border-radius:10px;padding:14px;margin-bottom:12px}
+.seq{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 0}
+.seq .etat{font-size:13px;color:var(--text-secondary)}
+.seq-dots{display:inline-flex;gap:4px;vertical-align:middle}
+.seq-dots i{width:9px;height:9px;border-radius:50%;background:var(--border-strong);display:inline-block;transition:background .25s}
+.seq-dots i.on{background:var(--or-vif)}
+.astuce{border-left:3px solid var(--or-vif);background:var(--bg-accent);color:var(--text-primary);padding:8px 12px;border-radius:0 8px 8px 0;font-size:14px;margin:10px 0;line-height:1.55}
+.cle{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:12px}
+.cle>div{background:var(--fond);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.55}
+.cle>div b{display:block;color:var(--or);margin-bottom:2px}
+code,.mono{font-family:var(--font-mono)}
+code{font-size:.92em;background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:0 4px}
+.carte code{background:var(--fond)}
+/* SVG */
+svg text{font-family:"IBM Plex Sans","Segoe UI",Arial,sans-serif}
+svg .ts{font-size:12px;fill:var(--text-secondary)}
+svg .th{font-size:14px;font-weight:600;fill:var(--text-primary)}
+svg .arr{stroke:var(--text-secondary);stroke-width:1.5;fill:none}
+svg .node rect{transition:stroke-width .2s}
+svg .node:hover rect,svg .node:focus rect{stroke-width:2.5}
+svg .c-coral rect{fill:var(--n-coral-f);stroke:var(--n-coral-s)}
+svg .c-purple rect{fill:var(--n-purple-f);stroke:var(--n-purple-s)}
+svg .c-teal rect{fill:var(--n-teal-f);stroke:var(--n-teal-s)}
+svg .c-gray rect{fill:var(--surface-2);stroke:var(--border-strong)}
+/* quiz commun */
+.qz-q{margin-bottom:14px}
+.qz-q .enonce{font-size:15px;margin-bottom:6px}
+.qz-q .opts{display:flex;gap:6px;flex-wrap:wrap}
+.qz-q .opts button.bon{background:var(--bg-success);border-color:var(--border-success);color:var(--text-success)}
+.qz-q .opts button.faux{background:var(--bg-danger);border-color:var(--border-danger);color:var(--text-danger)}
+.qz-q .fb{font-size:13.5px;margin-top:6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.p3-lbl{font-size:13px;color:var(--text-secondary)}
+.p3-msg{font-size:14px;padding:10px 12px;border-radius:var(--radius);margin-top:12px;line-height:1.6}
+.p3-neu{background:var(--bg-neutral);color:var(--text-primary)}
+.p3-ok{background:var(--bg-success);color:var(--text-success)}
+.p3-ko{background:var(--bg-danger);color:var(--text-danger)}
+.p3-wa{background:var(--bg-warning);color:var(--text-warning)}
+.p3-ed{width:100%;font-family:var(--font-mono);font-size:13px;line-height:1.5;min-height:210px;padding:8px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--fond);color:var(--text-primary);resize:vertical}
+.p3-row{display:flex;align-items:center;gap:3px;margin-bottom:3px}
+.p3-ad{font-family:var(--font-mono);font-size:11px;color:var(--text-secondary);width:74px;flex:none}
+.p3-c{width:31px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:12.5px;border:1px solid var(--border);border-radius:5px;cursor:pointer;flex:none;color:var(--text-primary);padding:0}
+.p3-pad{border-style:dashed;border-color:var(--border-strong);color:var(--text-secondary)}
+.p3-sel{outline:2px solid var(--border-accent);outline-offset:1px}
+.p3-tgt{outline:2px dashed var(--or-vif);outline-offset:1px;animation:p3clig 1s ease-in-out 2}
+@keyframes p3clig{50%{outline-color:transparent}}
+.p3-chips{display:flex;gap:6px;flex-wrap:wrap}
+.p3-chips button{font-size:12px;font-family:var(--font-mono)}
+.p3-chips button[aria-pressed="true"]{background:var(--bg-accent);border-color:var(--border-accent);color:var(--text-accent)}
+.p3-tab{width:100%;border-collapse:collapse;font-size:12.5px}
+.p3-tab td,.p3-tab th{padding:4px 6px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+.p3-tab th{font-weight:600;color:var(--text-secondary);font-size:12px}
+.p3-con{font-family:var(--font-mono);font-size:12.5px;line-height:1.5;background:#111418;color:#e5e7eb;border-radius:var(--radius);padding:10px 12px;white-space:pre-wrap;word-break:break-word;height:300px;overflow-y:auto;margin:0}
+.p3-con .pr{color:#f9a66c}
+.p3-con .sim{color:#9ad1ff;font-style:italic}
+.p3-src{font-family:var(--font-mono);font-size:12px;line-height:1.55;background:var(--fond);border:1px solid var(--border);border-radius:var(--radius);padding:8px 10px;margin:0;white-space:pre;overflow-x:auto;color:var(--text-primary)}
+.p3-src .cur{background:var(--hl)}
+.p3-src .no{color:var(--text-secondary)}
+.p3-src .bp{color:#d9342b}
+.p3-deux{display:flex;gap:14px;flex-wrap:wrap}
+.p3-deux>div{flex:1 1 280px;min-width:0}
+.p3-octs{display:flex;gap:3px;flex-wrap:wrap;align-items:flex-end}
+.p3-o{display:inline-flex;flex-direction:column;align-items:center;font-family:var(--font-mono);font-size:12.5px;transition:margin .5s}
+.p3-o .v{width:34px;height:30px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border-strong);border-radius:5px;background:var(--fond);transition:background .3s}
+.p3-o .ch{font-size:11px;color:var(--text-secondary);height:15px}
+.p3-o.g4{margin-right:14px}
+.p3-o .v.k0{background:rgba(249,115,22,.30)}.p3-o .v.k1{background:rgba(29,158,117,.28)}.p3-o .v.k2{background:rgba(127,119,221,.30)}.p3-o .v.k3{background:rgba(216,90,48,.18)}
+.p3-mots{display:flex;gap:10px;flex-wrap:wrap;font-family:var(--font-mono);font-size:15px;margin-top:10px}
+.p3-mot{border:1px solid var(--border);border-radius:8px;padding:6px 10px;background:var(--fond);opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s}
+.p3-mot.vu{opacity:1;transform:none}
+.p3-mot span{border-radius:3px;padding:0 1px}
+.p3-mot .k0{background:rgba(249,115,22,.30)}.p3-mot .k1{background:rgba(29,158,117,.28)}.p3-mot .k2{background:rgba(127,119,221,.30)}.p3-mot .k3{background:rgba(216,90,48,.18)}
+.p3-cdecl{font-family:var(--font-mono);font-size:12.5px}
+.p3-o{width:34px}
+.p3-o .adr{align-self:flex-start;white-space:nowrap;font-size:11px;color:var(--text-secondary);height:15px}
+
+</style>
+</head>
+<body>
+<div class="app">
+<h1 class="sr-only">CM2, partie 3 : les données en mémoire. Module interactif : un mini-assembleur qui montre la mémoire remplie par les directives, un gdb simulé sur le programme exo2.s, la lecture de la mémoire par mots, et un quiz.</h1>
+<div class="onglets" role="tablist" aria-label="Étapes de la partie 3">
+  <button role="tab" data-p="directives" aria-selected="true"><span class="n"></span>Directives → mémoire</button>
+  <button role="tab" data-p="gdb"><span class="n"></span>gdb : examiner la mémoire</button>
+  <button role="tab" data-p="mots"><span class="n"></span>Lire par mots : « à l'envers »</button>
+  <button role="tab" data-p="quiz"><span class="n"></span>Quiz</button>
+</div>
+
+<section class="panneau actif" id="p-directives">
+  <h2 class="titre">Ce que les directives mettent en mémoire</h2>
+  <p class="chapeau">Écrivez des directives : la mémoire se remplit en direct, octet par octet. Chaque couleur correspond à une étiquette ; les cases en pointillés sont des octets de remplissage ajoutés par .align. Cliquez sur une case pour savoir d'où elle vient. Les octets produits ont été vérifiés avec le vrai assembleur (as --32).</p>
+  <div class="carte">
+    <div class="p3-lbl" style="margin-bottom:6px">Exemples</div>
+    <div class="p3-chips" id="p3-pre" style="margin-bottom:10px"></div>
+    <div id="p3-note"></div>
+    <div class="p3-lbl" style="margin-bottom:6px">Ajouter une directive</div>
+    <div class="p3-chips" id="p3-ins" style="margin-bottom:10px"></div>
+    <textarea class="p3-ed" id="p3-ed" spellcheck="false" aria-label="Code assembleur"></textarea>
+    <div id="p3-err"></div>
+    <div class="p3-deux" style="margin-top:12px">
+      <div style="flex:0 1 auto">
+        <div class="p3-lbl" style="margin-bottom:6px" id="p3-dtit">.data</div>
+        <div id="p3-grid"></div>
+        <div class="p3-lbl" style="margin:10px 0 6px" id="p3-btit"></div>
+        <div id="p3-gridb"></div>
+      </div>
+      <div>
+        <div class="p3-lbl" style="margin-bottom:6px">Table des étiquettes</div>
+        <table class="p3-tab" id="p3-sym"></table>
+      </div>
+    </div>
+    <div class="p3-msg p3-neu" id="p3-info" aria-live="polite">Cliquez sur une case de la mémoire.</div>
+  </div>
+  <div class="cle">
+    <div><b>.byte · .word · .int/.long · .quad</b>1, 2, 4 et 8 octets, rangés en little-endian. En x86, .int et .long sont identiques (4 octets). Attention : en C sous Linux 64 bits, un long fait 8 octets.</div>
+    <div><b>.ascii · .asciz</b>Les codes ASCII des caractères. .asciz ajoute le \0 final.</div>
+    <div><b>.long etiquette</b>Range l'ADRESSE de l'étiquette (4 octets, little-endian) : c'est un pointeur.</div>
+  </div>
+</section>
+
+<section class="panneau" id="p-gdb">
+  <h2 class="titre">gdb : examiner la mémoire de exo2</h2>
+  <p class="chapeau">Le programme est celui de l'exercice 2 du TP, ligne pour ligne. Suivez le scénario guidé pas à pas, ou tapez vos propres commandes. Les sorties sont celles du vrai gdb.</p>
+  <div class="carte">
+    <div class="p3-deux">
+      <div>
+        <div class="p3-lbl" style="margin-bottom:6px">exo2.s</div>
+        <pre class="p3-src" id="p3-code"></pre>
+        <div class="p3-lbl" style="margin-top:6px;font-family:var(--font-mono)">$ gcc -m32 exo2.s -g -o exo2 -no-pie -z noexecstack<br>$ gdb exo2</div>
+      </div>
+      <div>
+        <div class="p3-lbl" style="margin-bottom:6px">x/NFU adresse</div>
+        <table class="p3-tab">
+          <tr><td class="mono">N</td><td>nombre d'éléments (1 par défaut)</td></tr>
+          <tr><td class="mono">F</td><td>format : x hexa, d décimal, u non signé, t binaire, c caractère, s chaîne</td></tr>
+          <tr><td class="mono">U</td><td>taille : b 1 octet, h 2, w 4, g 8</td></tr>
+        </table>
+        <div class="astuce">Si F ou U manque, gdb reprend le <b>dernier</b> utilisé. Écrivez toujours la taille : <span class="mono">x/3dw</span>, pas <span class="mono">x/3d</span>.</div>
+        <details><summary class="p3-lbl">Pourquoi -z noexecstack ?</summary><div style="font-size:13.5px;margin-top:6px;line-height:1.55">Un fichier .s écrit à la main ne dit pas si la pile doit être exécutable. Sans l'option, ld affiche un avertissement : <span class="mono">missing .note.GNU-stack section implies executable stack</span>. L'option -z noexecstack rend la pile non exécutable (plus sûr) et supprime l'avertissement.</div></details>
+      </div>
+    </div>
+    <div class="p3-lbl" style="margin:12px 0 6px">Scénario guidé (une commande par étape) :</div>
+    <div id="p3-seq"></div>
+    <div class="p3-lbl" style="margin:12px 0 6px">Ou cliquez sur une commande, ou tapez-la :</div>
+    <div class="p3-chips" id="p3-gcmds" style="margin-bottom:8px"></div>
+    <pre class="p3-con" id="p3-con" aria-live="polite"></pre>
+    <div style="display:flex;gap:8px;margin-top:6px;align-items:center;flex-wrap:wrap">
+      <label for="p3-in" style="font-family:var(--font-mono);font-size:13px">(gdb)</label>
+      <input type="text" id="p3-in" style="flex:1;min-width:160px;font-family:var(--font-mono)" spellcheck="false" autocomplete="off" placeholder="x/4xb $eax">
+      <button type="button" class="act" id="p3-go">Entrée</button>
+      <button type="button" id="p3-reset">↺ Recommencer</button>
+    </div>
+    <div class="p3-msg p3-neu" id="p3-gexp" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="panneau" id="p-mots">
+  <h2 class="titre">Pourquoi x/32xw affiche la chaîne « à l'envers »</h2>
+  <p class="chapeau">Dans exo2, ma_chaine est à 0x804c020. Avec <span class="mono">x/32xw $eax</span>, gdb lit la mémoire par mots de 4 octets et affiche chaque mot comme un nombre. Avancez étape par étape.</p>
+  <div class="carte">
+    <div class="p3-lbl" style="margin-bottom:6px">Mémoire de 0x804c020 à 0x804c02f</div>
+    <div class="p3-octs" id="p3-octs"></div>
+    <div class="p3-mots" id="p3-mots"></div>
+    <div id="p3-seqm"></div>
+    <div class="p3-msg p3-neu" id="p3-mmsg" aria-live="polite"></div>
+    <pre class="p3-con" id="p3-mreel" style="height:auto;display:none;margin-top:10px"></pre>
+  </div>
+  <div class="carte">
+    <b>Essayez avec votre texte</b> <span class="p3-lbl">(calcul de ce que donne la lecture par mots, 16 caractères au plus)</span>
+    <div style="margin:8px 0"><input type="text" id="p3-txt" maxlength="16" value="Salut ASM" spellcheck="false" aria-label="Texte" style="font-family:var(--font-mono);width:220px"></div>
+    <div class="p3-mots" id="p3-tmots"></div>
+  </div>
+  <div class="astuce">Pour lire une chaîne, utilisez <span class="mono">x/s</span> ou <span class="mono">x/14c</span> : gdb la lit octet par octet, dans le bon ordre. Lue par mots, chaque groupe de 4 caractères apparaît retourné : c'est le little-endian.</div>
+</section>
+
+<section class="panneau" id="p-quiz">
+  <h2 class="titre">Quiz de la partie 3</h2>
+  <p class="chapeau">Une réponse par question. L'explication s'affiche tout de suite.</p>
+  <div class="carte"><div id="p3-quiz"></div><div class="p3-msg p3-neu" id="p3-sc"></div></div>
+</section>
+
+</div>
+<script>
+(function () {
+  var PAGE_ID = "cm2-p3";
+  "use strict";
+  function E(id) { return document.getElementById(id); }
+  function all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  var timers = [];
+  function later(f, ms) { timers.push(setTimeout(f, ms)); }
+  function stopAll() { timers.forEach(clearTimeout); timers = []; SEQS.forEach(function (s) { s.pause(); }); }
+  function pop(el, cls) { if (!el) return; cls = cls || 'pop'; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+
+  /* ---- hauteur pour la page parente ---- */
+  function signaleHauteur() {
+    var h = Math.ceil(document.body.getBoundingClientRect().height + parseFloat(getComputedStyle(document.body).marginTop) + parseFloat(getComputedStyle(document.body).marginBottom)); if (!h || h < 20) return;
+    try { parent.postMessage({ type: 'anim-height', id: PAGE_ID, h: h }, '*'); } catch (e) {}
+  }
+  try { new ResizeObserver(signaleHauteur).observe(document.body); } catch (e) { setInterval(signaleHauteur, 800); }
+  window.addEventListener('load', signaleHauteur);
+
+  /* ---- thème : suit le site (ou le système si la page est seule) ---- */
+  function appliqueTheme() {
+    var sombre = false;
+    try {
+      if (parent !== window && parent.document.body) sombre = parent.document.body.getAttribute('data-md-color-scheme') === 'slate';
+      else sombre = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    } catch (e) { sombre = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); }
+    document.documentElement.classList.toggle('sombre', sombre);
+  }
+  appliqueTheme();
+  try {
+    if (parent !== window) new MutationObserver(appliqueTheme).observe(parent.document.body, { attributes: true, attributeFilter: ['data-md-color-scheme'] });
+    else window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', appliqueTheme);
+  } catch (e) {}
+
+  /* ---- séquences animées : automatique ou pas à pas ---- */
+  var SEQS = [];
+  /* box : conteneur des boutons ; build() renvoie [{f: fonction, d: durée en ms}] */
+  function Seq(box, build, opts) {
+    opts = opts || {};
+    var steps = [], i = 0, tm = null, self = this;
+    box.classList.add('seq');
+    box.innerHTML = '<button type="button" class="act" data-r="auto">' + (opts.auto || '▶ Animer') + '</button>' +
+      '<button type="button" class="act sec" data-r="pas">Étape suivante ▸</button>' +
+      '<button type="button" data-r="raz" title="Recommencer">↺ Recommencer</button>' +
+      '<span class="etat"><span class="seq-dots"></span> <span class="txt"></span></span>';
+    var bA = box.querySelector('[data-r=auto]'), bP = box.querySelector('[data-r=pas]'), bR = box.querySelector('[data-r=raz]');
+    var dots = box.querySelector('.seq-dots'), txt = box.querySelector('.txt');
+    function etat() {
+      dots.innerHTML = steps.map(function (s, k) { return '<i class="' + (k < i ? 'on' : '') + '"></i>'; }).join('');
+      txt.textContent = steps.length ? (i === 0 ? 'prêt' : 'étape ' + i + ' / ' + steps.length) : '';
+      bP.disabled = steps.length > 0 && i >= steps.length && !tm;
+      bA.textContent = tm ? '⏸ Pause' : (opts.auto || '▶ Animer');
+    }
+    function prepare() { steps = build() || []; i = 0; if (opts.init) opts.init(); }
+    function un() { if (i < steps.length) { steps[i].f(); i++; } etat(); signaleHauteur(); }
+    this.pause = function () { if (tm) { clearTimeout(tm); tm = null; } etat(); };
+    this.reset = function () { self.pause(); prepare(); etat(); };
+    function boucle() {
+      if (i >= steps.length) { tm = null; etat(); return; }
+      var d = steps[i].d || 1200; un();
+      tm = setTimeout(boucle, d);
+      etat();
+    }
+    bA.addEventListener('click', function () {
+      if (tm) { self.pause(); return; }
+      SEQS.forEach(function (s) { if (s !== self) s.pause(); });
+      if (!steps.length || i >= steps.length) prepare();
+      tm = setTimeout(boucle, 30); etat();
+    });
+    bP.addEventListener('click', function () { self.pause(); if (!steps.length || i >= steps.length) { prepare(); } un(); });
+    bR.addEventListener('click', function () { self.reset(); });
+    this.box = box;
+    SEQS.push(this);
+    prepare(); etat();
+  }
+
+  /* ---- onglets accessibles (flèches, Début/Fin) + ouverture par #hash ---- */
+  var onglets = all('.onglets [role=tab]');
+  onglets.forEach(function (b, k) { var n = b.querySelector('.n'); if (n && !n.textContent) n.textContent = k + 1; b.setAttribute('aria-controls', 'p-' + b.dataset.p); b.id = 't-' + b.dataset.p; });
+  all('.panneau').forEach(function (p) { p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', 't-' + p.id.slice(2)); });
+  var surOuverture = [];
+  function ouvrir(b, focus, noHash) {
+    stopAll();
+    onglets.forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); x.tabIndex = x === b ? 0 : -1; });
+    all('.panneau').forEach(function (p) { p.classList.toggle('actif', p.id === 'p-' + b.dataset.p); });
+    if (!noHash) { try { history.replaceState(null, '', '#' + b.dataset.p); } catch (e) {} }
+    if (focus) b.focus();
+    surOuverture.forEach(function (f) { f(b.dataset.p); });
+    signaleHauteur();
+  }
+  onglets.forEach(function (b, k) {
+    b.addEventListener('click', function () { ouvrir(b); });
+    b.addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0, cible = null;
+      if (d) cible = onglets[(k + d + onglets.length) % onglets.length];
+      if (e.key === 'Home') cible = onglets[0];
+      if (e.key === 'End') cible = onglets[onglets.length - 1];
+      if (cible) { e.preventDefault(); ouvrir(cible, true); }
+    });
+  });
+  function ouvrirHash() {
+    var h = location.hash.slice(1), c = onglets.filter(function (b) { return b.dataset.p === h; })[0];
+    ouvrir(c || onglets[0], false, !c);
+  }
+  window.addEventListener('hashchange', ouvrirHash);
+
+  /* ---- quiz commun ---- */
+  function Quiz(zone, scoreEl, Q, nomPartie) {
+    var rep = {};
+    function score() {
+      var n = 0, k = 0; for (var x in rep) { k++; if (rep[x]) n++; }
+      scoreEl.textContent = k ? ('Score : ' + n + ' / ' + k + (k === Q.length ? (n === Q.length ? ' — ' + nomPartie + ' est acquise.' : ' — relisez les explications en rouge, puis réessayez.') : '')) : 'Répondez aux ' + Q.length + ' questions.';
+    }
+    zone.innerHTML = Q.map(function (q, i) {
+      return '<div class="qz-q"><div class="enonce">' + (i + 1) + '. ' + esc(q[0]) + '</div><div class="opts">' +
+        q[1].map(function (o, j) { return '<button type="button" data-q="' + i + '" data-o="' + j + '">' + esc(o) + '</button>'; }).join('') +
+        '</div><div class="fb" id="' + zone.id + '-f' + i + '" aria-live="polite"></div></div>';
+    }).join('');
+    all('button', zone).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var i = +b.dataset.q, o = +b.dataset.o, q = Q[i], bon = o === q[2], f = E(zone.id + '-f' + i);
+        all('button[data-q="' + i + '"]', zone).forEach(function (x) { x.classList.remove('bon', 'faux'); });
+        b.classList.add(bon ? 'bon' : 'faux');
+        rep[i] = bon; f.style.color = bon ? 'var(--text-success)' : 'var(--text-danger)';
+        f.textContent = (bon ? 'Juste. ' : 'Pas tout à fait. ') + q[3]; score(); signaleHauteur();
+      });
+    });
+    score();
+  }
+
+  var CODE17 = {"x $eax": "0x804906d <_start+45>:\t0x0000e4e9", "x/4xb $eax": "0x804906d <_start+45>:\t0xe9\t0xe4\t0x00\t0x00", "x/xw $eax": "0x804906d <_start+45>:\t0x0000e4e9", "x/32xw $eax": "0x804906d <_start+45>:\t0x0000e4e9\t0x66906600\t0x66906690\t0x66906690\n0x804907d <__wrap_main+16>:\t0xc3906690\t0x90669066\t0x90669066\t0x90669066\n0x804908d:\t0x8b909066\t0x66c3241c\t0x66906690\t0x66906690\n0x804909d:\t0xb8906690\t0x0804c038\t0x04c0383d\t0xb8247408\n0x80490ad <deregister_tm_clones+13>:\t0x00000000\t0x1b74c085\t0x83e58955\t0x386814ec\n0x80490bd <deregister_tm_clones+29>:\t0xff0804c0\t0x10c483d0\t0x8d2ec3c9\t0x000026b4\n0x80490cd <deregister_tm_clones+45>:\t0xc3900000\t0x26b48d2e\t0x00000000\t0x0026b48d\n0x80490dd <deregister_tm_clones+61>:\t0xb8000000\t0x0804c038\t0x04c0382d\t0xc1c28908", "x/3dw $eax + 4": "0x8049071 <_start+49>:\t1720739328\t1720739472\t1720739472", "x/3d $eax + 4": "0x8049071 <_start+49>:\t1720739328\t1720739472\t1720739472", "x/14c $eax + 16": "0x804907d <__wrap_main+16>:\t-112 '\\220'\t102 'f'\t-112 '\\220'\t-61 '\\303'\t102 'f'\t-112 '\\220'\t102 'f'\t-112 '\\220'\n0x8049085:\t102 'f'\t-112 '\\220'\t102 'f'\t-112 '\\220'\t102 'f'\t-112 '\\220'", "x/s $eax + 16": "0x804907d <__wrap_main+16>:\t\"\\220f\\220\\303f\\220f\\220f\\220f\\220f\\220f\\220f\\220\\220\\213\\034$\\303f\\220f\\220f\\220f\\220f\\220f\\220\\2708\\300\\004\\b=8\\300\\004\\bt$\\270\"", "x/gx $eax + 32": "0x804908d:\t0x66c3241c8b909066", "x/10xb $ebx": "0xf7fa4e34:\t0x2c\t0x8d\t0x22\t0x00\t0x00\t0x00\t0x00\t0x00\n0xf7fa4e3c:\t0x00\t0x00", "x $ebx": "0xf7fa4e34:\t0x00228d2c", "x/xw $ebx": "0xf7fa4e34:\t0x00228d2c", "x/4xb $ebx": "0xf7fa4e34:\t0x2c\t0x8d\t0x22\t0x00", "x/32xw $ebx": "0xf7fa4e34:\t0x00228d2c\t0x00000000\t0x00000000\t0xf7e18c20\n0xf7fa4e44:\t0xf7f0f550\t0xf7e192f0\t0xf7fda610\t0xf7efc510\n0xf7fa4e54:\t0xf7f0fe60\t0xf7fd5310\t0xf7fda340\t0xf7fca230\n0xf7fa4e64:\t0xf7ef16d0\t0xf7fca1c0\t0xf7fdf740\t0xf7efb940\n0xf7fa4e74:\t0xf7fdb0d0\t0xf7fd28d0\t0xf7efbed0\t0xf7fda300\n0xf7fa4e84:\t0xf7efc1f0\t0xf7fdb410\t0xf7e4b0d0\t0xf7fca460\n0xf7fa4e94:\t0xf7fda030\t0xf7fccef0\t0xf7fdf6a0\t0xffffffcc\n0xf7fa4ea4:\t0xffffffc8\t0xffffffdc\t0xffffffd4\t0xffffffd8"};
+
+  /* ---------- mini-assembleur (repris du module d'origine) ---------- */
+  /* ---------- mini-assembleur ---------- */
+  var BASE = 0x0804C010;
+  var SZ = { '.byte': 1, '.word': 2, '.short': 2, '.2byte': 2, '.int': 4, '.long': 4, '.4byte': 4, '.quad': 8, '.8byte': 8 };
+  var TYP = { 1: 'octet', 2: 'mot de 16 bits', 4: 'entier de 32 bits', 8: 'entier de 64 bits' };
+
+  function splitLine(line) {
+    var out = [], cur = '', inS = false, inC = false, i = 0;
+    while (i < line.length) {
+      var ch = line[i];
+      if (inS) { cur += ch; if (ch === '\\' && i + 1 < line.length) { cur += line[i + 1]; i += 2; continue; } if (ch === '"') inS = false; i++; continue; }
+      if (inC) { if (ch === '\'') inC = false; cur += ch; i++; continue; }
+      if (ch === '"') { inS = true; cur += ch; i++; continue; }
+      if (ch === '\'') { inC = true; cur += ch; i++; continue; }
+      if (line.substr(i, 2) === '/*') { var j = line.indexOf('*/', i + 2); i = j < 0 ? line.length : j + 2; cur += ' '; continue; }
+      if (ch === '#') break;
+      if (ch === ';') { out.push(cur); cur = ''; i++; continue; }
+      cur += ch; i++;
+    }
+    out.push(cur);
+    return out;
+  }
+  function splitArgs(s) {
+    var out = [], cur = '', inS = false, inC = false, depth = 0;
+    for (var i = 0; i < s.length; i++) {
+      var ch = s[i];
+      if (inS) { cur += ch; if (ch === '\\') { cur += s[++i] || ''; continue; } if (ch === '"') inS = false; continue; }
+      if (inC) { cur += ch; if (ch === '\\') { cur += s[++i] || ''; continue; } if (ch === '\'') inC = false; continue; }
+      if (ch === '"') { inS = true; cur += ch; continue; }
+      if (ch === '\'') { inC = true; cur += ch; continue; }
+      if (ch === '(') depth++; if (ch === ')') depth--;
+      if (ch === ',' && depth === 0) { out.push(cur.trim()); cur = ''; continue; }
+      cur += ch;
+    }
+    if (cur.trim() !== '' || out.length) out.push(cur.trim());
+    return out;
+  }
+  var ESC = { n: 10, t: 9, r: 13, '0': 0, '\\': 92, '"': 34, '\'': 39, b: 8, f: 12 };
+  function strBytes(lit) {
+    var m = lit.match(/^"((?:\\.|[^"\\])*)"$/);
+    if (!m) throw 'chaîne mal écrite : il faut des guillemets doubles "…"';
+    var s = m[1], b = [];
+    for (var i = 0; i < s.length; i++) {
+      if (s[i] === '\\') {
+        var o = s.substr(i + 1).match(/^[0-7]{1,3}/);
+        if (o && !(o[0] === '0' && false)) { b.push(parseInt(o[0], 8) & 255); i += o[0].length; continue; }
+        var c = s[i + 1]; b.push(ESC[c] !== undefined ? ESC[c] : c.charCodeAt(0)); i++;
+      } else { var code = s.charCodeAt(i); if (code > 255) throw 'caractère non ASCII : ' + s[i]; b.push(code); }
+    }
+    return b;
+  }
+  function evalExpr(src, env, dot) {
+    var t = [], i = 0, s = src.trim();
+    while (i < s.length) {
+      var ch = s[i], m;
+      if (/\s/.test(ch)) { i++; continue; }
+      if ((m = s.substr(i).match(/^0[bB][01]+/))) { t.push({ v: BigInt('0b' + m[0].slice(2)) }); i += m[0].length; continue; }
+      if ((m = s.substr(i).match(/^0[xX][0-9a-fA-F]+/))) { t.push({ v: BigInt(m[0]) }); i += m[0].length; continue; }
+      if ((m = s.substr(i).match(/^0[0-7]+/))) { t.push({ v: BigInt('0o' + m[0].slice(1)) }); i += m[0].length; continue; }
+      if ((m = s.substr(i).match(/^[0-9]+/))) { if (/^0[0-9]+$/.test(m[0])) throw 'nombre octal invalide : ' + m[0] + ' (un nombre qui commence par 0 est en octal, chiffres 0 à 7)'; t.push({ v: BigInt(m[0]) }); i += m[0].length; continue; }
+      if ((m = s.substr(i).match(/^'(\\.|[^\\'])'?/))) { var c = m[1]; t.push({ v: BigInt(c[0] === '\\' ? (ESC[c[1]] !== undefined ? ESC[c[1]] : c.charCodeAt(1)) : c.charCodeAt(0)) }); i += m[0].length; continue; }
+      if ((m = s.substr(i).match(/^[A-Za-z_][\w$]*/))) { if (!(m[0] in env)) throw 'symbole inconnu : ' + m[0]; t.push({ v: BigInt(env[m[0]]) }); i += m[0].length; continue; }
+      if (ch === '.' ) { t.push({ v: BigInt(dot) }); i++; continue; }
+      if ('+-*/()'.indexOf(ch) >= 0) { t.push({ o: ch }); i++; continue; }
+      throw 'expression illisible : ' + src;
+    }
+    var p = 0;
+    function prim() {
+      var k = t[p];
+      if (!k) throw 'expression incomplète : ' + src;
+      if (k.o === '(') { p++; var v = add(); if (!t[p] || t[p].o !== ')') throw 'parenthèse manquante'; p++; return v; }
+      if (k.o === '-') { p++; return -prim(); }
+      if (k.o === '+') { p++; return prim(); }
+      if (k.v === undefined) throw 'expression illisible : ' + src;
+      p++; return k.v;
+    }
+    function mul() { var v = prim(); while (t[p] && (t[p].o === '*' || t[p].o === '/')) { var o = t[p++].o, r = prim(); if (o === '/' && r === 0n) throw 'division par zéro'; v = o === '*' ? v * r : v / r; } return v; }
+    function add() { var v = mul(); while (t[p] && (t[p].o === '+' || t[p].o === '-')) { var o = t[p++].o, r = mul(); v = o === '+' ? v + r : v - r; } return v; }
+    if (!t.length) throw 'valeur manquante';
+    var r = add(); if (p < t.length) throw 'expression illisible : ' + src;
+    return r;
+  }
+  function le(v, n) {
+    var b = [], m = (1n << BigInt(8 * n)), x = ((v % m) + m) % m;
+    for (var i = 0; i < n; i++) { b.push(Number(x & 255n)); x >>= 8n; }
+    return b;
+  }
+
+  function ptrOf(x, labels) { var m = String(x).replace(/'(\\.|[^'])'/g, ' ').replace(/\b0[xXbB][0-9a-fA-F]+/g, ' ').match(/[A-Za-z_][\w$]*/g) || []; for (var i = 0; i < m.length; i++) if (labels[m[i]]) return m[i]; return null; }
+  function assemble(text, finalEnv, labels) {
+    labels = labels || {};
+    var lines = text.split('\n'), sec = 'data', env = {}, msgs = [];
+    var data = [], bss = [], syms = [], dataBase = BASE, bssBase = null, ignored = 0;
+    var bssOff = 0, pendingBss = [];
+    function cur() { return sec === 'bss' ? bssOff : data.length; }
+    function addr() { return sec === 'bss' ? -1 : dataBase + data.length; }
+    var lastSym = null;
+    for (var ln = 0; ln < lines.length; ln++) {
+      var parts = splitLine(lines[ln]);
+      for (var pi = 0; pi < parts.length; pi++) {
+        var d = parts[pi].trim(), m;
+        if (!d) continue;
+        try {
+          while ((m = d.match(/^([A-Za-z_.$][\w.$]*)\s*:\s*(.*)$/))) {
+            if (sec === 'text') { d = m[2]; continue; }
+            var nm = m[1];
+            if (sec === 'data') { env[nm] = dataBase + data.length; syms.push({ n: nm, sec: 'data', off: data.length, size: null, unit: 0 }); lastSym = syms[syms.length - 1]; }
+            else { msgs.push({ k: 'wa', l: ln + 1, t: 'Dans .bss, on réserve plutôt la place avec .lcomm nom, taille.' }); }
+            d = m[2].trim();
+          }
+          if (!d) continue;
+          if ((m = d.match(/^([A-Za-z_][\w$]*)\s*=\s*(.+)$/))) {
+            var val = evalExpr(m[2], finalEnv || env, sec === 'data' ? dataBase + data.length : 0);
+            env[m[1]] = Number(val);
+            msgs.push({ k: 'ok', l: ln + 1, t: m[1] + ' = ' + m[2].trim() + ' vaut ' + val + ' (calculé par l\u2019assembleur, ne prend aucune place en mémoire).' });
+            continue;
+          }
+          m = d.match(/^(\S+)\s*(.*)$/);
+          var dir = m[1].toLowerCase(), arg = m[2];
+          if (dir === '.data') { sec = 'data'; continue; }
+          if (dir === '.bss') { sec = 'bss'; continue; }
+          if (dir === '.text') { sec = 'text'; continue; }
+          if (dir === '.global' || dir === '.globl' || dir === '.section' || dir === '.type' || dir === '.size') continue;
+          if (sec === 'text') { if (dir[0] !== '.') ignored++; continue; }
+          if (sec === 'bss') {
+            if (dir === '.lcomm' || dir === '.comm') {
+              var a = splitArgs(arg); if (a.length < 2) throw '.lcomm attend : nom, taille';
+              var n = Number(evalExpr(a[1], finalEnv || env, 0));
+              if (n < 0 || n > 65536) throw 'taille trop grande pour cet exemple';
+              pendingBss.push({ n: a[0], size: n });
+              continue;
+            }
+            if (SZ[dir] || dir === '.ascii' || dir === '.asciz' || dir === '.string' || dir === '.fill') throw 'la directive ' + dir + ' n\u2019est pas valide dans la section .bss (elle écrirait des valeurs, or .bss ne contient que des zéros).';
+            throw 'directive non prise en charge dans .bss : ' + dir;
+          }
+          if (dir === '.lcomm' || dir === '.comm') throw '.lcomm n\u2019est valide que dans la section .bss.';
+          if (SZ[dir]) {
+            var size = SZ[dir], args = splitArgs(arg);
+            if (!args.length || args[0] === '') throw dir + ' attend au moins une valeur.';
+            if (lastSym && lastSym.off === data.length && !lastSym.unit) lastSym.unit = size;
+            args.forEach(function (x) {
+              var v = evalExpr(x, finalEnv || env, dataBase + data.length);
+              var lim = 1n << BigInt(8 * size);
+              if (v >= lim || v < -(lim >> 1n)) msgs.push({ k: 'wa', l: ln + 1, t: 'la valeur ' + x + ' (= ' + v + ') ne tient pas sur ' + size + ' octet' + (size > 1 ? 's' : '') + ' : elle est tronquée.' });
+              var pt = ptrOf(x, labels);
+              le(v, size).forEach(function (b, k) { data.push({ b: b, s: lastSym ? lastSym.n : null, kind: 'v', sz: size, k: k, val: v, src: x, ptr: pt }); });
+            });
+            continue;
+          }
+          if (dir === '.ascii' || dir === '.asciz' || dir === '.string') {
+            var lits = splitArgs(arg);
+            if (lastSym && lastSym.off === data.length && !lastSym.unit) lastSym.unit = 1;
+            lits.forEach(function (l) {
+              var bytes = strBytes(l.trim());
+              bytes.forEach(function (b) { data.push({ b: b, s: lastSym ? lastSym.n : null, kind: 's' }); });
+              if (dir !== '.ascii') data.push({ b: 0, s: lastSym ? lastSym.n : null, kind: 'z' });
+            });
+            continue;
+          }
+          if (dir === '.align' || dir === '.balign' || dir === '.p2align') {
+            var al = Number(evalExpr(splitArgs(arg)[0], finalEnv || env, 0));
+            if (dir === '.p2align') al = Math.pow(2, al);
+            if (al <= 0 || (al & (al - 1))) throw '.align attend une puissance de 2 (1, 2, 4, 8…).';
+            var a2 = dataBase + data.length, padn = (al - (a2 % al)) % al;
+            for (var q = 0; q < padn; q++) data.push({ b: 0, s: null, kind: 'p', al: al });
+            continue;
+          }
+          if (dir === '.fill') {
+            var f = splitArgs(arg), rep = Number(evalExpr(f[0], finalEnv || env, 0)), fs = f[1] ? Number(evalExpr(f[1], finalEnv || env, 0)) : 1, fv = f[2] ? evalExpr(f[2], finalEnv || env, 0) : 0n;
+            if (rep < 0 || rep * fs > 65536) throw '.fill trop grand pour cet exemple';
+            if (fs > 8) fs = 8;
+            if (lastSym && lastSym.off === data.length && !lastSym.unit) lastSym.unit = fs;
+            for (var r = 0; r < rep; r++) le(fv, fs).forEach(function (b, k) { data.push({ b: b, s: lastSym ? lastSym.n : null, kind: 'v', sz: fs, k: k, val: fv, src: '.fill' }); });
+            continue;
+          }
+          if (dir === '.zero' || dir === '.skip' || dir === '.space') {
+            var z = Number(evalExpr(splitArgs(arg)[0], finalEnv || env, 0));
+            if (z < 0 || z > 65536) throw 'taille trop grande';
+            for (var zz = 0; zz < z; zz++) data.push({ b: 0, s: lastSym ? lastSym.n : null, kind: 'v', sz: 1, k: 0, val: 0n, src: dir });
+            continue;
+          }
+          if (dir[0] !== '.') throw 'instruction « ' + dir + ' » dans la section .data : les instructions vont dans .text.';
+          throw 'directive non prise en charge ici : ' + dir;
+        } catch (e) {
+          if (finalEnv) msgs.push({ k: 'ko', l: ln + 1, t: String(e) });
+          else if (/symbole inconnu/.test(String(e))) {
+            /* sera résolu au second passage */
+            var mm = parts[pi].trim().match(/^\s*(?:[A-Za-z_.$][\w.$]*\s*:\s*)*(\.\w+)/);
+            if (mm && SZ[mm[1].toLowerCase()]) { var sz2 = SZ[mm[1].toLowerCase()]; splitArgs(parts[pi].trim().replace(/^(?:[A-Za-z_.$][\w.$]*\s*:\s*)*\.\w+\s*/, '')).forEach(function () { for (var k2 = 0; k2 < sz2; k2++) data.push({ b: 0, s: lastSym ? lastSym.n : null, kind: 'v' }); }); }
+          } else msgs.push({ k: 'ko', l: ln + 1, t: String(e) });
+        }
+      }
+    }
+    var dataEnd = dataBase + data.length;
+    bssBase = Math.ceil(dataEnd / 16) * 16;
+    pendingBss.forEach(function (p) {
+      /* comme as : .lcomm aligne sur la plus grande puissance de 2 <= taille, au plus 8 */
+      var al = 1; while (al * 2 <= p.size && al < 8) al *= 2;
+      while (bss.length % al) bss.push({ b: 0, s: null, kind: 'p', al: al });
+      var start = bssBase + bss.length;
+      env[p.n] = start;
+      syms.push({ n: p.n, sec: 'bss', off: bss.length, size: p.size, unit: 1 });
+      for (var i = 0; i < p.size; i++) bss.push({ b: 0, s: p.n, kind: 'b' });
+    });
+    var ds = syms.filter(function (s) { return s.sec === 'data'; });
+    ds.forEach(function (s) { s.size = data.filter(function (c) { return c.s === s.n; }).length; });
+    return { data: data, bss: bss, syms: syms, env: env, msgs: msgs, dataBase: dataBase, bssBase: bssBase, ignored: ignored };
+  }
+  function hx(n, w) { var s = n.toString(16); while (s.length < w) s = '0' + s; return s; }
+
+  /* ================= 1. DIRECTIVES → MÉMOIRE ================= */
+  var PAL = ['rgba(127,119,221,.28)', 'rgba(29,158,117,.28)', 'rgba(216,90,48,.26)', 'rgba(55,138,221,.28)', 'rgba(212,83,126,.26)', 'rgba(186,117,23,.30)', 'rgba(99,153,34,.28)', 'rgba(136,135,128,.30)'];
+  var res = null, selCell = null, tgt = null;
+  function colorOf(name) { if (!res || !name) return 'transparent'; var i = res.syms.map(function (s) { return s.n; }).indexOf(name); return PAL[i % PAL.length]; }
+  function symAddr(n) { var s = res.syms.filter(function (x) { return x.n === n; })[0]; if (!s) return null; return (s.sec === 'data' ? res.dataBase : res.bssBase) + s.off; }
+  function grid(arr, base, id, sec) {
+    var h = '', max = 256, n = Math.min(arr.length, max), start = base - (base % 8), first = base % 8, total = first + n;
+    for (var r = 0; r < Math.ceil(total / 8); r++) {
+      h += '<div class="p3-row"><span class="p3-ad">0x' + hx(start + r * 8, 8) + '</span>';
+      for (var c = 0; c < 8; c++) {
+        var idx = r * 8 + c - first;
+        if (idx < 0 || idx >= n) { h += '<span class="p3-c" style="border-color:transparent;cursor:default"></span>'; continue; }
+        var cell = arr[idx], pad = cell.kind === 'p', key = sec + idx, adr = base + idx;
+        var isT = tgt && adr >= tgt[0] && adr < tgt[1];
+        h += '<button type="button" class="p3-c' + (pad ? ' p3-pad' : '') + (selCell === key ? ' p3-sel' : '') + (isT ? ' p3-tgt' : '') + '" data-k="' + key + '" aria-label="adresse 0x' + hx(adr, 8) + ', octet ' + hx(cell.b, 2) + '" style="background:' + (pad ? 'transparent' : colorOf(cell.s)) + '">' + hx(cell.b, 2) + '</button>';
+      }
+      h += '</div>';
+    }
+    if (arr.length > max) h += '<div class="p3-lbl">… et ' + (arr.length - max) + ' octets de plus</div>';
+    E(id).innerHTML = h || '<div class="p3-lbl">(vide)</div>';
+  }
+  function cellInfo(sec, idx) {
+    var arr = sec === 'd' ? res.data : res.bss, base = sec === 'd' ? res.dataBase : res.bssBase, c = arr[idx], a = base + idx;
+    var t = 'Adresse 0x' + hx(a, 8) + ' : octet 0x' + hx(c.b, 2) + ' (' + c.b + (c.b >= 32 && c.b < 127 ? ", '" + String.fromCharCode(c.b) + "'" : '') + '). ';
+    if (c.kind === 'p' && sec === 'b') return t + 'Octet de remplissage : as place chaque .lcomm à une adresse multiple de ' + c.al + ' (selon sa taille, au plus 8).';
+    if (c.kind === 'p') return t + 'Octet de remplissage ajouté par .align ' + c.al + ' : il ne fait partie d’aucune donnée. Il sert à ce que la donnée suivante commence à une adresse multiple de ' + c.al + '.';
+    var sym = res.syms.filter(function (s) { return s.n === c.s; })[0], off = sym ? idx - sym.off : 0;
+    if (c.kind === 'b') return t + 'Fait partie de ' + c.s + ' (.lcomm, dans .bss) : ' + c.s + ' + ' + off + '. Vaut 0 au lancement du programme.';
+    if (c.kind === 's') return t + 'Caractère de la chaîne ' + (c.s ? c.s + ' (' + c.s + ' + ' + off + ')' : '') + '.';
+    if (c.kind === 'z') return t + 'Le \\0 final ajouté par .asciz : il marque la fin de la chaîne.';
+    var n = c.sz, M = 1n << BigInt(8 * n), vv = ((c.val % M) + M) % M, vh = '0x' + vv.toString(16).toUpperCase().padStart(n * 2, '0');
+    if (c.ptr) {
+      var octs = le(c.val, n).map(function (b) { return hx(b, 2); }).join(' ');
+      return t + (c.s ? c.s + ' + ' + off + '. ' : '') + 'Cette donnée est un POINTEUR : « ' + c.src + ' » vaut l’adresse de l’étiquette ' + c.ptr + ', soit ' + vh + '. Elle est rangée sur ' + n + ' octets en little-endian : ' + octs + '. Ce sont les octets d’une adresse, pas les caractères de ' + c.ptr + ' (en pointillés orange).';
+    }
+    return t + (c.s ? c.s + ' + ' + off + '. ' : '') + 'C’est l’octet n°' + c.k + ' (en partant du poids faible) de la valeur ' + c.src + (c.src.toUpperCase() === vh.toUpperCase() ? '' : ' = ' + vh) + ', rangée sur ' + n + ' octet' + (n > 1 ? 's' : '') + (n > 1 ? ' en little-endian : l’octet de poids faible en premier.' : '.');
+  }
+  function render() {
+    var src = E('p3-ed').value, p1 = assemble(src, null), lab = {};
+    p1.syms.forEach(function (s) { lab[s.n] = 1; });
+    res = assemble(src, p1.env, lab);
+    grid(res.data, res.dataBase, 'p3-grid', 'd');
+    E('p3-dtit').textContent = '.data — ' + res.data.length + ' octet' + (res.data.length > 1 ? 's' : '') + ', à partir de 0x' + hx(res.dataBase, 8) + ' (comme dans exo2)';
+    if (res.bss.length) { E('p3-btit').textContent = '.bss — ' + res.bss.length + ' octets, à partir de 0x' + hx(res.bssBase, 8) + ' (pas stockés dans le fichier)'; grid(res.bss, res.bssBase, 'p3-gridb', 'b'); }
+    else { E('p3-btit').textContent = ''; E('p3-gridb').innerHTML = ''; }
+    var h = '<tr><th>étiquette</th><th>adresse</th><th>octets</th><th>alignée</th></tr>';
+    res.syms.forEach(function (s) {
+      var ad = s.sec === 'data' ? res.dataBase + s.off : res.bssBase + s.off, u = s.unit || 1, ok = ad % u === 0;
+      var first = s.sec === 'data' ? res.data[s.off] : null, ptr = first && first.ptr ? ' <span class="p3-lbl">(pointe sur ' + esc(first.ptr) + ')</span>' : '';
+      h += '<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:' + colorOf(s.n) + '"></span><span class="mono">' + esc(s.n) + '</span>' + ptr + '</td><td class="mono" style="white-space:nowrap">0x' + hx(ad, 8) + '</td><td>' + s.size + '</td><td style="color:' + (ok ? 'var(--text-success)' : 'var(--text-danger)') + '">' + (u > 1 ? (ok ? 'oui' : 'non') : '—') + '</td></tr>';
+      if (!ok && u > 1) res.msgs.push({ k: 'wa', l: 0, t: s.n + ' (' + TYP[u] + ') commence à 0x' + hx(ad, 8) + ', qui n’est pas un multiple de ' + u + ' : la donnée n’est pas alignée. Ajoutez .align ' + u + ' juste avant l’étiquette ' + s.n + '.' });
+    });
+    Object.keys(res.env).forEach(function (k) { if (!res.syms.some(function (s) { return s.n === k; })) h += '<tr><td class="mono">' + esc(k) + '</td><td colspan="3">constante = ' + res.env[k] + ' (aucune place en mémoire)</td></tr>'; });
+    E('p3-sym').innerHTML = h;
+    var mh = '';
+    res.msgs.forEach(function (m) { mh += '<div class="p3-msg p3-' + m.k + '" style="margin-top:8px;padding:6px 10px;font-size:13px">' + (m.l ? 'Ligne ' + m.l + ' : ' : '') + esc(m.t) + '</div>'; });
+    if (res.ignored) mh += '<div class="p3-lbl" style="margin-top:6px">' + res.ignored + ' instruction(s) de la section .text ignorée(s) : ce module ne montre que les données.</div>';
+    E('p3-err').innerHTML = mh;
+    all('#p3-grid .p3-c[data-k], #p3-gridb .p3-c[data-k]').forEach(function (e) {
+      e.addEventListener('click', function () {
+        var k = e.dataset.k, sec = k[0], idx = +k.slice(1), arr = sec === 'd' ? res.data : res.bss, c = arr[idx];
+        selCell = k; tgt = null;
+        if (c && c.ptr) { var a = symAddr(c.ptr), s = res.syms.filter(function (x) { return x.n === c.ptr; })[0]; if (a !== null) tgt = [a, a + Math.max(1, s.size || 1)]; }
+        E('p3-info').textContent = cellInfo(sec, idx); render();
+        var nb = document.querySelector('.p3-c[data-k="' + k + '"]'); if (nb) nb.focus();
+      });
+    });
+    signaleHauteur();
+  }
+  var EXO2 = '  .data\n  .align 2\nvar_short:     .word 0x0FFF\n  .align 4\ntab_3_int:     .int   10,20,30\nma_chaine:     .asciz "Bonjour ASM !"\n  .align 8\nvar_long_long: .quad 0xff\n\n .bss\n .lcomm buffer, 10\n\n .text\n .global main\n\nmain:\n  movl %esp, %ebp #for correct debugging\n  # write your code here\n  leal var_short, %eax\n  leal buffer, %ebx\n  xorl %eax, %eax\n  ret';
+  var CDECL = '<table class="p3-tab" style="margin-bottom:10px"><tr><th>En C</th><th>En assembleur</th></tr>' +
+    '<tr><td class="p3-cdecl">short t[] = {7, -2, 300};</td><td class="p3-cdecl">t: .word 7, -2, 300 <span class="p3-lbl">(3 × 2 octets)</span></td></tr>' +
+    '<tr><td class="p3-cdecl">char *p = "Paris";</td><td class="p3-cdecl">ville: .asciz "Paris"<br>p: .long ville <span class="p3-lbl">(l’adresse de la chaîne)</span></td></tr>' +
+    '<tr><td class="p3-cdecl">int n = 3;</td><td class="p3-cdecl">n: .int 3</td></tr></table><div class="p3-lbl" style="margin-bottom:10px">Cliquez sur un octet de p : la chaîne pointée clignote. En C, la chaîne irait dans .rodata ; ici, on la met dans .data pour simplifier.</div>';
+  var PRE = [
+    ['exo2.s (programme du cours)', EXO2],
+    ['Déclarations C → assembleur', '# short t[] = {7, -2, 300};\n# char *p = "Paris";\n# int n = 3;\n.data\nt:      .word  7, -2, 300\nville:  .asciz "Paris"\n        .align 4\np:      .long  ville      # p contient l\'adresse de ville\nn:      .int   3', CDECL],
+    ['.ascii ou .asciz', '.data\nmsg1: .ascii "Hello, World !\\0"\nmsg2: .asciz "Hello, World !"\nsans_zero: .ascii "ABC"\navec_zero: .asciz "ABC"'],
+    ['Les 4 tailles', '.data\nv8:  .byte 0x11\nv16: .word 0x2233\nv32: .int  0x44556677\nv64: .quad 0x8899AABBCCDDEEFF'],
+    ['Oubli de .align', '.data\nc:     .byte \'A\'\nx:     .int  5\nt:     .word 1, 2\n# Corrigez : ajoutez .align 4 avant x:'],
+    ['Calculs et symbole .', '.data\npattern:  .byte 0b01010101, 0b00110011, 0b00001111\nnpattern: .byte npattern - pattern\nnalpha:   .byte \'Z\' - \'A\' + 1\nmsg:      .asciz "Hello, World !\\n"\nlen = . - msg\nlongueur: .long len'],
+    ['.fill et .lcomm', '.data\ntab: .fill 6, 4, 0x01\n.bss\n.lcomm buffer, 16'],
+    ['Little-endian', '.data\ndummy: .4byte 0xDEADBEEF\nmots:  .word 0x1234, 0xABCD']
+  ];
+  var INS = [['.byte', 'v: .byte 0x41, 66'], ['.word', 'w: .word 0x1234'], ['.int', 'k: .int 10, 20, 30'], ['.long étiquette', 'ptr: .long v'], ['.quad', 'q: .quad 0xff'], ['.ascii', 's: .ascii "ABC"'], ['.asciz', 'z: .asciz "ABC"'], ['.align 4', '.align 4'], ['.fill', 'f: .fill 4, 2, 0x7'], ['.lcomm', '.bss\n.lcomm zone, 8']];
+  function chargePre(i) {
+    E('p3-ed').value = PRE[i][1]; selCell = null; tgt = null;
+    E('p3-note').innerHTML = PRE[i][2] || '';
+    all('#p3-pre button').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.p === i ? 'true' : 'false'); });
+    E('p3-info').textContent = 'Cliquez sur une case de la mémoire.'; render();
+  }
+  E('p3-pre').innerHTML = PRE.map(function (p, i) { return '<button type="button" data-p="' + i + '" aria-pressed="false">' + esc(p[0]) + '</button>'; }).join('');
+  E('p3-ins').innerHTML = INS.map(function (p, i) { return '<button type="button" data-i="' + i + '">' + esc(p[0]) + '</button>'; }).join('');
+  all('#p3-pre button').forEach(function (b) { b.addEventListener('click', function () { chargePre(+b.dataset.p); }); });
+  all('#p3-ins button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var ed = E('p3-ed'), v = ed.value, ins = INS[+b.dataset.i][1];
+      if (/\n\s*\.bss[\s\S]*$/.test(v) && ins.indexOf('.bss') < 0) v = v.replace(/(\n\s*\.bss)/, '\n' + ins + '$1');
+      else v = v.replace(/\s*$/, '') + '\n' + ins;
+      ed.value = v; tgt = null; render();
+    });
+  });
+  E('p3-ed').addEventListener('input', function () { selCell = null; tgt = null; render(); });
+
+  /* ================= 2. gdb SIMULÉ (exo2.s, sorties du vrai gdb) ================= */
+  var SRC = EXO2.split('\n');
+  var LADDR = { 17: 0x8049156, 19: 0x8049158, 20: 0x804915e, 21: 0x8049164, 22: 0x8049166 }, LOFF = { 17: '', 19: '+2', 20: '+8', 21: '+14', 22: '+16' };
+  var PID = 2421, PROG = '/home/etudiant/exo2';
+  var MRUN = {}, MPRE = {};
+  (function () {
+    var d = 'ff0f00000a000000140000001e000000426f6e6a6f75722041534d2021000000ff00000000000000';
+    for (var a = 0x804c000; a < 0x804d000; a++) MRUN[a] = 0;
+    [0xb0, 0x0c, 0xda, 0xf7].forEach(function (b, i) { MRUN[0x804c000 + i] = b; });
+    [0x36, 0x90, 0x04, 0x08].forEach(function (b, i) { MPRE[0x804c000 + i] = b; });
+    for (a = 0x804c008; a < 0x804c04c; a++) MPRE[a] = 0;
+    for (var i = 0; i < d.length / 2; i++) { MRUN[0x804c010 + i] = parseInt(d.substr(2 * i, 2), 16); MPRE[0x804c010 + i] = MRUN[0x804c010 + i]; }
+  })();
+  var SYMS = { var_short: 0x804c010, tab_3_int: 0x804c014, ma_chaine: 0x804c020, var_long_long: 0x804c030, buffer: 0x804c040 };
+  var G;
+  function SimErr(t) { this.sim = t; }
+  function gReset() {
+    G = { st: 'non', line: null, bps: [], nb: 0, lastF: 'x', lastU: 'w', lastN: 1, next: null, np: 1, out: [] };
+    E('p3-con').innerHTML = 'Reading symbols from exo2...';
+    gExp('Commencez par break main, puis run. Ou lancez le scénario guidé.');
+    codeView();
+  }
+  function codeView() {
+    E('p3-code').innerHTML = SRC.map(function (l, i) {
+      var n = i + 1, bp = G.bps.some(function (b) { return b.line === n; }), cur = G.line === n && G.st === 'oui';
+      return '<span style="display:block" class="' + (cur ? 'cur' : '') + '"><span class="no">' + (n < 10 ? ' ' : '') + n + '</span><span class="bp">' + (bp ? ' ●' : '  ') + '</span> ' + esc(l) + (cur ? '   <span class="no">← prochaine ligne</span>' : '') + '</span>';
+    }).join('');
+  }
+  function say(t, cls) { var c = E('p3-con'); c.innerHTML += '\n' + (cls ? '<span class="' + cls + '">' + esc(t) + '</span>' : esc(t)); c.scrollTop = c.scrollHeight; }
+  function sayCmd(cmd) { var c = E('p3-con'); c.innerHTML += '\n<span class="pr">(gdb)</span> ' + esc(cmd); }
+  function gExp(t) { E('p3-gexp').textContent = t; }
+  function reg(n) {
+    var l = G.line;
+    if (n === 'eax') return l <= 19 ? 0x804906d : l <= 21 ? 0x804c010 : 0;
+    if (n === 'ebx') return l <= 20 ? 0xf7fa4e34 : 0x804c040;
+    if (n === 'eip') return LADDR[l];
+  }
+  function s32(v) { return v >= 0x80000000 ? v - 0x100000000 : v; }
+  function regLine(n) {
+    var v = reg(n), h = '0x' + v.toString(16), nat = n === 'eip' ? h + ' <main' + LOFF[G.line] + '>' : String(s32(v));
+    return (n + '               ').slice(0, 15) + (h + '                   ').slice(0, 19) + ' ' + nat;
+  }
+  function srcLine(l) { return l + '\t' + SRC[l - 1]; }
+  function resolve(n) { if (n <= 17) return 17; if (n <= 19) return 19; if (n <= 22) return n; return null; }
+  function hitAt(l) { var b = G.bps.filter(function (x) { return x.line === l; }); b.forEach(function (x) { x.hits++; }); return b[0]; }
+  function stopOrExit(from) {
+    var lines = G.bps.map(function (b) { return b.line; }).filter(function (l) { return l > from; }).sort(function (a, b) { return a - b; });
+    if (lines.length) { var b = hitAt(lines[0]); G.st = 'oui'; G.line = lines[0]; return '\nBreakpoint ' + b.n + ', main () at exo2.s:' + G.line + '\n' + srcLine(G.line); }
+    G.st = 'fini'; G.line = null; return '[Inferior 1 (process ' + PID + ') exited normally]';
+  }
+  function mem(a) { return (G.st === 'non' || G.st === 'fini' ? MPRE : MRUN)[a]; }
+  function connuInaccessible(a) { if (a < 0x1000) return true; if (a >= 0x804c000 && a < 0x804d000) return mem(a) === undefined; return false; }
+  function lab(a) {
+    if (a >= 0x804c000 && a < 0x804c004) return ' <__libc_start_main@got.plt' + (a > 0x804c000 ? '+' + (a - 0x804c000) : '') + '>';
+    if (a === 0x804c038) return ' <completed.0>';
+    if (a >= 0x804c040 && a < 0x804c04a) return ' <buffer' + (a > 0x804c040 ? '+' + (a - 0x804c040) : '') + '>';
+    return '';
+  }
+  var ESCC = { 7: '\\a', 8: '\\b', 9: '\\t', 10: '\\n', 11: '\\v', 12: '\\f', 13: '\\r', 27: '\\033' };
+  function cnom(b, q) { if (ESCC[b]) return ESCC[b]; if (b === q) return '\\' + q; if (b === 92) return '\\\\'; if (b >= 32 && b < 127) return String.fromCharCode(b); return '\\' + ('00' + b.toString(8)).slice(-3); }
+  function addrExpr(s) {
+    s = s.trim(); var m, base, rest;
+    if ((m = s.match(/^\$(eax|ebx|eip)\b(.*)$/))) { if (G.st !== 'oui') throw 'No registers.'; base = reg(m[1]); rest = m[2]; }
+    else if ((m = s.match(/^&([A-Za-z_]\w*)(.*)$/))) { if (!(m[1] in SYMS)) throw 'No symbol "' + m[1] + '" in current context.'; base = SYMS[m[1]]; rest = m[2]; }
+    else if ((m = s.match(/^([A-Za-z_]\w*)(.*)$/))) { if (!(m[1] in SYMS)) throw 'No symbol "' + m[1] + '" in current context.'; throw '\'' + m[1] + '\' has unknown type; cast it to its declared type'; }
+    else if ((m = s.match(/^(0x[0-9a-fA-F]+|\d+)(.*)$/))) { base = Number(m[1]); rest = m[2]; }
+    else throw new SimErr('expression non simulée : utilisez $eax, $ebx, &nom ou une adresse, avec + ou − un nombre.');
+    rest = rest.trim();
+    while (rest) {
+      var mm = rest.match(/^([+-])\s*(0x[0-9a-fA-F]+|\d+)(.*)$/);
+      if (!mm) throw new SimErr('expression non simulée : « ' + rest + ' ».');
+      base += (mm[1] === '+' ? 1 : -1) * Number(mm[2]); rest = mm[3].trim();
+    }
+    return base >>> 0;
+  }
+  var USZ = { b: 1, h: 2, w: 4, g: 8 };
+  function xcmd(spec, arg, brut) {
+    var m = (spec || '').match(/^(\d*)([xdutcs]?)([bhwg]?)([xdutcs]?)$/);
+    if (spec && !m) { if (/[aoifz]/.test(spec)) throw new SimErr('format non simulé ici : utilisez x, d, u, t, c ou s.'); throw 'Invalid number "' + spec + '".'; }
+    var N, F, U;
+    if (!spec && !arg) { N = G.lastN; F = G.lastF; U = G.lastU; }
+    else { N = m && m[1] ? +m[1] : 1; F = (m && (m[2] || m[4])) || ''; U = (m && m[3]) || ''; }
+    var Fe = F || G.lastF, Ue = U || (Fe === 'c' || Fe === 's' ? 'b' : G.lastU), complet = !!(F && (U || F === 'c' || F === 's'));
+    var a;
+    if (arg) a = addrExpr(arg); else { if (G.next === null) throw 'Argument required (starting display address).'; a = G.next; }
+    var piege = (!U && Fe !== 'c' && Fe !== 's' && G.lastU !== 'w');
+    /* adresses hors des données : sorties réelles enregistrées */
+    if (a < 0x804c000 || a >= 0x804d000) {
+      if (!connuInaccessible(a)) {
+        var key = 'x' + (spec ? '/' + spec : '') + ' ' + String(arg || '').replace(/\s*([+-])\s*/g, ' $1 ').trim();
+        if (CODE17[key] && G.st === 'oui' && (complet || (G.lastF === 'x' && G.lastU === 'w'))) {
+          G.lastF = Fe; G.lastU = Fe === 's' || Fe === 'c' ? 'b' : Ue; G.lastN = N; G.next = null;
+          return { t: CODE17[key], F: Fe, U: Ue, N: N, a: a, piege: piege };
+        }
+        throw new SimErr('cette adresse (0x' + a.toString(16) + ') est hors de la zone des données simulée (0x804c000 à 0x804cfff).');
+      }
+    }
+    var lignes = [], err = null;
+    if (Fe === 's') {
+      var p = a;
+      for (var k = 0; k < N && !err; k++) {
+        var s = '', deb = p;
+        while (true) { var b = mem(p); if (b === undefined) { err = p; break; } p++; if (!b) break; s += cnom(b, 34); }
+        lignes.push('0x' + deb.toString(16) + lab(deb) + ':\t' + (err !== null && !s ? '' : '"' + s + '"'));
+      }
+      if (err !== null) lignes[lignes.length - 1] += '<error: Cannot access memory at address 0x' + err.toString(16) + '>';
+      G.next = p; G.lastF = 's'; G.lastU = 'b'; G.lastN = N;
+      return { t: lignes.join('\n'), F: 's', U: 'b', N: N, a: a, piege: false };
+    }
+    if (Fe === 'c') Ue = 'b';
+    var size = USZ[Ue], per = Fe === 'c' ? 8 : { 1: 8, 2: 8, 4: 4, 8: 2 }[size], ligne = '';
+    for (var i = 0; i < N; i++) {
+      var ad = a + i * size;
+      if (i % per === 0) { if (ligne) lignes.push(ligne); ligne = '0x' + ad.toString(16) + lab(ad) + ':'; }
+      var v = 0n, bad = null;
+      for (var q = size - 1; q >= 0; q--) { var bb = mem(ad + q); if (bb === undefined) bad = ad + q; else v = (v << 8n) | BigInt(bb); }
+      if (bad !== null) { for (var q2 = 0; q2 < size; q2++) if (mem(ad + q2) === undefined) { bad = ad + q2; break; } err = 'Cannot access memory at address 0x' + bad.toString(16); ligne += '\t' + err; break; }
+      var lim = 1n << BigInt(8 * size), txt;
+      if (Fe === 'x') txt = '0x' + v.toString(16).padStart(size * 2, '0');
+      else if (Fe === 'd') txt = String(v >= (lim >> 1n) ? v - lim : v);
+      else if (Fe === 'u') txt = String(v);
+      else if (Fe === 't') txt = v.toString(2).padStart(size * 8, '0');
+      else { var c8 = Number(v); txt = (c8 >= 128 ? c8 - 256 : c8) + " '" + cnom(c8, 39) + "'"; }
+      ligne += '\t' + txt;
+    }
+    lignes.push(ligne);
+    G.lastF = Fe; G.lastU = Ue; G.lastN = N; G.next = a + N * size;
+    return { t: lignes.join('\n'), F: Fe, U: Ue, N: N, a: a, piege: piege, err: err };
+  }
+  var FN = { x: 'en hexadécimal', d: 'en décimal signé', u: 'en décimal non signé', t: 'en binaire', c: 'comme caractères', s: 'comme une chaîne' };
+  function explX(r, cmd) {
+    var t = cmd + ' : ' + r.N + ' élément' + (r.N > 1 ? 's' : '') + ' ' + FN[r.F] + (r.F !== 's' ? ', de ' + USZ[r.U] + ' octet' + (USZ[r.U] > 1 ? 's' : '') + ' chacun' : '') + ', à partir de 0x' + r.a.toString(16) + '.';
+    if (r.a === 0x804906d) return t + ' Attention : eax vaut 0x804906d, une adresse dans le code de démarrage (<_start+45>), pas celle de var_short. leal var_short, %eax n’est pas encore exécutée : avancez jusqu’à la ligne 21 (break +4 puis continue).';
+    if (r.a === 0xf7fa4e34) return t + ' ebx contient encore une adresse de la bibliothèque C : leal buffer, %ebx (ligne 20) n’est pas encore exécutée.';
+    if (r.a === 0x804c010 && r.N >= 16 && r.U === 'w' && r.F === 'x') return t + ' 1re ligne : var_short (0x00000fff), puis tab_3_int (10, 20, 30 en hexa). 2e ligne : ma_chaine, lue par mots, donc « à l’envers » (0x6a6e6f42 = j n o B) : voir l’onglet 3. 3e ligne : var_long_long = 0xff. 4e ligne : <buffer>, dans .bss, à 0. La suite est hors de nos variables.';
+    if (r.a === 0x804c010 && r.U === 'b' && r.F === 'x') return t + ' On lit ff puis 0f : c’est 0x0FFF rangé à l’envers, l’octet de poids faible en premier (little-endian). Les 00 00 suivants sont le trou laissé par .align 4.';
+    if (r.a === 0x804c010 && r.U === 'w' && r.F === 'x') return t + ' gdb relit les 4 octets ff 0f 00 00 comme un nombre : 0x00000fff. Il remet lui-même les octets dans l’ordre.';
+    if (r.a === 0x804c014 && r.U === 'b' && r.F === 'd') return t + ' PIÈGE : la taille n’était pas précisée, gdb a repris la dernière (b = 1 octet). On lit les octets 0a 00 00, pas trois int. Écrivez x/3dw.';
+    if (r.a === 0x804c014 && r.U === 'w') return t + ' C’est tab_3_int (var_short + 4, grâce au .align 4).';
+    if (r.a === 0x804c040) return t + ' buffer (.lcomm, dans .bss) : 10 octets à 0. gdb affiche le nom <buffer>, puis <buffer+8> au début de la 2e ligne.';
+    if (r.F === 'c' || r.F === 's') return t + ' Chaque octet est affiché avec son code ASCII. Le \\000 final est le zéro ajouté par .asciz.';
+    if (r.a === 0x804c030) return t + ' var_long_long, 8 octets, à une adresse multiple de 8 grâce au .align 8.';
+    if (r.piege) return t + ' Taille non précisée : gdb a repris la dernière utilisée.';
+    return t;
+  }
+  function gdbRun(cmd) {
+    cmd = cmd.trim(); if (!cmd) return;
+    sayCmd(cmd);
+    var m;
+    try {
+      if ((m = cmd.match(/^(?:b|break)\s+(main|_start|\+\d+|\d+)$/))) {
+        var arg = m[1], l;
+        if (arg === '_start') throw 'Function "_start" not defined.\nMake breakpoint pending on future shared library load? (y or [n]) [answered N; input not from terminal]';
+        if (arg === 'main') l = 17;
+        else { var want = arg[0] === '+' ? (G.st === 'oui' ? G.line : 1) + Number(arg.slice(1)) : Number(arg); l = resolve(want); if (l === null) throw 'No line ' + want + ' in the current file.\nMake breakpoint pending on future shared library load? (y or [n]) [answered N; input not from terminal]'; }
+        var deja = G.bps.filter(function (b) { return b.line === l; }).map(function (b) { return b.n; });
+        var bp = { n: ++G.nb, line: l, hits: 0 }; G.bps.push(bp);
+        var note = deja.length ? 'Note: breakpoint' + (deja.length > 1 ? 's ' + deja.slice(0, -1).join(', ') + ' and ' + deja[deja.length - 1] : ' ' + deja[0]) + ' also set at pc 0x' + LADDR[l].toString(16) + '.\n' : '';
+        say(note + 'Breakpoint ' + bp.n + ' at 0x' + LADDR[l].toString(16) + ': file exo2.s, line ' + l + '.');
+        if (arg === 'main') gExp('Point d’arrêt posé sur la première instruction de main : la ligne 17. Lancez le programme avec run.');
+        else if (arg[0] === '+' && G.st === 'oui') gExp('break ' + arg + ' = ligne actuelle (' + G.line + ') + ' + arg.slice(1) + ' = ligne ' + want + (want !== l ? ' (pas de code à cette ligne : gdb prend la suivante, ' + l + ')' : '') + '. ' + (l === 21 ? 'Ligne 21 = xorl, pas encore exécutée quand on s’y arrête : eax contient l’adresse de var_short et ebx celle de buffer. Faites continue.' : l === 22 ? 'Attention : à la ligne 22, xorl %eax, %eax est déjà exécutée : eax vaudra 0.' : 'Faites continue pour y aller.'));
+        else if (arg[0] === '+') gExp('Le programme ne tourne pas : break +N part du début du fichier, pas de la ligne 17. Faites d’abord break main et run, puis break +4.');
+        else gExp('Point d’arrêt posé ligne ' + l + (l !== Number(arg) ? ' (la ligne ' + arg + ' n’a pas de code : gdb prend la suivante)' : '') + '.');
+      }
+      else if (/^(r|run)$/.test(cmd)) {
+        var pre = '';
+        if (G.st === 'oui' || G.st === 'libc') pre = 'The program being debugged has been started already.\nStart it from the beginning? (y or n) [answered Y; input not from terminal]\n';
+        G.st = 'oui'; G.line = 17; G.next = null;
+        var b17 = G.bps.filter(function (b) { return b.line === 17; })[0], out;
+        if (b17) { hitAt(17); out = '\nBreakpoint ' + b17.n + ', main () at exo2.s:17\n' + srcLine(17); }
+        else out = stopOrExit(17);
+        say(pre + 'Starting program: ' + PROG + ' \n' + out);
+        gExp(G.st === 'oui' ? (G.line === 17 ? 'Arrêté AVANT d’exécuter la ligne 17 (la ligne surlignée). Aucune instruction de main n’est faite : eax contient une valeur laissée par le code de démarrage, pas encore l’adresse de var_short. Posez break +4 (17 + 4 = 21), puis continue.' : 'Arrêté ligne ' + G.line + '.') : 'Sans point d’arrêt, le programme s’exécute jusqu’au bout. Faites d’abord break main.');
+      }
+      else if (/^(c|continue)$/.test(cmd)) {
+        if (G.st === 'non' || G.st === 'fini') throw 'The program is not being run.';
+        if (G.st === 'libc') { G.st = 'fini'; G.line = null; say('Continuing.\n[Inferior 1 (process ' + PID + ') exited normally]'); gExp('Le programme est terminé normalement (eax valait 0 : code de retour 0).'); }
+        else { var o = stopOrExit(G.line); say('Continuing.\n' + o); gExp(G.st === 'oui' ? (G.line === 21 ? 'Arrêté sur xorl (pas encore exécutée). leal var_short et leal buffer sont faites : eax = 0x804c010 (var_short), ebx = 0x804c040 (buffer). Essayez info registers eax, x/4xb $eax, x/32xw $eax, x/10xb $ebx.' : 'Arrêté ligne ' + G.line + '.') : 'Le programme est terminé : eax valait 0 (xorl), code de retour 0. Cliquez sur Recommencer ou tapez run.'); }
+      }
+      else if (/^(n|next|s|step)$/.test(cmd)) {
+        if (G.st === 'non' || G.st === 'fini') throw 'The program is not being run.';
+        if (G.st === 'libc') throw 'Cannot find bounds of current function';
+        var avant = G.line;
+        if (avant === 22) { G.st = 'libc'; G.line = null; say('0xf7da0c75 in ?? () from /lib32/libc.so.6'); gExp('ret exécuté : on est revenu dans la bibliothèque C (adresse de retour 0xf7da0c75). Faites continue pour terminer.'); }
+        else {
+          G.line = avant === 17 ? 19 : avant + 1;
+          var bpl = hitAt(G.line);
+          say(bpl ? '\nBreakpoint ' + bpl.n + ', main () at exo2.s:' + G.line + '\n' + srcLine(G.line) : (avant === 17 ? 'main () at exo2.s:19\n' : '') + srcLine(G.line));
+          gExp('La ligne ' + avant + ' a été exécutée. Prochaine ligne : ' + G.line + '. ' + (avant === 19 ? 'eax contient maintenant l’adresse de var_short (0x804c010).' : avant === 20 ? 'ebx contient maintenant l’adresse de buffer (0x804c040).' : avant === 21 ? 'xorl %eax, %eax a mis eax à 0 : x $eax va échouer (adresse 0).' : avant === 17 ? 'La ligne 18 est un commentaire : pas de code, gdb la saute.' : ''));
+        }
+      }
+      else if ((m = cmd.match(/^(?:info registers|info reg|i r)\s+((?:\$?(?:eax|ebx|eip)\s*)+)$/))) {
+        if (G.st === 'non' || G.st === 'fini') throw 'The program has no registers now.';
+        if (G.st === 'libc') throw new SimErr('registres dans la bibliothèque C non simulés : faites continue.');
+        var rs = m[1].trim().split(/\s+/).map(function (x) { return x.replace('$', ''); });
+        say(rs.map(regLine).join('\n'));
+        var t = 'Un registre est une petite case de mémoire à l’intérieur du processeur. ';
+        if (rs.indexOf('eax') >= 0) t += reg('eax') === 0x804c010 ? 'eax = 0x804c010 : l’adresse de var_short (mise par leal). La 3e colonne est la même valeur en décimal. ' : reg('eax') === 0 ? 'eax = 0 : xorl %eax, %eax a été exécutée. ' : 'eax = 0x804906d : valeur laissée par le code de démarrage, leal var_short n’est pas encore faite. ';
+        if (rs.indexOf('ebx') >= 0) t += reg('ebx') === 0x804c040 ? 'ebx = 0x804c040 : l’adresse de buffer (dans .bss). ' : 'ebx contient encore une adresse de la bibliothèque C (affichée en négatif en 3e colonne, car lue comme un int signé). ';
+        if (rs.indexOf('eip') >= 0) t += 'eip = l’adresse de la prochaine instruction (<main+N> : N octets après le début de main). ';
+        gExp(t);
+      }
+      else if ((m = cmd.match(/^x(?:\/(\S*))?(?:\s+(.*))?$/))) {
+        var r = xcmd(m[1] || '', (m[2] || '').trim());
+        say(r.t); gExp(explX(r, cmd));
+      }
+      else if ((m = cmd.match(/^(?:p|print)(\/x)?\s+(.+)$/))) {
+        var e = m[2].trim(), val, txt;
+        if ((m = e.match(/^\$(eax|ebx|eip)$/))) { if (G.st !== 'oui') throw 'No registers.'; val = reg(m[1]); if (m[1] === 'eip') throw new SimErr('print $eip non simulé : utilisez info registers eip.'); txt = (cmd.indexOf('/x') > 0 ? '0x' + val.toString(16) : String(s32(val))); }
+        else if ((m = e.match(/^&([A-Za-z_]\w*)$/))) { if (!(m[1] in SYMS)) throw 'No symbol "' + m[1] + '" in current context.'; val = SYMS[m[1]]; txt = cmd.indexOf('/x') > 0 ? '0x' + val.toString(16) : '(<data variable, no debug info> *) 0x' + val.toString(16) + lab(val); }
+        else if ((m = e.match(/^([A-Za-z_]\w*)$/)) && m[1] in SYMS) throw '\'' + m[1] + '\' has unknown type; cast it to its declared type';
+        else throw new SimErr('expression non simulée. Essayez print $eax, print/x $eax ou print &var_short.');
+        say('$' + (G.np++) + ' = ' + txt);
+        gExp('print affiche la valeur d’une expression ; /x l’affiche en hexadécimal. &nom donne l’adresse d’une étiquette.');
+      }
+      else if (/^(info breakpoints|info break|i b)$/.test(cmd)) {
+        if (!G.bps.length) say('No breakpoints, watchpoints, tracepoints, or catchpoints.');
+        else say('Num     Type           Disp Enb Address    What\n' + G.bps.map(function (b) { return (b.n + '       ').slice(0, 8) + 'breakpoint     keep y   0x0' + LADDR[b.line].toString(16) + ' exo2.s:' + b.line + (b.hits ? '\n\tbreakpoint already hit ' + b.hits + ' time' + (b.hits > 1 ? 's' : '') : ''); }).join('\n'));
+        gExp('La liste des points d’arrêt, avec leur adresse et leur ligne.');
+      }
+      else if (/^(d|delete)$/.test(cmd)) { G.bps = []; gExp('Tous les points d’arrêt sont supprimés (gdb n’affiche rien).'); }
+      else if (/^(help|h)$/.test(cmd)) { say('Commandes simulées : break main, break N, break +N, run, continue, next, step, x/NFU adresse, info registers eax ebx eip, print $eax, print/x $eax, print &nom, info breakpoints, delete', 'sim'); gExp('Adresses possibles : $eax, $ebx, $eax + 4, &var_short, &tab_3_int, &ma_chaine, &var_long_long, &buffer, 0x804c010…'); }
+      else if (/^(q|quit)$/.test(cmd)) { gReset(); }
+      else if (/^(stepi|si|nexti|ni|info registers|i r|bt|backtrace|list|l|disassemble|disas)$/.test(cmd.split(/\s/)[0]) || /^(info registers|i r)$/.test(cmd)) throw new SimErr('commande non simulée dans ce module. Tapez help pour la liste.');
+      else throw 'Undefined command: "' + cmd.split(/\s/)[0] + '".  Try "help".';
+    } catch (ex) {
+      if (ex instanceof SimErr) { say('[simulateur] ' + ex.sim, 'sim'); gExp('Ce n’est pas une sortie de gdb : le simulateur ne connaît pas cette commande ou cette adresse.'); }
+      else if (typeof ex === 'string') {
+        say(ex);
+        if (/address 0x0$/.test(ex)) gExp('Erreur : eax vaut 0, car xorl %eax, %eax a déjà été exécutée. Il fallait regarder la mémoire avant (ligne 21).');
+        else if (/unknown type/.test(ex)) gExp('Une étiquette assembleur n’a pas de type C : écrivez &nom pour avoir son adresse (x/4xb &var_short).');
+        else gExp('Message d’erreur du vrai gdb. Tapez help pour la liste des commandes simulées.');
+      } else throw ex;
+    }
+    codeView(); signaleHauteur();
+  }
+  /* sorties « x » sur une adresse déjà connue comme inaccessible : gdb écrit d'abord l'adresse */
+  var GC = ['break main', 'run', 'info registers eax', 'x $eax', 'break +4', 'continue', 'info registers eax ebx', 'x/4xb $eax', 'x/3dw $eax + 4', 'x/3d $eax + 4', 'x/14c $eax + 16', 'x/s &ma_chaine', 'x/gx &var_long_long', 'x/32xw $eax', 'x/10xb $ebx', 'next', 'info breakpoints'];
+  E('p3-gcmds').innerHTML = GC.map(function (c, i) { return '<button type="button" data-g="' + i + '">' + esc(c) + '</button>'; }).join('');
+  all('#p3-gcmds button').forEach(function (b) { b.addEventListener('click', function () { seqG.pause(); gdbRun(GC[+b.dataset.g]); }); });
+  E('p3-go').addEventListener('click', function () { gdbRun(E('p3-in').value); E('p3-in').value = ''; });
+  E('p3-in').addEventListener('keydown', function (e) { if (e.key === 'Enter') { gdbRun(E('p3-in').value); E('p3-in').value = ''; } });
+  E('p3-reset').addEventListener('click', function () { seqG.reset(); });
+  var SCEN = ['break main', 'run', 'info registers eax', 'break +4', 'continue', 'info registers eax ebx', 'x/4xb $eax', 'x/3dw $eax + 4', 'x/14c $eax + 16', 'x/3d $eax + 4', 'x/32xw $eax', 'x/10xb $ebx', 'next', 'x $eax', 'continue'];
+  var seqG = new Seq(E('p3-seq'), function () { return SCEN.map(function (c) { return { d: 3200, f: function () { gdbRun(c); } }; }); }, { auto: '▶ Scénario guidé', init: gReset });
+
+  /* ================= 3. LIRE PAR MOTS ================= */
+  var CH = [0x42, 0x6f, 0x6e, 0x6a, 0x6f, 0x75, 0x72, 0x20, 0x41, 0x53, 0x4d, 0x20, 0x21, 0x00, 0x00, 0x00];
+  function chv(b) { return b === 0 ? '\\0' : b === 32 ? '␣' : String.fromCharCode(b); }
+  function octs(grp, col) {
+    E('p3-octs').innerHTML = CH.map(function (b, i) { return '<div class="p3-o' + (grp && i % 4 === 3 && i < 15 ? ' g4' : '') + '"><span class="adr">' + (i % 4 === 0 && grp ? '0x' + (0x804c020 + i).toString(16) : '') + '</span><span class="v' + (col ? ' k' + (i % 4) : '') + '">' + hx(b, 2) + '</span><span class="ch">' + esc(chv(b)) + '</span></div>'; }).join('');
+  }
+  function motsHtml(bytes, nvu) {
+    var h = '';
+    for (var w = 0; w < bytes.length / 4; w++) {
+      var g = bytes.slice(4 * w, 4 * w + 4);
+      h += '<div class="p3-mot' + (w < nvu ? ' vu' : '') + '">0x' + [3, 2, 1, 0].map(function (k) { return '<span class="k' + k + '">' + hx(g[k], 2) + '</span>'; }).join('') + '<div class="p3-lbl" style="font-size:11px">' + [3, 2, 1, 0].map(function (k) { return esc(chv(g[k])); }).join(' ') + '</div></div>';
+    }
+    return h;
+  }
+  var seqM = new Seq(E('p3-seqm'), function () {
+    var m = E('p3-mmsg');
+    return [
+      { d: 2600, f: function () { octs(false, false); E('p3-mots').innerHTML = ''; m.textContent = '1. En mémoire, la chaîne est rangée octet par octet, dans l’ordre de lecture : B o n j o u r ␣ A S M ␣ ! puis \\0, et 2 octets de remplissage (.align 8).'; } },
+      { d: 2600, f: function () { octs(true, true); m.textContent = '2. x/32xw lit par mots (w = 4 octets). gdb regroupe donc les cases par 4.'; } },
+      { d: 3200, f: function () { E('p3-mots').innerHTML = motsHtml(CH, 1); m.textContent = '3. Chaque mot est affiché comme un nombre, en little-endian : le 1er octet (42 = B) est le poids FAIBLE, il s’écrit donc à DROITE. On lit 0x6a6e6f42 = « j n o B ».'; } },
+      { d: 3200, f: function () { E('p3-mots').innerHTML = motsHtml(CH, 4); m.textContent = '4. Même chose pour les autres mots. Chaque groupe de 4 caractères apparaît retourné.'; } },
+      { d: 3000, f: function () { E('p3-mreel').style.display = 'block'; E('p3-mreel').textContent = '(gdb) x/32xw $eax      (2e ligne de la sortie réelle)\n0x804c020:\t0x6a6e6f42\t0x2072756f\t0x204d5341\t0x00000021\n\n(gdb) x/s &ma_chaine\n0x804c020:\t"Bonjour ASM !"'; m.textContent = '5. C’est exactement la 2e ligne de x/32xw dans exo2. Pour lire la chaîne dans le bon ordre : x/s ou x/14c.'; } }
+    ];
+  }, { auto: '▶ Animer', init: function () { octs(false, false); E('p3-mots').innerHTML = ''; E('p3-mreel').style.display = 'none'; E('p3-mmsg').textContent = 'Avancez étape par étape.'; } });
+  function tmots() {
+    var s = E('p3-txt').value, b = [];
+    for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); b.push(c < 128 ? c : 63); }
+    b.push(0); while (b.length % 4) b.push(0);
+    E('p3-tmots').innerHTML = motsHtml(b, 99) + '<div class="p3-lbl" style="align-self:center">avec le \\0 de .asciz, complété par des 00</div>';
+  }
+  E('p3-txt').addEventListener('input', tmots);
+
+  /* ================= 4. QUIZ ================= */
+  Quiz(E('p3-quiz'), E('p3-sc'), [
+    ['Combien d’octets occupe .asciz "ABC" ?', ['3', '4', '6'], 1, '3 caractères + le \\0 final ajouté par .asciz = 4 octets. Avec .ascii, ce serait 3.'],
+    ['Comment .word 0x1234 est-il rangé en mémoire (x86) ?', ['12 34', '34 12', '00 00 12 34'], 1, '2 octets, en little-endian : l’octet de poids faible (34) en premier.'],
+    ['Quelle directive range un entier de 4 octets ?', ['.word', '.int (ou .long)', '.quad'], 1, '.byte = 1, .word = 2, .int = .long = 4, .quad = 8 octets.'],
+    ['Après c: .byte 1 à l’adresse 0x100, on écrit .align 4 puis x: .int 5. Où est x ?', ['0x101', '0x104', '0x108'], 1, 'Le prochain multiple de 4 après 0x101 est 0x104 : .align ajoute 3 octets de remplissage.'],
+    ['msg: .asciz "Salut" puis len = . - msg. Que vaut len ?', ['5', '6', '7'], 1, '5 lettres + le \\0 = 6. Le point . est l’adresse juste après la chaîne.'],
+    ['ville est à l’adresse 0x0804c016. Que contiennent les 4 octets de p: .long ville ?', ['50 61 72 69 ("Pari")', '16 c0 04 08', '08 04 c0 16'], 1, '.long étiquette range l’ADRESSE de l’étiquette, en little-endian : 16 c0 04 08. C’est un pointeur.'],
+    ['Où peut-on écrire .lcomm buffer, 100 ?', ['dans .data', 'dans .bss', 'dans .text'], 1, '.lcomm réserve de la place non initialisée : uniquement dans .bss.'],
+    ['Dans exo2, on fait break main puis run. Quelle ligne est surlignée, et est-elle exécutée ?', ['17, déjà exécutée', '17, pas encore exécutée', '19, pas encore exécutée'], 1, 'gdb s’arrête AVANT d’exécuter la ligne 17 (movl %esp, %ebp).'],
+    ['Depuis la ligne 17, break +4 pose un point d’arrêt…', ['ligne 21 (xorl)', 'ligne 22 (ret)', 'ligne 20'], 0, '17 + 4 = 21. Arrêté là, leal var_short et leal buffer sont faites, xorl pas encore : eax et ebx contiennent les adresses.'],
+    ['Que fait la commande gdb x/4xb $eax ?', ['affiche 4 int en hexa', 'affiche 4 octets en hexa à partir de l’adresse contenue dans eax', 'affiche la valeur de eax en binaire'], 1, 'N = 4 éléments, F = x (hexa), U = b (1 octet), à l’adresse contenue dans eax.'],
+    ['Juste après x/4xb, on tape x/3d $eax + 4. Que lit gdb ?', ['3 int de 4 octets', '3 octets', 'une erreur'], 1, 'Sans taille précisée, gdb reprend la dernière (b). Écrivez x/3dw pour lire 3 int.'],
+    ['x/32xw affiche 0x6a6e6f42 là où est rangé "Bonj". Pourquoi ?', ['la chaîne est mal rangée', 'gdb lit un mot de 4 octets en little-endian : le 1er octet (B = 42) devient le poids faible, à droite', 'c’est un bug de gdb'], 1, 'Les octets sont bien dans l’ordre en mémoire ; c’est la lecture par mots qui les retourne. Utilisez x/s pour une chaîne.'],
+    ['Dans la section .text, l’étiquette main: désigne…', ['une variable', 'l’adresse de la première instruction de main', 'la valeur de retour'], 1, 'Dans .text, une étiquette repère une instruction : on peut y sauter (call, jmp).']
+  ], 'la partie 3');
+
+  /* ================= démarrage ================= */
+  chargePre(0); gReset(); tmots();
+  surOuverture.push(function () { seqM.reset(); });
+
+  ouvrirHash();
+  setInterval(function () { var b = document.body.getBoundingClientRect().height; if (b && b !== window.__hPrev) { window.__hPrev = b; signaleHauteur(); } }, 700);
+})();
+</script>
+</body>
+</html>

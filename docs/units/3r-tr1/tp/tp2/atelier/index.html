@@ -1,0 +1,1955 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier TP2 · Mémoire centrale</title>
+<style>
+  :root {
+    --fond: #ffffff; --carte: #f6f5f2; --texte: #1a1a1a; --doux: #5b6b73; --ligne: #dcdcd8;
+    --or: #c2410c; --or-vif: #f97316; --or-clair: #fde9dc; --bleu: #1d6a84; --bleu-clair: #e3eef2;
+    --vert: #2e7d4f; --vert-clair: #e2f3e8; --rouge: #b42318; --rouge-clair: #fde4e1; --jaune-clair: #fff4d6; --jaune: #8a5a00;
+    --mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+    --blanc: #ffffff; --fonce: #0b0b0c; --sur-fonce: #ffffff; --champ: #bfbfb9;
+    --term: #111418; --term-texte: #e6e6e6; --term-doux: #8fa3ad; --term-cmd: #f6c177; --term-err: #ff8f80;
+    --l0: rgba(29,106,132,.20); --l1: rgba(217,101,59,.22); --l2: rgba(46,125,79,.22); --l3: rgba(127,119,221,.24);
+    --l4: rgba(212,83,126,.22); --l5: rgba(186,137,23,.28); --l6: rgba(55,138,221,.22); --l7: rgba(120,120,120,.25);
+  }
+  html.sombre {
+    --fond: #1e2129; --carte: #262a34; --texte: #e8e8ea; --doux: #a3acb3; --ligne: #3a3f4b; --blanc: #1b1e25;
+    --or: #fb923c; --or-clair: #43281a; --bleu: #5fb3d3; --bleu-clair: #1d3440; --vert: #6fcf97; --vert-clair: #18352a;
+    --rouge: #f8877b; --rouge-clair: #42201d; --jaune-clair: #3d3216; --jaune: #f3d27a; --fonce: #f2f2f2; --sur-fonce: #111; --champ: #4a5060;
+    --term: #0d0f13; --l0: rgba(95,179,211,.28); --l1: rgba(251,146,60,.28); --l2: rgba(111,207,151,.26); --l3: rgba(160,150,255,.28);
+    --l4: rgba(240,120,170,.26); --l5: rgba(230,190,80,.28); --l6: rgba(110,170,240,.28); --l7: rgba(180,180,180,.24);
+  }
+  html.sombre .info.ok { color: #b7ecc9; } html.sombre .info.neutre { color: #cfe6ef; } html.sombre .info.wa { color: var(--jaune); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.5 "IBM Plex Sans", "Segoe UI", Arial, sans-serif; }
+  .app { padding: 14px; max-width: 1180px; margin: 0 auto; }
+  .titre { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 10px; }
+  .titre h1 { font-size: 20px; margin: 0; }
+  .titre span { color: var(--doux); font-size: 13.5px; }
+  .onglets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .onglets button { border: 1px solid var(--ligne); background: var(--carte); color: var(--texte); border-radius: 999px; padding: 6px 13px; font: inherit; font-size: 13.5px; cursor: pointer; }
+  .onglets button .n { display: inline-block; width: 20px; height: 20px; line-height: 20px; border-radius: 50%; background: var(--ligne); text-align: center; font-size: 12px; font-weight: 700; margin-right: 6px; }
+  .onglets button[aria-selected="true"] { background: var(--fonce); color: var(--sur-fonce); border-color: var(--fonce); }
+  .onglets button[aria-selected="true"] .n { background: var(--or-vif); color: #fff; }
+  .panneau { display: none; }
+  .panneau.actif { display: block; }
+  h2 { font-size: 19px; margin: 0 0 4px; }
+  h3 { font-size: 15.5px; margin: 0 0 8px; }
+  .chapeau { color: var(--doux); margin: 0 0 14px; font-size: 14px; }
+  .carte { background: var(--carte); border-radius: 10px; padding: 14px; margin-bottom: 12px; min-width: 0; }
+  .ligne-ctrl { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 10px; }
+  .lbl { font-size: 13px; color: var(--doux); }
+  label { font-size: 14px; }
+  input[type=text], select, textarea { font: inherit; padding: 5px 8px; border: 1px solid var(--champ); border-radius: 6px; background: var(--blanc); color: var(--texte); }
+  input.mono, textarea.mono { font-family: var(--mono); }
+  textarea.editeur { width: 100%; min-height: 260px; font: 13.5px/1.5 var(--mono); resize: vertical; tab-size: 8; white-space: pre; overflow-x: auto; }
+  button.act { font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--or); background: var(--or); color: #fff; cursor: pointer; }
+  button.act.sec { background: var(--blanc); color: var(--or); }
+  button.act:disabled { opacity: .45; cursor: default; }
+  .puces { display: flex; flex-wrap: wrap; gap: 6px; }
+  .puces button { font: 12.5px var(--mono); padding: 4px 9px; border-radius: 6px; border: 1px solid var(--ligne); background: var(--blanc); color: var(--texte); cursor: pointer; }
+  .puces button:hover { border-color: var(--bleu); color: var(--bleu); }
+  .puces.texte button { font-family: inherit; font-size: 13px; }
+  .mono { font-family: var(--mono); }
+  .info { border-radius: 8px; padding: 9px 12px; margin-top: 8px; font-size: 14px; line-height: 1.55; }
+  .info.ok { background: var(--vert-clair); color: #14532d; }
+  .info.ko { background: var(--rouge-clair); color: var(--rouge); }
+  .info.wa { background: var(--jaune-clair); color: #6b4500; }
+  .info.neutre { background: var(--bleu-clair); color: #0f3d4c; }
+  .info code, .expl code, td code, li code, p code { font-family: var(--mono); font-size: .92em; background: rgba(127,127,127,.14); padding: 0 4px; border-radius: 4px; }
+  .info .gas { display: block; font-family: var(--mono); font-size: 12.5px; opacity: .85; margin-top: 2px; }
+  .deux { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  @media (max-width: 860px) { .deux { grid-template-columns: minmax(0, 1fr); } }
+  /* grilles mémoire */
+  .mem { overflow-x: auto; padding-bottom: 4px; }
+  .mrow { display: flex; align-items: center; gap: 3px; margin-bottom: 3px; }
+  .mad { font: 12px var(--mono); color: var(--doux); width: 86px; flex: none; }
+  .mc { width: 30px; height: 28px; flex: none; display: inline-flex; align-items: center; justify-content: center; font: 12.5px var(--mono); border: 1px solid var(--ligne); border-radius: 5px; cursor: pointer; background: var(--blanc); color: var(--texte); }
+  .mc.vide { border-color: transparent; background: transparent; cursor: default; }
+  .mc.pad { border-style: dashed; border-color: var(--or-vif); color: var(--doux); background: transparent; }
+  .mc.crt { border-style: dotted; color: var(--doux); background: transparent; }
+  .mc.sel { outline: 2px solid var(--or-vif); outline-offset: 1px; }
+  .mc.rel { font-weight: 700; }
+  .sect-t { font-size: 13px; color: var(--doux); margin: 10px 0 6px; }
+  .sect-t b { color: var(--texte); font-family: var(--mono); }
+  .legende { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--doux); margin-top: 8px; }
+  .legende i { display: inline-block; width: 14px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; border: 1px solid var(--ligne); }
+  table.t { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  table.t th, table.t td { border-bottom: 1px solid var(--ligne); padding: 5px 7px; text-align: left; vertical-align: top; }
+  table.t th { color: var(--doux); font-weight: 600; font-size: 12.5px; }
+  table.t td.mono, table.t td .mono { font-family: var(--mono); font-size: 12.5px; }
+  .pastille { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .okc { color: var(--vert); font-weight: 700; } .koc { color: var(--rouge); font-weight: 700; } .wac { color: var(--jaune); font-weight: 700; }
+  html:not(.sombre) .wac { color: #8a5a00; }
+  .tablewrap { overflow-x: auto; }
+  /* gdb */
+  .src { font: 12.5px/1.55 var(--mono); background: var(--blanc); border: 1px solid var(--ligne); border-radius: 8px; padding: 6px 0; margin: 0; max-height: 330px; overflow: auto; white-space: pre; }
+  .src .sl { display: block; padding: 0 10px; cursor: pointer; }
+  .src .sl:hover { background: var(--bleu-clair); }
+  .src .sl.cur { background: var(--jaune-clair); }
+  .src .num { color: var(--doux); display: inline-block; width: 3.2em; }
+  .src .bp { color: var(--rouge); display: inline-block; width: 1.1em; }
+  .console { font: 13px/1.5 var(--mono); background: var(--term); color: var(--term-texte); border-radius: 8px; padding: 10px 12px; height: 300px; overflow: auto; white-space: pre; tab-size: 8; margin: 0; }
+  .console .c { color: var(--term-cmd); } .console .e { color: var(--term-err); } .console .d { color: var(--term-doux); }
+  .saisie { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+  .saisie input { flex: 1; min-width: 0; font-family: var(--mono); }
+  .regs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 10px; font: 12.5px var(--mono); }
+  .regs div { background: var(--blanc); border: 1px solid var(--ligne); border-radius: 6px; padding: 3px 8px; }
+  .regs div.chg { border-color: var(--or-vif); }
+  .regs b { color: var(--bleu); display: inline-block; width: 3.2em; }
+  .expl { font-size: 14px; }
+  /* exercice 3 */
+  .noms { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 10px; }
+  .noms label { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--doux); }
+  .noms label code { color: var(--texte); }
+  .verdict { display: grid; gap: 10px; }
+  .var { background: var(--blanc); border: 1px solid var(--ligne); border-radius: 10px; padding: 10px 12px; }
+  .var.ok { border-color: var(--vert); } .var.ko { border-color: var(--rouge); } .var.wa { border-color: var(--or-vif); }
+  .var h4 { margin: 0 0 4px; font-size: 15px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .var h4 .c { font: 13px var(--mono); color: var(--doux); font-weight: 400; }
+  .var ul { margin: 4px 0 0; padding-left: 20px; }
+  .var li { margin: 3px 0; }
+  .octets { font: 12.5px var(--mono); color: var(--doux); margin-top: 4px; word-break: break-word; }
+  .score { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .big { font: 700 22px var(--mono); }
+  /* quiz */
+  .q { background: var(--carte); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
+  .q .qt { font-size: 15px; margin-bottom: 8px; }
+  .q .ops { display: flex; flex-direction: column; gap: 6px; }
+  .q .ops button { text-align: left; font: inherit; font-size: 14px; padding: 6px 10px; border-radius: 7px; border: 1px solid var(--ligne); background: var(--blanc); color: var(--texte); cursor: pointer; }
+  .q .ops button.bon { border-color: var(--vert); background: var(--vert-clair); }
+  .q .ops button.faux { border-color: var(--rouge); background: var(--rouge-clair); }
+  .q .ops button:disabled { cursor: default; }
+  .q pre { font: 12.5px/1.45 var(--mono); background: var(--blanc); border: 1px solid var(--ligne); border-radius: 6px; padding: 6px 9px; margin: 6px 0 8px; overflow-x: auto; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  details { margin-top: 8px; } summary { cursor: pointer; color: var(--bleu); font-size: 14px; }
+  @media (max-width: 600px) { .mc { width: 26px; height: 26px; font-size: 11.5px; } .mad { width: 78px; font-size: 11px; } .app { padding: 10px; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="titre"><h1>Atelier TP2 · Mémoire centrale</h1><span>3R-TR1 · assembleur x86 32 bits (syntaxe AT&amp;T de gas)</span></div>
+  <div class="onglets" role="tablist" aria-label="Parties de l'atelier">
+    <button role="tab" id="t-prog" data-p="prog" aria-controls="p-prog" aria-selected="true"><span class="n">1</span>Mon programme</button>
+    <button role="tab" id="t-gdb" data-p="gdb" aria-controls="p-gdb" aria-selected="false"><span class="n">2</span>gdb</button>
+    <button role="tab" id="t-ex3" data-p="ex3" aria-controls="p-ex3" aria-selected="false"><span class="n">3</span>Vérifier l'exercice 3</button>
+    <button role="tab" id="t-quiz" data-p="quiz" aria-controls="p-quiz" aria-selected="false"><span class="n">★</span>Quiz TP2</button>
+  </div>
+
+  <!-- 1. MON PROGRAMME -->
+  <section class="panneau actif" id="p-prog" role="tabpanel" aria-labelledby="t-prog">
+    <h2>Mon programme : ce que l'assembleur range en mémoire</h2>
+    <p class="chapeau">Collez votre fichier <code class="mono">.s</code>. L'atelier l'assemble comme <code class="mono">gas</code> et montre, octet par octet, le contenu des sections <code class="mono">.data</code>, <code class="mono">.rodata</code> et <code class="mono">.bss</code>, avec les adresses qu'aurait votre exécutable. Cliquez sur une case pour savoir d'où vient l'octet.</p>
+    <div class="carte">
+      <div class="lbl" style="margin-bottom:6px">Charger un exemple</div>
+      <div class="puces texte" id="pr-ex" style="margin-bottom:10px"></div>
+      <div class="ligne-ctrl">
+        <label>Nom du fichier : <input type="text" class="mono" id="pr-nom" value="exo2.s" size="14" spellcheck="false" autocomplete="off"></label>
+        <label>Adresses : <select id="pr-vue">
+          <option value="exe">de l'exécutable (après édition des liens)</option>
+          <option value="obj">du fichier objet .o (as --32)</option>
+        </select></label>
+      </div>
+      <label class="sr-only" for="pr-src">Code source assembleur</label>
+      <textarea class="editeur" id="pr-src" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+      <div class="lbl" id="pr-cmd" style="margin-top:6px"></div>
+      <div id="pr-msgs"></div>
+    </div>
+    <div class="deux">
+      <div class="carte">
+        <h3>Mémoire, octet par octet</h3>
+        <div id="pr-grilles"></div>
+        <div class="legende"><span><i style="background:var(--l0)"></i>une couleur = une étiquette</span><span><i style="border-style:dashed;border-color:var(--or-vif)"></i>remplissage (.align)</span><span><i style="border-style:dotted"></i>octets ajoutés par la libc (pas par vous)</span></div>
+        <div class="info neutre" id="pr-case" aria-live="polite">Cliquez sur une case de la mémoire.</div>
+      </div>
+      <div class="carte">
+        <h3>Table des étiquettes</h3>
+        <div class="tablewrap"><table class="t" id="pr-sym"></table></div>
+        <div id="pr-carte"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. GDB -->
+  <section class="panneau" id="p-gdb" role="tabpanel" aria-labelledby="t-gdb">
+    <h2>gdb simulé, sur VOTRE programme</h2>
+    <p class="chapeau">Le programme de l'onglet 1 est « compilé » avec <code class="mono" id="gd-compil">gcc -m32 exo2.s -g -o exo2 -no-pie -z noexecstack</code>. Tapez des commandes gdb : les réponses ont le même format que le vrai gdb. Le simulateur exécute un sous-ensemble d'instructions (mov, lea, xor, add, sub, inc, dec, push, pop, cmp, jmp… et ret).</p>
+    <div class="deux">
+      <div class="carte">
+        <h3 id="gd-fich">exo2.s</h3>
+        <pre class="src" id="gd-src" aria-label="Code source ; cliquez sur une ligne pour y poser un point d'arrêt"></pre>
+        <div class="lbl" style="margin-top:6px">Cliquez sur une ligne pour poser (ou enlever) un point d'arrêt.</div>
+        <h3 style="margin-top:12px">Registres</h3>
+        <div class="regs" id="gd-regs"></div>
+      </div>
+      <div class="carte">
+        <h3>x/NFU adresse</h3>
+        <table class="t">
+          <tr><td class="mono">N</td><td>nombre d'éléments à afficher (1 par défaut)</td></tr>
+          <tr><td class="mono">F</td><td>format : <code>x</code> hexa, <code>d</code> décimal, <code>u</code> non signé, <code>o</code> octal, <code>t</code> binaire, <code>c</code> caractère, <code>s</code> chaîne</td></tr>
+          <tr><td class="mono">U</td><td>taille d'un élément : <code>b</code> 1 octet, <code>h</code> 2, <code>w</code> 4, <code>g</code> 8</td></tr>
+        </table>
+        <p class="lbl">Si F ou U manque, gdb reprend le dernier utilisé (au départ : x et w). Une étiquette sans type s'écrit <code>&amp;nom</code> : <code>x/4xb &amp;var_short</code>.</p>
+        <div class="lbl" style="margin:10px 0 6px">Commandes utiles pour ce programme :</div>
+        <div class="puces" id="gd-puces"></div>
+      </div>
+    </div>
+    <div class="carte">
+      <pre class="console" id="gd-con" aria-live="polite" aria-label="Sortie de gdb"></pre>
+      <div class="saisie">
+        <span class="mono">(gdb)</span>
+        <label class="sr-only" for="gd-in">Commande gdb</label>
+        <input type="text" id="gd-in" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="break main">
+        <button class="act" id="gd-go">Entrée</button>
+        <button class="act sec" id="gd-raz">Recommencer</button>
+      </div>
+      <div class="info neutre expl" id="gd-exp" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- 3. EXERCICE 3 -->
+  <section class="panneau" id="p-ex3" role="tabpanel" aria-labelledby="t-ex3">
+    <h2>Vérifier l'exercice 3</h2>
+    <p class="chapeau">Traduisez en assembleur les déclarations C ci-dessous, puis cliquez sur <b>Vérifier</b>. L'atelier contrôle la taille, la valeur, l'alignement et le contenu de chaque variable, et explique chaque erreur, sans donner la solution.</p>
+    <div class="carte">
+      <pre class="src" style="max-height:none;cursor:default;padding:8px 12px">char tab[] = {25,12,14};
+int x = 5;
+char c = 'P';
+char *ch = "Hello";</pre>
+      <div class="lbl" style="margin:10px 0 6px">Noms de vos étiquettes (libres : indiquez ceux que vous avez choisis)</div>
+      <div class="noms">
+        <label><span>étiquette pour <code>tab</code></span><input type="text" class="mono" id="e3-tab" value="tab" spellcheck="false" autocomplete="off"></label>
+        <label><span>étiquette pour <code>x</code></span><input type="text" class="mono" id="e3-x" value="x" spellcheck="false" autocomplete="off"></label>
+        <label><span>étiquette pour <code>c</code></span><input type="text" class="mono" id="e3-c" value="c" spellcheck="false" autocomplete="off"></label>
+        <label><span>étiquette pour <code>ch</code></span><input type="text" class="mono" id="e3-ch" value="ch" spellcheck="false" autocomplete="off"></label>
+      </div>
+      <label class="sr-only" for="e3-src">Votre programme pour l'exercice 3</label>
+      <textarea class="editeur" id="e3-src" spellcheck="false" autocomplete="off" autocapitalize="off" style="min-height:230px"></textarea>
+      <div class="ligne-ctrl" style="margin-top:8px">
+        <button class="act" id="e3-go">Vérifier</button>
+        <button class="act sec" id="e3-voir">Ouvrir dans « Mon programme » et gdb</button>
+        <button class="act sec" id="e3-raz">Repartir du squelette</button>
+      </div>
+    </div>
+    <div id="e3-res" aria-live="polite"></div>
+  </section>
+
+  <!-- 4. QUIZ -->
+  <section class="panneau" id="p-quiz" role="tabpanel" aria-labelledby="t-quiz">
+    <h2>Quiz TP2 : exercices 1 et 2</h2>
+    <p class="chapeau">Une seule bonne réponse par question. La correction s'affiche dès que vous répondez.</p>
+    <div id="qz"></div>
+    <div class="carte score"><span>Score :</span><span class="big" id="qz-score">0 / 0</span><button class="act sec" id="qz-raz">Recommencer le quiz</button></div>
+  </section>
+</div>
+<script>
+(function () {
+  "use strict";
+  function E(id) { return document.getElementById(id); }
+  function all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function hx(n, w) { var s = (typeof n === "bigint" ? n : BigInt(n)).toString(16); while (s.length < (w || 0)) s = "0" + s; return s; }
+  function h8(a) { return "0x" + hx(a >>> 0, 8); }
+  function g0x(a) { return "0x" + (a >>> 0).toString(16); }
+  function alignUp(a, n) { n = n || 1; return Math.ceil(a / n) * n; }
+  /* =====================================================================
+     1. Mini-assembleur (sous-ensemble de gas, syntaxe AT&T, 32 bits)
+     ===================================================================== */
+  var SZ = { ".byte": 1, ".word": 2, ".short": 2, ".hword": 2, ".2byte": 2, ".value": 2, ".int": 4, ".long": 4, ".4byte": 4, ".quad": 8, ".8byte": 8, ".octa": 16 };
+  var NOMTAILLE = { 1: "1 octet", 2: "2 octets", 4: "4 octets", 8: "8 octets", 16: "16 octets" };
+  var CTYPE = { 1: "char", 2: "short", 4: "int", 8: "long long" };
+
+  /* Retire les commentaires (# … et /* … *\/) en gardant les lignes. */
+  function sansCommentaires(text) {
+    var out = "", i = 0, n = text.length, inS = false;
+    while (i < n) {
+      var ch = text[i];
+      if (inS) { out += ch; if (ch === "\\" && i + 1 < n && text[i + 1] !== "\n") { out += text[i + 1]; i += 2; continue; } if (ch === '"' || ch === "\n") inS = false; i++; continue; }
+      if (ch === '"') { inS = true; out += ch; i++; continue; }
+      if (ch === "'") { out += ch; i++; if (text[i] === "\\" && i + 1 < n) { out += text.substr(i, 2); i += 2; } else if (i < n && text[i] !== "\n") { out += text[i]; i++; } if (text[i] === "'") { out += "'"; i++; } continue; }
+      if (ch === "#") { while (i < n && text[i] !== "\n") { out += " "; i++; } continue; }
+      if (ch === "/" && text[i + 1] === "*") { var j = text.indexOf("*/", i + 2), fin = j < 0 ? n : j + 2; for (var k = i; k < fin; k++) out += text[k] === "\n" ? "\n" : " "; i = fin; continue; }
+      out += ch; i++;
+    }
+    return out;
+  }
+  /* Découpe selon un séparateur (; ou ,) hors chaînes, caractères et parenthèses. */
+  function decoupe(s, sep) {
+    var out = [], cur = "", inS = false, prof = 0, i = 0;
+    while (i < s.length) {
+      var ch = s[i];
+      if (inS) { cur += ch; if (ch === "\\" && i + 1 < s.length) { cur += s[i + 1]; i += 2; continue; } if (ch === '"') inS = false; i++; continue; }
+      if (ch === '"') { inS = true; cur += ch; i++; continue; }
+      if (ch === "'") { cur += ch; i++; if (s[i] === "\\") { cur += s.substr(i, 2); i += 2; } else if (i < s.length) { cur += s[i]; i++; } if (s[i] === "'") { cur += "'"; i++; } continue; }
+      if (ch === "(") prof++; else if (ch === ")") prof--;
+      if (ch === sep && prof <= 0) { out.push(cur); cur = ""; i++; continue; }
+      cur += ch; i++;
+    }
+    out.push(cur);
+    return out;
+  }
+  var ESCC = { b: 8, f: 12, n: 10, r: 13, t: 9, v: 11, "\\": 92, "'": 39, '"': 34 };
+  /* Constante caractère de gas : 'X  'X'  '\n' … (l'apostrophe fermante est facultative). */
+  function lireCar(s, i) {
+    var j = i + 1, v, warn = null;
+    if (j >= s.length) throw { gas: "Error: bad character constant", fr: "constante caractère incomplète" };
+    if (s[j] === "\\") {
+      var c = s[j + 1];
+      if (c === undefined) throw { gas: "Error: bad character constant", fr: "constante caractère incomplète" };
+      if (ESCC[c] !== undefined) v = ESCC[c];
+      else { v = c.charCodeAt(0); if (/[0-9]/.test(c)) warn = "Attention : pour gas, '\\" + c + "' ne vaut PAS " + c + " mais le code du caractère « " + c + " » (0x" + hx(v, 2) + "). Pour l'octet nul, écrivez simplement 0."; }
+      j += 2;
+    } else { v = s.charCodeAt(j); j += 1; }
+    if (s[j] === "'") j++;
+    return { v: v, len: j - i, warn: warn };
+  }
+  /* Chaîne "…" de gas → tableau d'octets. */
+  function octetsChaine(lit) {
+    var b = [], i = 1;
+    while (i < lit.length - 1) {
+      var ch = lit[i];
+      if (ch === "\\") {
+        var c = lit[i + 1], m;
+        if (/[0-9]/.test(c)) { m = lit.substr(i + 1).match(/^[0-9]{1,3}/)[0]; var v = 0; for (var k = 0; k < m.length; k++) v = v * 8 + (m.charCodeAt(k) - 48); b.push(v & 255); i += 1 + m.length; continue; }
+        if (c === "x" || c === "X") { m = lit.substr(i + 2).match(/^[0-9a-fA-F]+/); if (m) { b.push(parseInt(m[0].slice(-2), 16)); i += 2 + m[0].length; continue; } b.push(120); i += 2; continue; }
+        b.push(ESCC[c] !== undefined ? ESCC[c] : c.charCodeAt(0)); i += 2; continue;
+      }
+      var code = ch.charCodeAt(0);
+      if (code > 255) throw { gas: "", fr: "caractère non ASCII « " + ch + " » : l'atelier ne gère que l'ASCII (écrivez sans accent)." };
+      if (code > 127) throw { gas: "", fr: "caractère accentué « " + ch + " » : en UTF-8 il occuperait 2 octets. Écrivez sans accent pour cet exercice." };
+      b.push(code); i++;
+    }
+    return b;
+  }
+  /* Liste de chaînes pour .ascii/.asciz : "a", "b" ou "a" "b". */
+  function chaines(arg, dir) {
+    var res = [], i = 0, s = arg.trim();
+    if (!s) return res;
+    while (i < s.length) {
+      while (i < s.length && /[\s,]/.test(s[i])) i++;
+      if (i >= s.length) break;
+      if (s[i] !== '"') {
+        if (s[i] === "'") throw { gas: "Error: junk at end of line, first unrecognized character is `" + s[i] + "'", fr: "une chaîne s'écrit entre guillemets doubles \"…\", pas entre apostrophes." };
+        throw { gas: "Error: junk at end of line, first unrecognized character is `" + s[i] + "'", fr: dir + " attend une chaîne entre guillemets doubles : " + dir + " \"" + s.slice(i) + "\"." };
+      }
+      var j = i + 1;
+      while (j < s.length && s[j] !== '"') { if (s[j] === "\\") j++; j++; }
+      if (j >= s.length) throw { gas: "Warning: unterminated string; newline inserted", fr: "guillemet fermant manquant : la chaîne n'est pas terminée.", k: "ko" };
+      res.push(octetsChaine(s.slice(i, j + 1)));
+      i = j + 1;
+    }
+    return res;
+  }
+
+  /* --- Expressions de gas : nombres, 'c', symboles, ., + - * / % << >> & | ^ ~ --- */
+  function evalExpr(src, ctx) {
+    var s = src.trim(), t = [], i = 0, m;
+    if (!s) throw { gas: "Warning: zero assumed for missing expression", fr: "valeur manquante (gas met 0).", k: "wa", zero: true };
+    while (i < s.length) {
+      var ch = s[i], r = s.substr(i);
+      if (/\s/.test(ch)) { i++; continue; }
+      if ((m = r.match(/^0[bB][01]+/))) { t.push({ n: BigInt("0b" + m[0].slice(2)) }); i += m[0].length; continue; }
+      if ((m = r.match(/^0[xX][0-9a-fA-F]+/))) { t.push({ n: BigInt(m[0]) }); i += m[0].length; continue; }
+      if ((m = r.match(/^0[0-9]+/))) { if (/[89]/.test(m[0])) throw { gas: "Error: junk at end of line, first unrecognized character is `" + m[0].match(/[89]/)[0] + "'", fr: "« " + m[0] + " » commence par 0 : gas le lit en OCTAL (chiffres 0 à 7). Enlevez le 0 de tête." }; t.push({ n: BigInt("0o" + m[0].slice(1)), oct: m[0] }); i += m[0].length; continue; }
+      if ((m = r.match(/^[0-9]+/))) { if (/^[0-9]+[A-Za-z_]/.test(r)) throw { gas: "Error: junk at end of line, first unrecognized character is `" + r[m[0].length] + "'", fr: "nombre mal écrit : « " + r.match(/^[0-9]+[\w]*/)[0] + " »." }; t.push({ n: BigInt(m[0]) }); i += m[0].length; continue; }
+      if (ch === "'") { var c = lireCar(s, i); if (c.warn && ctx.warn) ctx.warn(c.warn); t.push({ n: BigInt(c.v) }); i += c.len; continue; }
+      if (ch === '"') throw { str: true };
+      if ((m = r.match(/^[A-Za-z_.$][\w.$]*/))) {
+        var nm = m[0]; i += nm.length;
+        if (nm === ".") { t.push({ n: BigInt(ctx.dot), sec: ctx.sec }); continue; }
+        t.push(ctx.sym(nm)); continue;
+      }
+      if (r.substr(0, 2) === "<<" || r.substr(0, 2) === ">>") { t.push({ o: r.substr(0, 2) }); i += 2; continue; }
+      if ("+-*/%()&|^~!".indexOf(ch) >= 0) { t.push({ o: ch }); i++; continue; }
+      throw { gas: "Error: junk at end of line, first unrecognized character is `" + ch + "'", fr: "caractère inattendu « " + ch + " » dans l'expression « " + s + " »." };
+    }
+    var p = 0;
+    function abs(v, op) { if (v.sec) throw { gas: "Error: invalid operands for '" + op + "'", fr: "opération « " + op + " » impossible sur une adresse (étiquette)." }; return v.n; }
+    function prim() {
+      var k = t[p];
+      if (!k) throw { gas: "Warning: zero assumed for missing expression", fr: "expression incomplète : « " + s + " »." };
+      if (k.o === "(") { p++; var v = add(); if (!t[p] || t[p].o !== ")") throw { gas: "Error: missing ')'", fr: "parenthèse fermante manquante." }; p++; return v; }
+      if (k.o === "-") { p++; var a = prim(); return { n: -abs(a, "-"), sec: null }; }
+      if (k.o === "+") { p++; return prim(); }
+      if (k.o === "~") { p++; var b = prim(); return { n: ~abs(b, "~"), sec: null }; }
+      if (k.o === "!") { p++; var c2 = prim(); return { n: abs(c2, "!") ? 0n : 1n, sec: null }; }
+      if (k.o) throw { gas: "Error: junk at end of line, first unrecognized character is `" + k.o + "'", fr: "expression illisible : « " + s + " »." };
+      p++; return { n: k.n, sec: k.sec || null, sym: k.sym || null, undef: k.undef, oct: k.oct };
+    }
+    function mul() {
+      var v = prim();
+      while (t[p] && ["*", "/", "%", "<<", ">>"].indexOf(t[p].o) >= 0) {
+        var o = t[p++].o, r2 = prim(), a = abs(v, o), b = abs(r2, o);
+        if ((o === "/" || o === "%") && b === 0n) throw { gas: "Error: division by zero", fr: "division par zéro." };
+        v = { n: o === "*" ? a * b : o === "/" ? a / b : o === "%" ? a % b : o === "<<" ? a << b : a >> b, sec: null };
+      }
+      return v;
+    }
+    function bit() {
+      var v = mul();
+      while (t[p] && ["&", "|", "^", "!"].indexOf(t[p].o) >= 0) {
+        var o = t[p++].o, r2 = mul(), a = abs(v, o), b = abs(r2, o);
+        v = { n: o === "&" ? a & b : o === "|" ? a | b : o === "^" ? a ^ b : a | ~b, sec: null };
+      }
+      return v;
+    }
+    function add() {
+      var v = bit();
+      while (t[p] && (t[p].o === "+" || t[p].o === "-")) {
+        var o = t[p++].o, r2 = bit();
+        if (o === "+") {
+          if (v.sec && r2.sec) throw { gas: "Error: invalid operands for '+'", fr: "on ne peut pas additionner deux adresses." };
+          v = { n: v.n + r2.n, sec: v.sec || r2.sec, sym: v.sym || r2.sym, undef: v.undef || r2.undef };
+        } else {
+          if (r2.sec) {
+            if (v.sec !== r2.sec) throw { gas: "Error: can't resolve `" + (v.sym || "?") + "' - `" + (r2.sym || "?") + "'", fr: "différence entre deux étiquettes de sections différentes : impossible." };
+            v = { n: v.n - r2.n, sec: null };
+          } else v = { n: v.n - r2.n, sec: v.sec, sym: v.sym, undef: v.undef };
+        }
+      }
+      return v;
+    }
+    var res = add();
+    if (p < t.length) throw { gas: "Error: junk at end of line, first unrecognized character is `" + (t[p].o || "?") + "'", fr: "expression illisible : « " + s + " »." };
+    return res;
+  }
+
+  /* --- Instructions (sous-ensemble) : analyse et longueur du code machine --- */
+  var R32 = ["eax", "ecx", "edx", "ebx", "esp", "ebp", "esi", "edi"], R16 = ["ax", "cx", "dx", "bx", "sp", "bp", "si", "di"], R8 = ["al", "cl", "dl", "bl", "ah", "ch", "dh", "bh"];
+  function infoReg(n) { var i; if ((i = R32.indexOf(n)) >= 0) return { r: n, i: i, sz: 4 }; if ((i = R16.indexOf(n)) >= 0) return { r: n, i: i, sz: 2 }; if ((i = R8.indexOf(n)) >= 0) return { r: n, i: i, sz: 1 }; return null; }
+  var BASES = ["mov", "lea", "add", "sub", "xor", "and", "or", "cmp", "test", "inc", "dec", "neg", "not", "push", "pop", "shl", "sal", "shr", "sar", "imul", "adc", "sbb", "mul", "div", "idiv"];
+  var EXACT = ["movzbl", "movzwl", "movsbl", "movswl", "movzbw", "movsbw", "nop", "ret", "leave", "int", "cltd", "cdq", "hlt", "call", "jmp"];
+  var JCC = ["je", "jz", "jne", "jnz", "jl", "jnge", "jle", "jng", "jg", "jnle", "jge", "jnl", "jb", "jc", "jnae", "jbe", "jna", "ja", "jnbe", "jae", "jnb", "jnc", "js", "jns"];
+  function decodeMnem(m) {
+    m = m.toLowerCase();
+    if (EXACT.indexOf(m) >= 0 || JCC.indexOf(m) >= 0) return { b: m, suf: m === "movzbl" || m === "movsbl" || m === "movzwl" || m === "movswl" ? "l" : null };
+    if (BASES.indexOf(m) >= 0) return { b: m, suf: null };
+    var last = m.slice(-1), base = m.slice(0, -1);
+    if ("bwl".indexOf(last) >= 0 && BASES.indexOf(base) >= 0) return { b: base, suf: last };
+    if (m === "retl" || m === "ret") return { b: "ret", suf: null };
+    if (m === "calll") return { b: "call", suf: null };
+    if (m === "jmpl") return { b: "jmp", suf: null };
+    return null;
+  }
+  function lireOperande(o) {
+    o = o.trim(); var m;
+    if (!o) return null;
+    if (o[0] === "%") { var r = infoReg(o.slice(1).toLowerCase()); if (!r) throw { gas: "Error: bad register name `" + o + "'", fr: "registre inconnu : " + o + "." }; return { t: "reg", r: r.r, i: r.i, sz: r.sz }; }
+    if (o[0] === "$") return { t: "imm", e: o.slice(1) };
+    if (o[0] === "*") throw { gas: "", fr: "saut indirect (*) non pris en charge par l'atelier." };
+    if ((m = o.match(/^(.*?)\(\s*(%\w+)?\s*(?:,\s*(%\w+)\s*(?:,\s*(\d+))?)?\s*\)$/))) {
+      var b = m[2] ? infoReg(m[2].slice(1).toLowerCase()) : null, x = m[3] ? infoReg(m[3].slice(1).toLowerCase()) : null;
+      if ((m[2] && (!b || b.sz !== 4)) || (m[3] && (!x || x.sz !== 4))) throw { gas: "Error: bad memory operand `" + o + "'", fr: "adressage mémoire incorrect : " + o + " (registres de 32 bits attendus)." };
+      return { t: "mem", e: m[1].trim(), base: b ? b.r : null, idx: x ? x.r : null, sc: m[4] ? +m[4] : 1 };
+    }
+    return { t: "mem", e: o, base: null, idx: null, sc: 1 };
+  }
+  function analyseInstr(txt) {
+    var m = txt.match(/^([A-Za-z]+)\s*(.*)$/);
+    if (!m) return null;
+    var d = decodeMnem(m[1]);
+    if (!d) return { inconnue: m[1] };
+    var ops = m[2].trim() ? decoupe(m[2], ",").map(lireOperande) : [];
+    return { mn: d.b, suf: d.suf, ops: ops, txt: txt.trim() };
+  }
+  function tailleOp(ins) {
+    var s = { b: 1, w: 2, l: 4 }[ins.suf];
+    if (ins.mn === "movzbl" || ins.mn === "movsbl" || ins.mn === "movzwl" || ins.mn === "movswl") return 4;
+    ins.ops.forEach(function (o) { if (o && o.t === "reg" && !s && ins.mn !== "lea") s = o.sz; });
+    if (ins.mn === "lea" || ins.mn === "push" || ins.mn === "pop") s = s || 4;
+    if (ins.mn === "lea") { var d = ins.ops[1]; s = d && d.t === "reg" ? d.sz : 4; }
+    return s || 0;
+  }
+  function fitsI8(v) { return v >= -128n && v <= 127n; }
+  /* Longueur du code machine (vérifiée contre as --32 + objdump pour chaque forme). */
+  function longueur(ins, val, here, cible) {
+    var mn = ins.mn, o = ins.ops, sz = ins.sz, pre = sz === 2 ? 1 : 0;
+    function memLen(op) {
+      if (op.t !== "mem") return 1;
+      if (!op.base && !op.idx) return 5;
+      if (!op.base) return 6;
+      var n = 1 + ((op.idx || op.base === "esp") ? 1 : 0), d = op.e ? val(op.e) : null;
+      if (op.e && d && d.sec) return n + 4;
+      var dv = d ? d.n : 0n;
+      if (!op.e && op.base !== "ebp") return n;
+      return n + (fitsI8(dv) ? 1 : 4);
+    }
+    function isAcc(op) { return op && op.t === "reg" && op.i === 0; }
+    function imm(op) { var v = val(op.e); return v; }
+    if (mn === "nop" || mn === "ret" || mn === "leave" || mn === "cltd" || mn === "cdq" || mn === "hlt") return 1;
+    if (mn === "int") return 2;
+    if (mn === "call") return 5;
+    if (mn === "jmp" || JCC.indexOf(mn) >= 0) {
+      var c = cible, near = mn === "jmp" ? 5 : 6;
+      if (c === null || c === undefined) return 2;
+      var dist = c - (here + 2);
+      return dist >= -128 && dist <= 127 ? 2 : near;
+    }
+    if (mn === "push" || mn === "pop") {
+      if (o[0].t === "reg") return 1;
+      if (o[0].t === "imm") { var pv = imm(o[0]); return !pv.sec && fitsI8(pv.n) ? 2 : 5; }
+      return 1 + memLen(o[0]);
+    }
+    if (mn === "inc" || mn === "dec") { if (o[0].t === "reg") return sz === 4 ? 1 : sz === 2 ? 2 : 2; return pre + 1 + memLen(o[0]); }
+    if (mn === "neg" || mn === "not" || mn === "mul" || mn === "div" || mn === "idiv") return pre + 1 + memLen(o[0]);
+    if (mn === "movzbl" || mn === "movsbl" || mn === "movzwl" || mn === "movswl" || mn === "movzbw" || mn === "movsbw") return 2 + memLen(o[0]) + (mn.slice(-1) === "w" ? 1 : 0);
+    if (mn === "lea") return 1 + memLen(o[0]);
+    if (mn === "shl" || mn === "sal" || mn === "shr" || mn === "sar") {
+      if (o.length === 1) return pre + 1 + memLen(o[0]);
+      if (o[0].t === "imm") { var sv = imm(o[0]); return pre + 1 + memLen(o[1]) + (sv.n === 1n ? 0 : 1); }
+      return pre + 1 + memLen(o[1]);
+    }
+    if (mn === "imul") {
+      if (o.length >= 2 && o[0].t === "imm") { var iv = imm(o[0]); return pre + 1 + memLen(o[o.length - 1]) + (fitsI8(iv.n) && !iv.sec ? 1 : sz); }
+      if (o.length === 2) return pre + 2 + memLen(o[0]);
+      return pre + 1 + memLen(o[0]);
+    }
+    if (mn === "mov") {
+      var a = o[0], b = o[1];
+      if (a.t === "imm") { if (b.t === "reg") return pre + 1 + sz; return pre + 1 + memLen(b) + sz; }
+      if (a.t === "reg" && b.t === "mem" && isAcc(a) && !b.base && !b.idx) return pre + 5;
+      if (b.t === "reg" && a.t === "mem" && isAcc(b) && !a.base && !a.idx) return pre + 5;
+      return pre + 1 + memLen(a.t === "mem" ? a : b);
+    }
+    /* add sub and or xor cmp test adc sbb */
+    var A = o[0], B = o[1];
+    if (A.t === "imm") {
+      var v = imm(A);
+      if (mn === "test") { if (isAcc(B)) return pre + 1 + sz; return pre + 1 + memLen(B) + sz; }
+      if (sz === 1) { if (isAcc(B)) return 2; return 1 + memLen(B) + 1; }
+      if (!v.sec && fitsI8(v.n)) return pre + 1 + memLen(B) + 1;
+      if (isAcc(B)) return pre + 1 + sz;
+      return pre + 1 + memLen(B) + sz;
+    }
+    return pre + 1 + memLen(A.t === "mem" ? A : B);
+  }
+
+  /* --- L'assembleur proprement dit --- */
+  function nouvSec() { return { cells: [], align: 1, size: 0 }; }
+  function assemble(text, ENV, vue) {
+    var lignes = sansCommentaires(text).split("\n");
+    var P = { sec: { data: nouvSec(), rodata: nouvSec(), bss: nouvSec(), text: nouvSec() }, syms: {}, ordre: [], msgs: [], instrs: [], comm: [], equ: {}, glob: {}, typ: {}, taille: {}, autres: false, srcLignes: text.split("\n") };
+    var sec = "text", dernier = { data: null, rodata: null, bss: null, text: null }, fini = false;
+    function msg(k, l, fr, gas) { P.msgs.push({ k: k, l: l, t: fr, gas: gas || "" }); }
+    function off() { return sec === "text" ? P.sec.text.size : sec === "other" ? 0 : P.sec[sec].cells.length; }
+    function adresseCourante() { if (sec === "other") return 0; return (vue === "obj" || !ENV) ? off() : (ENV.__base[sec] || 0) + off(); }
+    function pousse(cell) { if (sec === "other") return; cell.s = dernier[sec]; P.sec[sec].cells.push(cell); if (sec === "text") P.sec.text.size++; }
+    function definir(nom, l) {
+      if (P.syms[nom] || P.equ[nom] !== undefined) { msg("ko", l, "l'étiquette « " + nom + " » est définie deux fois. Chaque étiquette doit être unique.", "Error: symbol `" + nom + "' is already defined"); return; }
+      if (sec === "other") return;
+      P.syms[nom] = { n: nom, sec: sec, off: off(), l: l }; P.ordre.push(nom); dernier[sec] = nom;
+    }
+    function ctx(l) {
+      return {
+        dot: adresseCourante(), sec: sec === "other" ? null : sec,
+        warn: function (w) { msg("wa", l, w); },
+        sym: function (nm) {
+          if (P.equ[nm] !== undefined) return { n: P.equ[nm] };
+          if (!ENV) return { n: 0n, sec: "?", sym: nm };
+          var e = ENV[nm];
+          if (!e) return { n: 0n, sec: "und", sym: nm, undef: true };
+          if (e.equ !== undefined) return { n: e.equ };
+          var v = vue === "obj" ? (e.glob ? 0 : e.off) : e.adr;
+          return { n: BigInt(v), sec: e.sec, sym: nm };
+        }
+      };
+    }
+    function ev(src, l) { return evalExpr(src, ctx(l)); }
+    function evAbs(src, l, quoi) { var r = ev(src, l); if (r.sec && r.sec !== "?") throw { gas: "Error: expected absolute expression", fr: quoi + " doit être un nombre, pas une adresse." }; return r.n; }
+    function aligne(al, fill, max, l, quoi) {
+      if (al <= 0) return;
+      if (al & (al - 1)) throw { gas: "Error: alignment not a power of 2", fr: quoi + " attend une puissance de 2 (1, 2, 4, 8, 16…)." };
+      if (sec === "other") return;
+      var S = P.sec[sec];
+      if (al > S.align) S.align = al;
+      var a = off(), pad = (al - (a % al)) % al;
+      if (max !== null && max !== undefined && pad > max) return;
+      if (sec === "text") { P.sec.text.size += pad; return; }
+      for (var q = 0; q < pad; q++) S.cells.push({ b: sec === "bss" ? 0 : (fill & 255), s: null, kind: "p", al: al, l: l });
+    }
+    for (var ln = 0; ln < lignes.length && !fini; ln++) {
+      var l = ln + 1, parts = decoupe(lignes[ln], ";");
+      for (var pi = 0; pi < parts.length; pi++) {
+        var d = parts[pi].trim(), m;
+        if (!d) continue;
+        try {
+          while ((m = d.match(/^([A-Za-z_.$][\w.$]*)\s*:(.*)$/))) { definir(m[1], l); d = m[2].trim(); }
+          if (!d) continue;
+          if ((m = d.match(/^([A-Za-z_.$][\w.$]*)\s*=\s*(.+)$/)) && m[1][0] !== ".") { P.equ[m[1]] = evAbs(m[2], l, m[1]); continue; }
+          m = d.match(/^(\S+)\s*(.*)$/);
+          var dir = m[1].toLowerCase(), arg = m[2];
+          if (dir[0] !== ".") {
+            var ins = analyseInstr(d);
+            if (!ins || ins.inconnue) {
+              var mm = d.match(/^([A-Za-z_]\w*)\s+(\.\w+)/);
+              if (mm) throw { gas: "Error: no such instruction: `" + d + "'", fr: "« " + mm[1] + " » est suivi d'une directive : il manque les deux-points après l'étiquette (" + mm[1] + ": " + mm[2] + " …)." };
+              throw { gas: "Error: no such instruction: `" + d + "'", fr: "instruction inconnue « " + (ins ? ins.inconnue : d) + " »." };
+            }
+            if (sec !== "text") {
+              msg("ko", l, "instruction « " + ins.txt + " » dans la section " + (sec === "other" ? "courante" : "." + sec) + " : gas la traduit en code machine au milieu de vos données ! Les instructions vont dans la section .text.", "");
+              continue;
+            }
+            ins.l = l; ins.off = P.sec.text.size; ins.sz = tailleOp(ins);
+            if (!ins.sz && ["nop", "ret", "leave", "int", "call", "jmp", "cltd", "cdq", "hlt"].indexOf(ins.mn) < 0 && JCC.indexOf(ins.mn) < 0)
+              throw { gas: "Error: no instruction mnemonic suffix given and no register operands; can't size `" + ins.mn + "'", fr: "taille inconnue : ajoutez le suffixe (l = 4 octets, w = 2, b = 1), par exemple " + ins.mn + "l." };
+            var here = ENV ? ENV.__base.text + ins.off : ins.off, cible = null;
+            if ((ins.mn === "jmp" || JCC.indexOf(ins.mn) >= 0 || ins.mn === "call") && ins.ops[0] && ins.ops[0].t === "mem" && ENV) { var ce = ENV[ins.ops[0].e]; if (ce && ce.sec === "text") cible = ce.adr; }
+            ins.len = longueur(ins, function (e) { try { return ev(e, l); } catch (er) { return { n: 0n }; } }, here, cible);
+            P.instrs.push(ins); P.sec.text.size += ins.len;
+            continue;
+          }
+          if (dir === ".data") { sec = "data"; continue; }
+          if (dir === ".text") { sec = "text"; continue; }
+          if (dir === ".bss") { sec = "bss"; continue; }
+          if (dir === ".section") {
+            var nm = decoupe(arg, ",")[0].trim().replace(/^"|"$/g, "");
+            if (/^\.rodata/.test(nm)) sec = "rodata"; else if (/^\.data/.test(nm)) sec = "data"; else if (/^\.bss/.test(nm)) sec = "bss"; else if (/^\.text/.test(nm)) sec = "text";
+            else { sec = "other"; if (nm !== ".note.GNU-stack") msg("wa", l, "section « " + nm + " » ignorée par l'atelier.", ""); }
+            continue;
+          }
+          if (dir === ".globl" || dir === ".global" || dir === ".weak") { decoupe(arg, ",").forEach(function (x) { if (x.trim()) P.glob[x.trim()] = true; }); continue; }
+          if (dir === ".local") { decoupe(arg, ",").forEach(function (x) { delete P.glob[x.trim()]; }); continue; }
+          if (dir === ".type") { var ta = decoupe(arg, ","); if (ta[1]) P.typ[ta[0].trim()] = /object/.test(ta[1]) ? "object" : /function/.test(ta[1]) ? "function" : "notype"; continue; }
+          if (dir === ".size") { var sa = decoupe(arg, ","); if (ENV) { try { P.taille[sa[0].trim()] = Number(evAbs(sa[1], l, ".size")); } catch (e2) { /* ignoré */ } } continue; }
+          if (dir === ".file" || dir === ".ident" || dir === ".code32" || dir === ".att_syntax" || dir === ".loc" || dir === ".cfi_startproc" || dir === ".cfi_endproc" || /^\.cfi_/.test(dir)) continue;
+          if (dir === ".end") { fini = true; break; }
+          if (dir === ".intel_syntax") throw { gas: "", fr: "syntaxe Intel non prise en charge : le TP utilise la syntaxe AT&T de gas." };
+          if (dir === ".set" || dir === ".equ" || dir === ".equiv") { var ea = decoupe(arg, ","); P.equ[ea[0].trim()] = evAbs(ea[1] || "", l, ea[0].trim()); continue; }
+          if (dir === ".lcomm" || dir === ".comm") {
+            var la = decoupe(arg, ",").map(function (x) { return x.trim(); });
+            if (la.length < 2 || !la[0]) throw { gas: "Error: expected comma after symbol-name", fr: dir + " attend : nom, taille (par exemple " + dir + " buffer, 10)." };
+            if (!/^[A-Za-z_.$][\w.$]*$/.test(la[0])) throw { gas: "Error: bad symbol name", fr: "nom invalide : « " + la[0] + " »." };
+            var taille = Number(evAbs(la[1], l, "la taille"));
+            if (taille < 0 || taille > 1048576) throw { gas: "", fr: "taille trop grande pour l'atelier (1 Mo maximum)." };
+            var al2 = la[2] ? Number(evAbs(la[2], l, "l'alignement")) : (taille >= 8 ? 8 : taille >= 4 ? 4 : taille >= 2 ? 2 : 1);
+            if (P.syms[la[0]]) { msg("ko", l, "l'étiquette « " + la[0] + " » est définie deux fois.", "Error: symbol `" + la[0] + "' is already defined"); continue; }
+            if (dir === ".comm") { P.comm.push({ n: la[0], size: taille, al: al2, l: l }); P.glob[la[0]] = true; P.syms[la[0]] = { n: la[0], sec: "bss", off: -1, l: l, comm: true, size: taille }; P.ordre.push(la[0]); continue; }
+            var B = P.sec.bss, save = sec; sec = "bss"; aligne(al2, 0, null, l, ".lcomm"); sec = save;
+            P.syms[la[0]] = { n: la[0], sec: "bss", off: B.cells.length, l: l, lcomm: true, size: taille }; P.ordre.push(la[0]);
+            for (var z = 0; z < taille; z++) B.cells.push({ b: 0, s: la[0], kind: "b", l: l });
+            continue;
+          }
+          if (dir === ".align" || dir === ".balign" || dir === ".p2align") {
+            var aa = decoupe(arg, ","), al = Number(evAbs(aa[0], l, dir));
+            if (dir === ".p2align") al = Math.pow(2, al);
+            var fill = aa[1] && aa[1].trim() ? Number(evAbs(aa[1], l, "la valeur de remplissage")) : 0, max = aa[2] && aa[2].trim() ? Number(evAbs(aa[2], l, "le maximum")) : null;
+            aligne(al, fill, max, l, dir);
+            continue;
+          }
+          if (sec === "other") continue;
+          if (SZ[dir]) {
+            var size = SZ[dir], args = decoupe(arg, ",");
+            if (args.length === 1 && !args[0].trim()) continue;
+            if (sec === "bss") throw { gas: "", fr: "la directive " + dir + " écrit une valeur : elle n'a rien à faire dans .bss (qui ne contient que des zéros). Pour des valeurs initiales, utilisez .data." };
+            for (var ai = 0; ai < args.length; ai++) {
+              var x = args[ai].trim(), r, warnStr = null;
+              if (x[0] === '"') {
+                r = { n: 0n, sec: null };
+                var qn = x.replace(/^"|"$/g, "");
+                warnStr = "« " + dir + " " + x + " » : entre guillemets doubles, gas lit « " + qn + " » comme le NOM d'un symbole ! as range 0 sans rien dire, puis gcc échoue à l'édition des liens. " + (size === 1 ? "Pour un caractère, utilisez des apostrophes : " + dir + " '" + (qn[0] || "P") + "'. Pour une chaîne, utilisez .ascii ou .asciz." : "Une chaîne se déclare avec .ascii/.asciz sous sa propre étiquette ; ici on attend un nombre ou le nom d'une étiquette.");
+                msg("ko", l, warnStr, "ld: undefined reference to `" + qn + "'");
+              } else {
+                try { r = ev(x, l); } catch (e3) { if (e3.zero) { msg("wa", l, "valeur manquante après une virgule : gas met 0.", e3.gas); r = { n: 0n }; } else throw e3; }
+              }
+              if (r.undef && ENV) {
+                if (r.sym && r.sym[0] === "$") msg("ko", l, "« " + r.sym + " » : dans une directive, on écrit le nom de l'étiquette SANS $ (" + dir + " " + r.sym.slice(1) + "). Le $ sert seulement aux valeurs immédiates des instructions. Ici gas croit que « " + r.sym + " » est un symbole externe : l'édition des liens échouera.", "ld: undefined reference to `" + r.sym + "'");
+                else msg("ko", l, "étiquette « " + r.sym + " » inconnue : elle n'est définie nulle part. gas l'accepte (symbole externe) mais l'édition des liens échouera.", "ld: undefined reference to `" + r.sym + "'");
+              }
+              if (r.sec && r.sec !== "?" && size < 4 && ENV) msg("ko", l, "« " + x + " » est une adresse (4 octets en 32 bits) : elle ne tient pas dans " + dir + " (" + NOMTAILLE[size] + "). Une adresse se range avec .long (ou .int).", "ld: relocation truncated to fit: R_386_" + (8 * size));
+              var v = r.n;
+              if (size < 8 && !(r.sec && r.sec !== "?")) {
+                var lim = 1n << BigInt(8 * size);
+                if (v >= lim || v < -(lim >> 1n)) { var mk = v < 0n ? (v & 0xffffffffffffffffn) : v; msg("wa", l, "la valeur " + x + " (= " + v + ") ne tient pas sur " + NOMTAILLE[size] + " : gas ne garde que les " + NOMTAILLE[size] + " de poids faible.", "Warning: value 0x" + mk.toString(16) + " truncated to 0x" + (((v % lim) + lim) % lim).toString(16)); }
+              }
+              var mod = 1n << BigInt(8 * size), u = ((v % mod) + mod) % mod;
+              for (var k = 0; k < size; k++) { pousse({ b: Number((u >> BigInt(8 * k)) & 255n), kind: "v", unit: size, k: k, val: v, src: x, dir: dir, l: l, rel: r.sec && r.sec !== "?" && r.sec !== "und" ? r.sym : null, str: !!warnStr }); }
+            }
+            continue;
+          }
+          if (dir === ".ascii" || dir === ".asciz" || dir === ".string") {
+            if (sec === "bss") throw { gas: "", fr: dir + " écrit des caractères : pas dans .bss (qui ne contient que des zéros). Utilisez .data ou .section .rodata." };
+            var chs = chaines(arg, dir);
+            if (!chs.length) throw { gas: "", fr: dir + " attend une chaîne entre guillemets doubles." };
+            chs.forEach(function (bytes) {
+              bytes.forEach(function (b2, k2) { pousse({ b: b2, kind: "s", unit: 1, k: k2, dir: dir, l: l }); });
+              if (dir !== ".ascii") pousse({ b: 0, kind: "z", unit: 1, dir: dir, l: l });
+            });
+            continue;
+          }
+          if (dir === ".skip" || dir === ".space" || dir === ".zero") {
+            var sk = decoupe(arg, ","), cnt = Number(evAbs(sk[0], l, dir)), fv = sk[1] ? Number(evAbs(sk[1], l, "la valeur")) & 255 : 0;
+            if (cnt < 0 || cnt > 1048576) throw { gas: "", fr: "taille trop grande pour l'atelier." };
+            for (var q2 = 0; q2 < cnt; q2++) pousse({ b: sec === "bss" ? 0 : fv, kind: "f", unit: 1, dir: dir, l: l, src: String(fv) });
+            continue;
+          }
+          if (dir === ".fill") {
+            var fa = decoupe(arg, ","), rep = Number(evAbs(fa[0], l, ".fill")), fs = fa[1] && fa[1].trim() ? Number(evAbs(fa[1], l, ".fill")) : 1, fval = fa[2] && fa[2].trim() ? evAbs(fa[2], l, ".fill") : 0n;
+            if (fs > 8) fs = 8;
+            if (rep < 0 || rep * fs > 1048576) throw { gas: "", fr: ".fill trop grand pour l'atelier." };
+            var fm = 1n << BigInt(8 * fs), fu = ((fval % fm) + fm) % fm;
+            for (var r3 = 0; r3 < rep; r3++) for (var k3 = 0; k3 < fs; k3++) pousse({ b: sec === "bss" ? 0 : Number((fu >> BigInt(8 * k3)) & 255n), kind: "v", unit: fs, k: k3, val: fval, src: String(fa[2] || 0).trim(), dir: ".fill", l: l });
+            continue;
+          }
+          if (dir === ".include" || dir === ".macro" || dir === ".org" || dir === ".rept") throw { gas: "", fr: "la directive " + dir + " n'est pas prise en charge par l'atelier." };
+          throw { gas: "Error: unknown pseudo-op: `" + dir + "'", fr: "directive inconnue « " + dir + " »" + (dir === ".bytes" || dir === ".ints" || dir === ".longs" ? " (sans s : " + dir.slice(0, -1) + ")" : dir === ".asciiz" ? " (c'est .asciz, avec un seul i)" : dir === ".char" ? " (en gas, un char se déclare avec .byte)" : dir === ".integer" ? " (c'est .int)" : "") + "." };
+        } catch (e) {
+          if (e && e.str) msg("ko", l, "chaîne entre guillemets à un endroit inattendu.", "");
+          else if (e && e.fr) msg(e.k || "ko", l, e.fr, e.gas);
+          else msg("ko", l, String(e), "");
+        }
+      }
+    }
+    return P;
+  }
+
+  /* --- Placement en mémoire : comme gcc -m32 -no-pie (ou as + ld pour _start) --- */
+  function placement(P) {
+    var D = P.sec.data, RO = P.sec.rodata, B = P.sec.bss, T = P.sec.text;
+    var aMain = !!P.syms.main && P.syms.main.sec === "text", aStart = !!P.syms._start && P.syms._start.sec === "text";
+    var L = { mode: aMain || !aStart ? "gcc" : "ld", base: {} };
+    var bssAl = B.align;
+    P.comm.forEach(function (c) { if (c.al > bssAl) bssAl = c.al; });
+    if (L.mode === "gcc") {
+      L.base.text = alignUp(0x8049156, T.align);
+      L.base.rodata = alignUp(0x804a008, RO.align);
+      L.dataOut = alignUp(0x804c004, Math.max(4, D.align));
+      L.base.data = alignUp(L.dataOut + 8, D.align);
+      L.dataEnd = L.base.data + D.cells.length;
+      L.bssOut = alignUp(L.dataEnd, Math.max(1, bssAl));
+      L.base.bss = alignUp(L.bssOut + 1, Math.max(1, B.align));
+    } else {
+      L.base.text = 0x8049000;
+      var tEnd = L.base.text + T.size, after;
+      if (RO.cells.length) { L.base.rodata = alignUp(Math.max(tEnd, 0x8049001), 0x1000); after = L.base.rodata + RO.cells.length; after = alignUp(after, 0x1000) + (after % 0x1000); }
+      else { L.base.rodata = alignUp(Math.max(tEnd, 0x8049001), 0x1000); after = L.base.rodata; }
+      L.base.data = alignUp(after, D.align);
+      L.dataEnd = L.base.data + D.cells.length;
+      L.base.bss = D.cells.length ? alignUp(L.dataEnd, Math.max(1, bssAl)) : alignUp(after, Math.max(1, bssAl));
+      L.bssOut = L.base.bss;
+    }
+    var fin = L.base.bss + B.cells.length;
+    L.comm = {};
+    P.comm.forEach(function (c) { fin = alignUp(fin, c.al); L.comm[c.n] = fin; fin += c.size; });
+    L.bssEnd = fin;
+    return L;
+  }
+  function envDe(P, L) {
+    var env = { __base: L.base };
+    Object.keys(P.syms).forEach(function (n) {
+      var s = P.syms[n];
+      var adr = s.comm ? L.comm[n] : L.base[s.sec] + s.off;
+      env[n] = { adr: adr, off: s.comm ? 0 : s.off, sec: s.sec, glob: !!P.glob[n] || !!s.comm };
+    });
+    Object.keys(P.equ).forEach(function (n) { env[n] = { equ: P.equ[n] }; });
+    return env;
+  }
+  /* Assemble en deux passes (et refait si la taille du code change à cause des sauts). */
+  function construire(text, vue) {
+    var P1 = assemble(text, null, "exe"), L = placement(P1), env = envDe(P1, L), P = null;
+    for (var it = 0; it < 4; it++) {
+      P = assemble(text, env, "exe");
+      var L2 = placement(P);
+      if (L2.base.text === L.base.text && P.sec.text.size === P1.sec.text.size && L2.base.data === L.base.data && L2.base.bss === L.base.bss) { L = L2; break; }
+      P1 = P; L = L2; env = envDe(P, L);
+    }
+    env = envDe(P, L);
+    if (vue === "obj") { var Po = assemble(text, env, "obj"); Po.L = L; Po.env = env; Po.vue = "obj"; Po.exe = P; return Po; }
+    P.L = L; P.env = env; P.vue = "exe"; P.exe = P;
+    return P;
+  }
+  /* Étendue d'une étiquette : octets jusqu'à l'étiquette suivante de la même section. */
+  function etendue(P, nom) {
+    var s = P.syms[nom];
+    if (!s) return null;
+    if (s.comm) return { cells: [], size: s.size, pad: 0, debutPad: false };
+    var S = P.sec[s.sec], fin = s.sec === "text" ? S.size : S.cells.length;
+    P.ordre.forEach(function (n) { var o = P.syms[n]; if (o.sec === s.sec && !o.comm && o.off > s.off && o.off < fin) fin = o.off; });
+    if (s.sec === "text") return { cells: [], size: fin - s.off, pad: 0 };
+    if (s.lcomm) fin = Math.min(fin, s.off + s.size);
+    var cells = S.cells.slice(s.off, fin), n2 = cells.length;
+    while (n2 > 0 && cells[n2 - 1].kind === "p") n2--;
+    var utiles = cells.slice(0, n2);
+    return { cells: utiles, size: utiles.filter(function (c) { return c.kind !== "p"; }).length, pad: utiles.length - utiles.filter(function (c) { return c.kind !== "p"; }).length, debutPad: cells.length > 0 && cells[0].kind === "p" };
+  }
+  /* =====================================================================
+     2. Mémoire simulée du processus et gdb
+     ===================================================================== */
+  var RETLIBC = 0xf7da0c75, PAGE = 0x1000;
+  function memoire(P) {
+    var L = P.L, M = {}, own = {}, zones = [];
+    function zone(a, b, connu, nom) { if (b > a) zones.push({ a: a, b: b, connu: connu, nom: nom }); }
+    function poke(a, b, o) { M[a] = b & 255; if (o) own[a] = o; }
+    ["data", "rodata", "bss"].forEach(function (s) {
+      P.sec[s].cells.forEach(function (c, i) { poke(L.base[s] + i, c.b, { s: c.kind === "p" ? null : c.s, kind: c.kind, sec: s }); });
+    });
+    P.comm.forEach(function (c) { for (var i = 0; i < c.size; i++) poke(L.comm[c.n] + i, 0, { s: c.n, kind: "b", sec: "bss" }); });
+    var bssFin = alignUp(Math.max(L.bssEnd, L.dataEnd), PAGE);
+    if (L.mode === "gcc") {
+      zone(0x8048000, 0x804a000, false, "code et en-têtes (non simulés)");
+      [3, 0, 0, 0, 1, 0, 2, 0].forEach(function (b, i) { poke(0x804a000 + i, b, { s: i < 4 ? "_fp_hw" : "_IO_stdin_used", kind: "crt", sec: "rodata" }); });
+      zone(0x804a000, 0x804b000, false, "suite de .rodata (tables .eh_frame, non simulées)");
+      zone(0x804b000, 0x804c000, false, "tables de l'éditeur de liens (.dynamic, .got)");
+      [[0x804bff4, 0x0804bf08], [0x804bff8, 0xf7ffda20], [0x804bffc, 0xf7fdaa90], [0x804c000, 0xf7da0cb0]].forEach(function (w) { for (var k = 0; k < 4; k++) poke(w[0] + k, (w[1] >>> (8 * k)) & 255, { s: null, kind: "crt", sec: "got" }); });
+      for (var a = 0x804c004; a < 0x804c004 + 8; a++) if (M[a] === undefined) poke(a, 0, { s: null, kind: "crt", sec: "data" });
+      poke(L.bssOut, 0, { s: "completed.0", kind: "crt", sec: "bss" });
+      zone(0x804c000, bssFin, true, "");
+      zone(0xfffdd000, 0x100000000, false, "pile (non simulée au-delà des premiers mots)");
+      [RETLIBC, 1, 0xffff9624, 0xffff962c, 0xffff9590, 0xf7fa4e34].forEach(function (w, i) { for (var k = 0; k < 4; k++) poke(0xffff956c + 4 * i + k, (w >>> (8 * k)) & 255, null); });
+    } else {
+      zone(0x8048000, alignUp(L.base.text + P.sec.text.size + 1, PAGE), false, "code (non simulé)");
+      if (P.sec.rodata.cells.length) zone(L.base.rodata, alignUp(L.base.rodata + P.sec.rodata.cells.length, PAGE), true, "");
+      var dp = Math.floor(Math.min(L.base.data, L.base.bss) / PAGE) * PAGE;
+      zone(dp, Math.max(bssFin, dp + PAGE), true, "");
+      zone(0xfffdd000, 0x100000000, false, "pile (non simulée au-delà des premiers mots)");
+      [1, 0xffff9b0d, 0, 0xffff9b2a].forEach(function (w, i) { for (var k = 0; k < 4; k++) poke(0xffff9620 + 4 * i + k, (w >>> (8 * k)) & 255, null); });
+    }
+    var ecrits = {};
+    return {
+      lire: function (a) {
+        a = a >>> 0;
+        if (ecrits[a] !== undefined) return { b: ecrits[a], connu: true };
+        if (M[a] !== undefined) return { b: M[a], connu: true };
+        for (var i = 0; i < zones.length; i++) { var z = zones[i]; if (a >= z.a && a < z.b) return { b: 0, connu: z.connu, nom: z.nom }; }
+        throw { acces: a };
+      },
+      ecrire: function (a, b) { a = a >>> 0; this.lire(a); var z = zones.filter(function (z2) { return a >= z2.a && a < z2.b; })[0]; if (z && a < 0x804b000 && L.mode === "gcc") throw { ecr: a }; ecrits[a] = b & 255; },
+      proprio: function (a) { return own[a >>> 0] || null; },
+      raz: function () { ecrits = {}; }
+    };
+  }
+  function symboles(P) {
+    var L = P.L, S = [];
+    P.ordre.forEach(function (n) {
+      var s = P.syms[n], e = P.env[n], ext = etendue(P, n), obj = !!(s.lcomm || s.comm || P.typ[n] === "object");
+      var taille = s.lcomm || s.comm ? s.size : P.taille[n] !== undefined ? P.taille[n] : 0;
+      S.push({ n: n, adr: e.adr, sec: s.sec, obj: obj, taille: taille, ext: ext ? (s.sec === "text" ? ext.size : ext.cells.length) : 0, texte: s.sec === "text" });
+    });
+    if (L.mode === "gcc") {
+      S.push({ n: "_fp_hw", adr: 0x804a000, sec: "rodata", obj: true, taille: 4 }, { n: "_IO_stdin_used", adr: 0x804a004, sec: "rodata", obj: true, taille: 4 });
+      S.push({ n: "data_start", adr: 0x804c004 + (L.dataOut - 0x804c004), sec: "data", obj: false, taille: 0 }, { n: "__dso_handle", adr: L.dataOut + 4, sec: "data", obj: false, taille: 0 });
+      S.push({ n: "completed.0", info: "completed", adr: L.bssOut, sec: "bss", obj: true, taille: 1 });
+      S.push({ n: "__libc_start_main@got.plt", adr: 0x804c000, sec: "got", obj: true, taille: 4 });
+    }
+    S.sort(function (a, b) { return a.adr - b.adr; });
+    return S;
+  }
+  function etiquetteX(S, a) { /* <nom+off> que gdb ajoute devant une ligne de x */
+    for (var i = S.length - 1; i >= 0; i--) { var s = S[i]; if (s.obj && s.taille > 0 && a >= s.adr && a < s.adr + s.taille) return " <" + s.n + (a > s.adr ? "+" + (a - s.adr) : "") + ">"; }
+    return "";
+  }
+  function plagesSections(P) {
+    var L = P.L, r = { text: [L.base.text, L.base.text + P.sec.text.size] };
+    if (L.mode === "gcc") { r.rodata = [0x804a000, L.base.rodata + P.sec.rodata.cells.length]; r.data = [L.dataOut, L.dataEnd]; r.bss = [L.bssOut, L.bssEnd]; r.got = [0x804bff4, 0x804c004]; }
+    else { r.rodata = [L.base.rodata, L.base.rodata + P.sec.rodata.cells.length]; r.data = [L.base.data, L.dataEnd]; r.bss = [L.base.bss, L.bssEnd]; }
+    return r;
+  }
+
+  /* --- Représentation des caractères et chaînes comme gdb --- */
+  var ESCG = { 7: "\\a", 8: "\\b", 9: "\\t", 10: "\\n", 11: "\\v", 12: "\\f", 13: "\\r", 27: "\\033", 92: "\\\\" };
+  function carG(b, q) { if (ESCG[b]) return ESCG[b]; if (b === q) return "\\" + String.fromCharCode(q); if (b >= 32 && b < 127) return String.fromCharCode(b); return "\\" + ("00" + b.toString(8)).slice(-3); }
+  function carLit(b) { return "'" + (b === 0 ? "\\000" : carG(b, 39)) + "'"; }
+  function chaineG(bytes, coupe) {
+    var parts = [], i = 0, cur = "";
+    while (i < bytes.length) {
+      var j = i; while (j < bytes.length && bytes[j] === bytes[i]) j++;
+      if (j - i > 10) { if (cur) { parts.push('"' + cur + '"'); cur = ""; } parts.push(carLit(bytes[i]) + " <repeats " + (j - i) + " times>"); i = j; continue; }
+      for (var k = i; k < j; k++) cur += bytes[k] === 0 ? "\\000" : carG(bytes[k], 34);
+      i = j;
+    }
+    if (cur || !parts.length) parts.push('"' + cur + '"');
+    return parts.join(", ") + (coupe ? "..." : "");
+  }
+
+  /* --- Expressions de gdb (sous-ensemble du C) --- */
+  var T_INT = { k: "int", sz: 4, sg: true, nm: "int" }, T_UINT = { k: "int", sz: 4, sg: false, nm: "unsigned int" }, T_LL = { k: "int", sz: 8, sg: true, nm: "long long" }, T_CHAR = { k: "int", sz: 1, sg: true, nm: "char", ch: true };
+  var TYPES = { "char": T_CHAR, "signed char": T_CHAR, "unsigned char": { k: "int", sz: 1, sg: false, nm: "unsigned char", ch: true }, "short": { k: "int", sz: 2, sg: true, nm: "short" }, "unsigned short": { k: "int", sz: 2, sg: false, nm: "unsigned short" }, "int": T_INT, "unsigned int": T_UINT, "unsigned": T_UINT, "long": { k: "int", sz: 4, sg: true, nm: "long" }, "unsigned long": { k: "int", sz: 4, sg: false, nm: "unsigned long" }, "long long": T_LL, "unsigned long long": { k: "int", sz: 8, sg: false, nm: "unsigned long long" }, "void": { k: "void", sz: 1, nm: "void" } };
+  var NODBG = { k: "nodbg", nm: "<data variable, no debug info>" };
+  function ptr(t) { return { k: "ptr", to: t, sz: 4 }; }
+  function sizeofT(t) { return t.k === "ptr" || t.k === "fn" ? 4 : t.k === "arr" ? t.n * sizeofT(t.of) : t.sz || 1; }
+  function nomType(t) { if (t.k === "ptr") return t.to.k === "nodbg" ? "<data variable, no debug info> *" : nomType(t.to) + (t.to.k === "ptr" ? "*" : " *"); return t.nm; }
+  function norm(v, t) { var sz = BigInt(8 * Math.min(8, sizeofT(t))), m = 1n << sz, u = ((v % m) + m) % m; if (t.k === "int" && t.sg && u >= (m >> 1n)) return u - m; return u; }
+  function GdbErr(t) { this.t = t; }
+
+  function gdbExpr(src, G) {
+    var s = src.trim(), toks = [], i = 0, m;
+    while (i < s.length) {
+      var r = s.substr(i), c = s[i];
+      if (/\s/.test(c)) { i++; continue; }
+      if ((m = r.match(/^0[xX][0-9a-fA-F]+/))) { toks.push({ num: BigInt(m[0]), lit: true }); i += m[0].length; continue; }
+      if ((m = r.match(/^[0-9]+/))) { toks.push({ num: /^0[0-7]+$/.test(m[0]) ? BigInt("0o" + m[0].slice(1)) : BigInt(m[0]), lit: true }); i += m[0].length; continue; }
+      if ((m = r.match(/^'(\\[0-7]{1,3}|\\.|[^\\'])'/))) { var cc = m[1], cv; if (cc[0] === "\\") { if (/[0-7]/.test(cc[1])) cv = parseInt(cc.slice(1), 8); else cv = ESCC[cc[1]] !== undefined ? ESCC[cc[1]] : cc[1] === "a" ? 7 : cc.charCodeAt(1); } else cv = cc.charCodeAt(0); toks.push({ chr: cv }); i += m[0].length; continue; }
+      if ((m = r.match(/^"((?:\\.|[^"\\])*)"/))) { toks.push({ str: octetsChaine(m[0]) }); i += m[0].length; continue; }
+      if ((m = r.match(/^\$[A-Za-z_]\w*|^\$\d*|^\$\$\d*/))) { toks.push({ reg: m[0] }); i += m[0].length; continue; }
+      if ((m = r.match(/^[A-Za-z_][\w.]*/))) { toks.push({ id: m[0] }); i += m[0].length; continue; }
+      if ("+-*/%&()@~".indexOf(c) >= 0) { toks.push({ o: c }); i += 1; continue; }
+      throw new GdbErr("Invalid character '" + c + "' in expression.");
+    }
+    var p = 0;
+    function pk() { return toks[p]; }
+    function estType(k) {
+      if (!toks[k] || !toks[k].id) return null;
+      var words = [], q = k;
+      while (toks[q] && toks[q].id && /^(unsigned|signed|char|short|int|long|void)$/.test(toks[q].id)) { words.push(toks[q].id); q++; }
+      if (!words.length) return null;
+      var nm = words.join(" ").replace(/^signed (?!char)/, "").replace(/ int$/, function (x) { return words.length > 1 && /short|long/.test(words[words.length - 2]) ? "" : x; });
+      var t = TYPES[nm]; if (!t) return null;
+      var stars = 0; while (toks[q] && toks[q].o === "*") { stars++; q++; }
+      for (var z = 0; z < stars; z++) t = ptr(t);
+      return { t: t, fin: q };
+    }
+    function rv(v) {
+      if (v.t.k === "nodbg") throw new GdbErr("'" + v.nom + "' has unknown type; cast it to its declared type");
+      if (v.lv !== undefined && v.t.k !== "arr" && v.val === undefined) v.val = lireMem(G, v.lv, sizeofT(v.t), v.t);
+      return v;
+    }
+    function num(v) { rv(v); if (v.t.k === "arr" || v.t.k === "str") throw new GdbErr("Argument to arithmetic operation not a number or boolean."); return v.val; }
+    function arith(a, b) { var ta = a.t, tb = b.t; if (ta.k === "ptr" || tb.k === "ptr") return null; var sz = Math.max(4, ta.sz || 4, tb.sz || 4); if (sz === 8) return (ta.sz === 8 && !ta.sg) || (tb.sz === 8 && !tb.sg) ? TYPES["unsigned long long"] : T_LL; if ((ta.sz === 4 && !ta.sg) || (tb.sz === 4 && !tb.sg)) return T_UINT; return T_INT; }
+    function prim() {
+      var k = pk();
+      if (!k) throw new GdbErr("A syntax error in expression, near `'.");
+      if (k.o === "(") { p++; var v = expr(); if (!pk() || pk().o !== ")") throw new GdbErr("A syntax error in expression, near `" + s.slice(0) + "'."); p++; return v; }
+      p++;
+      if (k.num !== undefined) { var t = k.num <= 2147483647n ? T_INT : k.num <= 4294967295n && /^0x/i.test(s) ? T_UINT : T_LL; return { t: t, val: k.num }; }
+      if (k.chr !== undefined) return { t: T_CHAR, val: BigInt(k.chr) };
+      if (k.str) return { t: { k: "str" }, bytes: k.str };
+      if (k.reg) return registreV(G, k.reg);
+      if (k.id) {
+        if (k.id === "sizeof") {
+          if (pk() && pk().o === "(") { var ty = estType(p + 1); if (ty && toks[ty.fin] && toks[ty.fin].o === ")") { p = ty.fin + 1; return { t: T_UINT, val: BigInt(sizeofT(ty.t)) }; } }
+          var e = una(); if (e.t.k === "nodbg") throw new GdbErr("'" + e.nom + "' has unknown type; cast it to its declared type"); return { t: T_UINT, val: BigInt(sizeofT(e.t)) };
+        }
+        var sy = G.S.filter(function (x) { return x.n === k.id; })[0];
+        if (!sy) throw new GdbErr('No symbol "' + k.id + '" in current context.');
+        if (sy.texte) return { t: { k: "fn" }, val: BigInt(sy.adr), nom: k.id, fnv: true };
+        return { t: NODBG, lv: sy.adr, nom: k.id };
+      }
+      throw new GdbErr("A syntax error in expression, near `" + s + "'.");
+    }
+    function arobase() {
+      var v = una();
+      while (pk() && pk().o === "@") {
+        p++; var n = Number(num(una()));
+        if (v.lv === undefined) throw new GdbErr("Only values in memory can be extended with '@'.");
+        if (v.t.k === "nodbg") throw new GdbErr("'" + v.nom + "' has unknown type; cast it to its declared type");
+        if (n <= 0) throw new GdbErr("Only values in memory can be extended with '@'.");
+        v = { t: { k: "arr", of: v.t, n: n }, lv: v.lv };
+      }
+      return v;
+    }
+    function una() {
+      var k = pk();
+      if (!k) throw new GdbErr("A syntax error in expression, near `'.");
+      if (k.o === "-") { p++; var a = una(); var r = num(a), t = a.t.sz && a.t.sz > 4 ? a.t : T_INT; return { t: t, val: norm(-r, t) }; }
+      if (k.o === "~") { p++; var b = una(); var t2 = arith(b, { t: T_INT }) || T_INT; return { t: t2, val: norm(~num(b), t2) }; }
+      if (k.o === "*") {
+        p++; var c = una(); rv(c);
+        if (c.t.k !== "ptr") { if (c.t.k === "int") return { t: T_INT, lv: Number(c.val) >>> 0 }; throw new GdbErr("Attempt to take contents of a non-pointer value."); }
+        if (c.t.to.k === "nodbg") return { t: NODBG, lv: Number(c.val), nom: "*" };
+        if (c.t.to.k === "void") throw new GdbErr("Attempt to take contents of a non-pointer value.");
+        return { t: c.t.to, lv: Number(c.val) >>> 0 };
+      }
+      if (k.o === "&") { p++; var d = una(); if (d.lv === undefined) { if (d.fnv) return d; throw new GdbErr("Attempt to take address of value not located in memory."); } return { t: ptr(d.t.k === "arr" ? d.t : d.t), val: BigInt(d.lv), cible: d }; }
+      if (k.o === "(") {
+        var ty = estType(p + 1);
+        if (ty && toks[ty.fin] && toks[ty.fin].o === ")") {
+          p = ty.fin + 1; var x = una();
+          if (x.t.k === "nodbg") { if (ty.t.k === "void") throw new GdbErr("Invalid cast."); return { t: ty.t, lv: x.lv }; }
+          rv(x);
+          if (x.t.k === "str" || x.t.k === "arr") throw new GdbErr("Invalid cast.");
+          return { t: ty.t, val: ty.t.k === "void" ? 0n : norm(x.val, ty.t.k === "ptr" ? T_UINT : ty.t) };
+        }
+      }
+      return prim();
+    }
+    function mul() {
+      var v = arobase();
+      while (pk() && (pk().o === "*" || pk().o === "/" || pk().o === "%")) {
+        var o = toks[p++].o, w = arobase(), a = num(v), b = num(w), t = arith(v, w);
+        if (!t) throw new GdbErr("Argument to arithmetic operation not a number or boolean.");
+        if (o !== "*" && b === 0n) throw new GdbErr("Division by zero");
+        v = { t: t, val: norm(o === "*" ? a * b : o === "/" ? a / b : a % b, t) };
+      }
+      return v;
+    }
+    function add() {
+      var v = mul();
+      while (pk() && (pk().o === "+" || pk().o === "-")) {
+        var o = toks[p++].o, w = mul(); rv(v); rv(w);
+        if (v.t.k === "ptr" && w.t.k !== "ptr") {
+          if (v.t.to.k === "nodbg") throw new GdbErr('Cannot perform pointer math on incomplete type "<data variable, no debug info>", try casting to a known type, or void *.');
+          var sc = BigInt(v.t.to.k === "void" ? 1 : sizeofT(v.t.to));
+          v = { t: v.t, val: norm(v.val + (o === "+" ? 1n : -1n) * num(w) * sc, T_UINT) }; continue;
+        }
+        if (v.t.k === "ptr" && w.t.k === "ptr" && o === "-") { v = { t: T_INT, val: (v.val - w.val) / BigInt(sizeofT(v.t.to.k === "nodbg" ? T_CHAR : v.t.to)) }; continue; }
+        if (w.t.k === "ptr" && o === "+") { if (w.t.to.k === "nodbg") throw new GdbErr('Cannot perform pointer math on incomplete type "<data variable, no debug info>", try casting to a known type, or void *.'); v = { t: w.t, val: norm(w.val + num(v) * BigInt(sizeofT(w.t.to)), T_UINT) }; continue; }
+        var t = arith(v, w); if (!t) throw new GdbErr("Argument to arithmetic operation not a number or boolean.");
+        v = { t: t, val: norm(o === "+" ? num(v) + num(w) : num(v) - num(w), t) };
+      }
+      return v;
+    }
+    function expr() { return add(); }
+    var res = expr();
+    if (p < toks.length) throw new GdbErr("A syntax error in expression, near `" + s.slice(s.indexOf(toks[p].o || toks[p].id || "")) + "'.");
+    return res;
+  }
+  function lireOctets(G, a, n) { var r = []; for (var i = 0; i < n; i++) { var x = G.mem.lire(a + i); r.push(x.b); if (!x.connu) G.inconnu = true; } return r; }
+  function lireMem(G, a, n, t) {
+    var b; try { b = lireOctets(G, a, n); } catch (e) { if (e.acces !== undefined) throw new GdbErr("Cannot access memory at address 0x" + (a >>> 0).toString(16)); throw e; }
+    var v = 0n; for (var i = n - 1; i >= 0; i--) v = (v << 8n) | BigInt(b[i]);
+    return t && t.k === "int" ? norm(v, t) : v;
+  }
+  function registreV(G, nom) {
+    var n = nom.slice(1).toLowerCase();
+    if (/^\$?\d*$/.test(n) || n === "$") { var h = G.hist; if (!h.length) throw new GdbErr("History is empty."); var idx = n === "" || n === "$" ? h.length - 1 : /^\$\d+$/.test(n) ? h.length - 1 - Number(n.slice(1)) : Number(n) - 1; if (!h[idx]) throw new GdbErr("History has not yet reached $" + n + "."); return h[idx]; }
+    if (!G.vivant) throw new GdbErr("No registers.");
+    var r = infoReg(n === "sp" ? "esp" : n === "fp" ? "ebp" : n === "pc" ? "eip" : n);
+    if (n === "pc" || n === "eip") return { t: { k: "fn" }, val: BigInt(G.eip), fnv: true };
+    if (n === "eflags") return { t: { k: "flags" }, val: BigInt(G.eflags()) };
+    if (!r) { if (["cs", "ss", "ds", "es", "fs", "gs"].indexOf(n) >= 0) return { t: T_INT, val: BigInt({ cs: 35, ss: 43, ds: 43, es: 43, fs: 0, gs: 99 }[n]) }; return { t: { k: "void" }, val: 0n, vide: true }; }
+    var v = BigInt(regLire(G, r.r));
+    if (r.r === "esp" || r.r === "ebp") return { t: ptr(TYPES["void"]), val: v };
+    var t = r.sz === 4 ? T_INT : r.sz === 2 ? TYPES["short"] : { k: "int", sz: 1, sg: true, nm: "int8_t" };
+    return { t: t, val: norm(v, t) };
+  }
+  function nomAdr(G, a, texteSeul) {
+    var best = null;
+    G.S.forEach(function (s) { if ((s.texte || !texteSeul) && s.adr <= a && (!best || s.adr >= best.adr)) best = s; });
+    if (!best || !best.texte) return "";
+    var fin = G.P.L.base.text + G.P.sec.text.size;
+    if (a >= fin) return "";
+    return " <" + best.n + (a > best.adr ? "+" + (a - best.adr) : "") + ">";
+  }
+  function formatEntier(v, t, F) {
+    var sz = Math.min(8, sizeofT(t)), m = 1n << BigInt(8 * sz), u = ((v % m) + m) % m;
+    if (F === "x") return "0x" + u.toString(16);
+    if (F === "o") return u === 0n ? "0" : "0" + u.toString(8);
+    if (F === "t") return u.toString(2);
+    if (F === "u") return u.toString();
+    if (F === "d") return (u >= (m >> 1n) ? u - m : u).toString();
+    if (F === "c") { var b = Number(u & 255n); return (b > 127 ? b - 256 : b) + " " + carLit(b); }
+    if (t.ch) return v.toString() + " " + carLit(Number(u & 255n));
+    return v.toString();
+  }
+  function formatValeur(G, v, F) {
+    var t = v.t;
+    if (t.k === "nodbg") throw new GdbErr("'" + v.nom + "' has unknown type; cast it to its declared type");
+    if (t.k === "str") return chaineG(v.bytes);
+    if (t.k === "flags") return drapeauxTexte(Number(v.val));
+    if (t.k === "void" && v.vide) return "void";
+    if (t.k === "arr") {
+      var el = t.of, n = t.n, sz = sizeofT(el), vals = [];
+      if (el.ch && !F) { var by = lireOctets(G, v.lv, n); if (by.length && by[by.length - 1] === 0) by.pop(); return chaineG(by); }
+      for (var i = 0; i < n; i++) vals.push(formatValeur(G, { t: el, lv: v.lv + i * sz }, F));
+      return "{" + vals.join(", ") + "}";
+    }
+    if (v.val === undefined && v.lv !== undefined) v.val = lireMem(G, v.lv, sizeofT(t), t);
+    if (t.k === "fn") { if (F) return formatEntier(v.val, T_UINT, F); return "(void (*)()) 0x" + v.val.toString(16) + nomAdr(G, Number(v.val), true); }
+    if (t.k === "ptr") {
+      if (F) return formatEntier(v.val, T_UINT, F);
+      var a = Number(v.val), lab = etiquetteX(G.S, a) || nomAdr(G, a, true);
+      if (t.to.ch) { var bytes = [], ok = true, coupe = false; try { for (var k = 0; k < 200; k++) { var b = G.mem.lire(a + k).b; if (!b) break; bytes.push(b); } if (bytes.length === 200) coupe = true; } catch (e) { ok = false; } return "0x" + a.toString(16) + lab + " " + (ok ? chaineG(bytes, coupe) : "<error: Cannot access memory at address 0x" + a.toString(16) + ">"); }
+      return "(" + nomType(t) + ") 0x" + a.toString(16) + lab;
+    }
+    return formatEntier(v.val, t, F);
+  }
+  function drapeauxTexte(f) { var n = []; [[0x1, "CF"], [0x4, "PF"], [0x10, "AF"], [0x40, "ZF"], [0x80, "SF"], [0x200, "IF"], [0x800, "OF"]].forEach(function (x) { if (f & x[0]) n.push(x[1]); }); return "[ " + n.join(" ") + (n.length ? " " : "") + "]"; }
+
+  /* --- Exécution des instructions (sous-ensemble) --- */
+  function regLire(G, r) {
+    var i = R32.indexOf(r); if (i >= 0) return G.R[r] >>> 0;
+    i = R16.indexOf(r); if (i >= 0) return G.R[R32[i]] & 0xffff;
+    i = R8.indexOf(r); if (i >= 0) return i < 4 ? G.R[R32[i]] & 0xff : (G.R[R32[i - 4]] >>> 8) & 0xff;
+    return 0;
+  }
+  function regEcrire(G, r, v) {
+    var i = R32.indexOf(r); if (i >= 0) { G.R[r] = v >>> 0; G.chg[r] = true; return; }
+    i = R16.indexOf(r); if (i >= 0) { G.R[R32[i]] = ((G.R[R32[i]] & 0xffff0000) | (v & 0xffff)) >>> 0; G.chg[R32[i]] = true; return; }
+    i = R8.indexOf(r); if (i >= 0) { if (i < 4) G.R[R32[i]] = ((G.R[R32[i]] & 0xffffff00) | (v & 0xff)) >>> 0; else G.R[R32[i - 4]] = ((G.R[R32[i - 4]] & 0xffff00ff) | ((v & 0xff) << 8)) >>> 0; G.chg[R32[i < 4 ? i : i - 4]] = true; }
+  }
+  function valExpr(G, e) { var r = evalExpr(e, { dot: 0, sec: null, sym: function (nm) { if (G.P.equ[nm] !== undefined) return { n: G.P.equ[nm] }; var x = G.P.env[nm]; if (!x) throw { fr: "symbole inconnu " + nm }; return { n: BigInt(x.adr), sec: x.sec, sym: nm }; } }); return Number(BigInt.asUintN(32, r.n)); }
+  function ea(G, op) { var a = op.e ? valExpr(G, op.e) : 0; if (op.base) a += G.R[op.base]; if (op.idx) a += G.R[op.idx] * op.sc; return a >>> 0; }
+  function lireOp(G, op, sz) {
+    if (op.t === "reg") return regLire(G, op.r);
+    if (op.t === "imm") return valExpr(G, op.e) & (sz === 4 ? 0xffffffff : sz === 2 ? 0xffff : 0xff);
+    var a = ea(G, op), v = 0;
+    for (var i = sz - 1; i >= 0; i--) { var x; try { x = G.mem.lire(a + i); } catch (e) { throw { segv: a + i }; } v = v * 256 + x.b; }
+    return v >>> 0;
+  }
+  function ecrireOp(G, op, sz, v) {
+    if (op.t === "reg") return regEcrire(G, op.r, v);
+    if (op.t !== "mem") throw { nonsim: "destination invalide" };
+    var a = ea(G, op);
+    for (var i = 0; i < sz; i++) { try { G.mem.ecrire(a + i, (v >>> (8 * i)) & 255); } catch (e) { throw { segv: a + i }; } }
+    G.memChg = true;
+  }
+  function signe(v, sz) { var b = 8 * sz; v = v >>> 0; if (sz < 4) v &= (1 << b) - 1; return v >= Math.pow(2, b - 1) ? v - Math.pow(2, b) : v; }
+  function masque(v, sz) { return sz === 4 ? v >>> 0 : v & ((1 << (8 * sz)) - 1); }
+  function flagsRes(G, r, sz) { var m = masque(r, sz); G.F.ZF = m === 0; G.F.SF = signe(m, sz) < 0; var b = m & 0xff, c = 0; while (b) { c += b & 1; b >>= 1; } G.F.PF = c % 2 === 0; }
+  function cond(G, mn) {
+    var F = G.F;
+    switch (mn) {
+      case "je": case "jz": return F.ZF; case "jne": case "jnz": return !F.ZF;
+      case "jl": case "jnge": return F.SF !== F.OF; case "jge": case "jnl": return F.SF === F.OF;
+      case "jle": case "jng": return F.ZF || F.SF !== F.OF; case "jg": case "jnle": return !F.ZF && F.SF === F.OF;
+      case "jb": case "jc": case "jnae": return F.CF; case "jae": case "jnb": case "jnc": return !F.CF;
+      case "jbe": case "jna": return F.CF || F.ZF; case "ja": case "jnbe": return !F.CF && !F.ZF;
+      case "js": return F.SF; case "jns": return !F.SF;
+    }
+    return false;
+  }
+  function pousser(G, v) { G.R.esp = (G.R.esp - 4) >>> 0; G.chg.esp = true; for (var i = 0; i < 4; i++) { try { G.mem.ecrire(G.R.esp + i, (v >>> (8 * i)) & 255); } catch (e) { throw { segv: G.R.esp }; } } }
+  function depiler(G) { var v = 0; for (var i = 3; i >= 0; i--) { var x; try { x = G.mem.lire(G.R.esp + i); } catch (e) { throw { segv: G.R.esp }; } v = v * 256 + x.b; } G.R.esp = (G.R.esp + 4) >>> 0; G.chg.esp = true; return v >>> 0; }
+  /* Exécute UNE instruction à G.eip. Renvoie éventuellement un événement { fin, code } / { segv } / { libc }. */
+  function executer(G, ins) {
+    var o = ins.ops, sz = ins.sz || 4, mn = ins.mn, suiv = (G.eip + ins.len) >>> 0, a, b, r;
+    switch (mn) {
+      case "mov": ecrireOp(G, o[1], sz, lireOp(G, o[0], sz)); break;
+      case "movzbl": case "movzbw": ecrireOp(G, o[1], mn === "movzbw" ? 2 : 4, lireOp(G, o[0], 1)); break;
+      case "movzwl": ecrireOp(G, o[1], 4, lireOp(G, o[0], 2)); break;
+      case "movsbl": case "movsbw": ecrireOp(G, o[1], mn === "movsbw" ? 2 : 4, signe(lireOp(G, o[0], 1), 1) >>> 0); break;
+      case "movswl": ecrireOp(G, o[1], 4, signe(lireOp(G, o[0], 2), 2) >>> 0); break;
+      case "lea": if (o[0].t !== "mem") throw { nonsim: "lea attend une adresse mémoire" }; ecrireOp(G, o[1], sz, ea(G, o[0])); break;
+      case "add": case "sub": case "cmp": case "adc": case "sbb":
+        a = lireOp(G, o[1], sz); b = lireOp(G, o[0], sz);
+        var cin = (mn === "adc" || mn === "sbb") && G.F.CF ? 1 : 0;
+        if (mn === "add" || mn === "adc") { r = a + b + cin; G.F.CF = r > masque(-1, sz); G.F.OF = signe(a, sz) + signe(b, sz) + cin !== signe(r, sz); }
+        else { r = a - b - cin; G.F.CF = a < b + cin; G.F.OF = signe(a, sz) - signe(b, sz) - cin !== signe(r, sz); }
+        flagsRes(G, r, sz); if (mn !== "cmp") ecrireOp(G, o[1], sz, masque(r, sz)); break;
+      case "and": case "or": case "xor": case "test":
+        a = lireOp(G, o[1], sz); b = lireOp(G, o[0], sz);
+        r = mn === "and" || mn === "test" ? a & b : mn === "or" ? a | b : a ^ b;
+        G.F.CF = false; G.F.OF = false; flagsRes(G, r, sz); if (mn !== "test") ecrireOp(G, o[1], sz, masque(r, sz)); break;
+      case "inc": case "dec":
+        a = lireOp(G, o[0], sz); r = mn === "inc" ? a + 1 : a - 1; G.F.OF = signe(masque(r, sz), sz) !== signe(a, sz) + (mn === "inc" ? 1 : -1); flagsRes(G, r, sz); ecrireOp(G, o[0], sz, masque(r, sz)); break;
+      case "neg": a = lireOp(G, o[0], sz); r = -a; G.F.CF = a !== 0; flagsRes(G, r, sz); ecrireOp(G, o[0], sz, masque(r, sz)); break;
+      case "not": a = lireOp(G, o[0], sz); ecrireOp(G, o[0], sz, masque(~a, sz)); break;
+      case "shl": case "sal": case "shr": case "sar":
+        var dst = o.length === 1 ? o[0] : o[1], n = o.length === 1 ? 1 : (o[0].t === "reg" ? regLire(G, "cl") : lireOp(G, o[0], 1)) & 31;
+        a = lireOp(G, dst, sz);
+        r = mn === "shr" ? a >>> n : mn === "sar" ? signe(a, sz) >> n : a * Math.pow(2, n);
+        if (n) { flagsRes(G, r, sz); ecrireOp(G, dst, sz, masque(r, sz)); } break;
+      case "imul":
+        if (o.length === 1) throw { nonsim: "imul à un seul opérande (résultat dans edx:eax)" };
+        var src2 = o.length === 3 ? o[1] : o[1], fac = lireOp(G, o[0], sz), base2 = lireOp(G, o.length === 3 ? o[1] : o[1], sz);
+        r = Number(BigInt.asIntN(32, BigInt(signe(fac, sz)) * BigInt(signe(base2, sz))));
+        ecrireOp(G, o[o.length - 1], sz, masque(r, sz)); void src2; break;
+      case "push": pousser(G, lireOp(G, o[0], 4)); break;
+      case "pop": ecrireOp(G, o[0], 4, depiler(G)); break;
+      case "nop": break;
+      case "cltd": case "cdq": G.R.edx = (G.R.eax >>> 31) ? 0xffffffff : 0; G.chg.edx = true; break;
+      case "leave": G.R.esp = G.R.ebp; G.R.ebp = depiler(G); G.chg.ebp = true; break;
+      case "ret": G.eip = depiler(G); return { ret: true };
+      case "jmp": G.eip = valExpr(G, o[0].e); return null;
+      case "int":
+        var nn = valExpr(G, o[0].e);
+        if (nn !== 0x80) throw { nonsim: "int $" + nn };
+        if (G.R.eax === 1) return { fin: true, code: G.R.ebx & 255 };
+        if (G.R.eax === 4) { var bytes = []; for (var q = 0; q < G.R.edx && q < 4096; q++) bytes.push(G.mem.lire(G.R.ecx + q).b); G.sortie += String.fromCharCode.apply(null, bytes); G.R.eax = bytes.length; G.chg.eax = true; break; }
+        throw { nonsim: "appel système numéro " + G.R.eax + " (seuls exit = 1 et write = 4 sont simulés)" };
+      case "call": throw { nonsim: "call " + (o[0] && o[0].e) + " (les appels de fonctions ne sont pas simulés)" };
+      default:
+        if (JCC.indexOf(mn) >= 0) { G.eip = cond(G, mn) ? valExpr(G, o[0].e) : suiv; return null; }
+        throw { nonsim: ins.txt };
+    }
+    G.eip = suiv;
+    return null;
+  }
+  /* =====================================================================
+     3. Session gdb : commandes, sorties au format réel, explications
+     ===================================================================== */
+  var USZ = { b: 1, h: 2, w: 4, g: 8 }, UNOM = { b: "1 octet", h: "2 octets", w: "4 octets", g: "8 octets" };
+  var FNOM = { x: "en hexadécimal", z: "en hexadécimal", d: "en décimal signé", u: "en décimal non signé", o: "en octal", t: "en binaire", c: "comme des caractères", s: "comme une chaîne" };
+  function p8(a) { return "0x" + ("0000000" + (a >>> 0).toString(16)).slice(-8); }
+  function session(P, fich) {
+    var G = { P: P, fich: fich, prog: fich.replace(/\.s$/i, "") || "prog", mode: P.L.mode, S: symboles(P), mem: memoire(P), bps: [], nbp: 0, vivant: false, etat: "", hist: [], lastF: "x", lastU: "w", nextX: null, pid: 4242, listL: null, sortie: "", chg: {}, F: {}, R: {}, eip: 0 };
+    G.code = {}; G.ligneDebut = {}; G.lignesCode = [];
+    P.instrs.forEach(function (ins) {
+      ins.adr = P.L.base.text + ins.off; G.code[ins.adr] = ins;
+      if (G.ligneDebut[ins.l] === undefined) { G.ligneDebut[ins.l] = ins.adr; G.lignesCode.push(ins.l); }
+    });
+    G.debutLigne = {}; Object.keys(G.ligneDebut).forEach(function (l) { G.debutLigne[G.ligneDebut[l]] = +l; });
+    G.entree = G.mode === "gcc" ? (P.env.main ? P.env.main.adr : null) : (P.env._start ? P.env._start.adr : null);
+    G.eflags = function () { var f = 0x202; if (G.F.CF) f |= 1; if (G.F.PF) f |= 4; if (G.F.ZF) f |= 0x40; if (G.F.SF) f |= 0x80; if (G.F.OF) f |= 0x800; return f; };
+    return G;
+  }
+  function demarrer(G) {
+    G.mem.raz(); G.chg = {}; G.sortie = "";
+    if (G.mode === "gcc") { G.R = { eax: 0x804906d, ecx: 0xffd06bcc, edx: 0xffff9590, ebx: 0xf7fa4e34, esp: 0xffff956c, ebp: 0, esi: 0xffff962c, edi: 0xf7ffcb60 }; G.F = { PF: true, ZF: true }; }
+    else { G.R = { eax: 0, ecx: 0, edx: 0, ebx: 0, esp: 0xffff9620, ebp: 0, esi: 0, edi: 0 }; G.F = {}; }
+    G.eip = G.entree; G.vivant = true; G.etat = "arret"; G.pid++; G.bps.forEach(function (b) { b.hits = 0; });
+  }
+  function nomFonction(G, a) {
+    var best = null; G.S.forEach(function (s) { if (s.texte && s.adr <= a && (!best || s.adr >= best.adr)) best = s; });
+    var fin = G.P.L.base.text + G.P.sec.text.size;
+    return best && a < fin ? best : null;
+  }
+  function srcLigne(G, l) { return G.P.srcLignes[l - 1] !== undefined ? G.P.srcLignes[l - 1] : ""; }
+  function lieu(G, bpn) {
+    var ins = G.code[G.eip], f = nomFonction(G, G.eip);
+    if (G.mode === "gcc" && ins) {
+      var t = (bpn ? "\nBreakpoint " + bpn + ", " : "") + (bpn || !G.debutLigne[G.eip] ? (f ? f.n : "??") + " () at " + G.fich + ":" + ins.l + "\n" : "");
+      if (!bpn && G.debutLigne[G.eip] === undefined) t = p8(G.eip) + "\t";
+      return t + ins.l + "\t" + srcLigne(G, ins.l);
+    }
+    if (G.mode === "ld" && f) return (bpn ? "\nBreakpoint " + bpn + ", " : "") + p8(G.eip) + " in " + f.n + " ()";
+    if (G.eip === RETLIBC) return p8(G.eip) + " in ?? () from /lib32/libc.so.6";
+    return p8(G.eip) + " in ?? ()";
+  }
+  function bpA(G, a) { for (var i = 0; i < G.bps.length; i++) if (G.bps[i].adr === a) return G.bps[i]; return null; }
+  function finProg(G, code) { G.vivant = false; G.etat = "fini"; return "[Inferior 1 (process " + G.pid + ") exited " + (code ? "with code " + (code < 8 ? "0" : "") + "0" + code.toString(8) + "]" : "normally]"); }
+  /* Avance selon le mode : "cont", "next", "stepi". */
+  function avancer(G, mode) {
+    var out = [], pas = 0, l0 = G.code[G.eip] ? G.code[G.eip].l : null, f0 = nomFonction(G, G.eip), premier = true;
+    G.chg = {}; G.memChg = false;
+    if (G.etat === "signal") { if (mode === "cont") { G.vivant = false; G.etat = "fini"; return { t: "\nProgram terminated with signal SIGSEGV, Segmentation fault.\nThe program no longer exists.", ev: "mort" }; } return { t: "\nProgram terminated with signal SIGSEGV, Segmentation fault.\nThe program no longer exists.", ev: "mort", fin: G.vivant = false }; }
+    if (G.mode === "ld" && mode === "next" && f0) out.push("Single stepping until exit from function " + f0.n + ",\nwhich has no line number information.");
+    while (pas++ < 200000) {
+      if (G.mode === "gcc" && G.eip === RETLIBC) {
+        if (mode === "cont") { out.push(finProg(G, G.R.eax & 255)); return { t: out.join("\n"), ev: "exit" }; }
+        if (premier && mode === "next") return { t: "Cannot find bounds of current function", ev: "err" };
+        if (premier) return { t: "(simulateur) le code de la libc n'est pas simulé : tapez continue.", ev: "libc" };
+        G.etat = "libc"; out.push(lieu(G)); return { t: out.join("\n"), ev: "libc" };
+      }
+      var ins = G.code[G.eip];
+      if (!ins) {
+        if (premier || mode === "cont") { G.etat = "signal"; out.push("\nProgram received signal SIGSEGV, Segmentation fault.\n" + lieu(G)); return { t: out.join("\n"), ev: "segv" }; }
+        out.push(lieu(G)); G.etat = "perdu"; return { t: out.join("\n"), ev: "perdu" };
+      }
+      if (!premier) { var b = bpA(G, G.eip); if (b) { b.hits++; out.push(lieu(G, b.n)); return { t: out.join("\n"), ev: "bp", bp: b }; } }
+      premier = false;
+      var r;
+      try { r = executer(G, ins); }
+      catch (e) {
+        if (e && e.segv !== undefined) { G.etat = "signal"; out.push("\nProgram received signal SIGSEGV, Segmentation fault.\n" + lieu(G)); return { t: out.join("\n"), ev: "segv", adr: e.segv }; }
+        if (e && e.nonsim) { out.push("(simulateur) instruction non simulée : " + e.nonsim + ". Le programme reste arrêté ligne " + ins.l + "."); return { t: out.join("\n"), ev: "nonsim" }; }
+        if (e && e.fr) { out.push("(simulateur) " + e.fr); return { t: out.join("\n"), ev: "nonsim" }; }
+        throw e;
+      }
+      if (G.sortie) { out.push(G.sortie.replace(/\n$/, "")); G.sortie = ""; }
+      if (r && r.fin) { out.push(finProg(G, r.code)); return { t: out.join("\n"), ev: "exit" }; }
+      if (mode === "stepi") { var b2 = null; if (G.code[G.eip]) b2 = null; out.push(lieu(G)); G.etat = G.code[G.eip] ? "arret" : (G.eip === RETLIBC ? "libc" : "perdu"); return { t: out.join("\n"), ev: "pas" }; void b2; }
+      if (mode === "next" && G.mode === "gcc") {
+        if (G.eip === RETLIBC) { G.etat = "libc"; out.push(lieu(G)); return { t: out.join("\n"), ev: "libc" }; }
+        var b3 = bpA(G, G.eip); if (b3 && G.code[G.eip]) { b3.hits++; out.push(lieu(G, b3.n)); return { t: out.join("\n"), ev: "bp", bp: b3 }; }
+        if (G.debutLigne[G.eip] !== undefined && G.code[G.eip].l !== l0) { out.push(lieu(G)); return { t: out.join("\n"), ev: "pas" }; }
+      }
+      if (mode === "next" && G.mode === "ld") { var f = nomFonction(G, G.eip); if (!f || f !== f0) { out.push(lieu(G)); G.etat = G.code[G.eip] ? "arret" : "perdu"; return { t: out.join("\n"), ev: "pas" }; } }
+    }
+    return { t: "(simulateur) plus de 200 000 instructions : boucle infinie ? Arrêt du programme.", ev: "boucle" };
+  }
+
+  function parseX(spec) {
+    var m = spec.match(/^(-?\d*)([A-Za-z]*)$/);
+    if (!m) return { err: 'Invalid number "' + spec + '".' };
+    var N = m[1] === "" ? (spec === "" ? null : 1) : parseInt(m[1], 10), F = "", U = "", bad = null;
+    m[2].split("").forEach(function (c) { if ("bhwg".indexOf(c) >= 0) U = c; else if ("xduotcszai".indexOf(c) >= 0) F = c; else bad = c; });
+    return { N: N, F: F, U: U, bad: bad };
+  }
+  function cmdX(G, spec, arg, out, info) {
+    var X = parseX(spec || "");
+    if (X.err) throw new GdbErr(X.err);
+    var a;
+    if (!arg.trim()) { if (G.nextX === null) throw new GdbErr("Argument required (starting display address)."); a = G.nextX; }
+    else {
+      var v = gdbExpr(arg, G);
+      if (v.t.k === "nodbg") throw new GdbErr("'" + v.nom + "' has unknown type; cast it to its declared type");
+      if (v.t.k === "arr") a = v.lv; else if (v.t.k === "str") throw new GdbErr("Attempt to take address of value not located in memory.");
+      else { if (v.val === undefined) v.val = lireMem(G, v.lv, sizeofT(v.t), v.t); a = Number(BigInt.asUintN(32, v.val)); }
+    }
+    if (X.bad) { out.push(g0x(a) + ":\tUndefined output format \"" + X.bad + "\"."); return; }
+    if (X.N === null) X.N = arg.trim() ? 1 : (G.lastN || 1);
+    G.lastN = X.N;
+    if (X.N < 0) throw new GdbErr("(simulateur) x avec un nombre négatif n'est pas simulé.");
+    if (X.N === 0) return;
+    var F = X.F || G.lastF, U;
+    if (F === "i" || F === "a") throw new GdbErr("(simulateur) le format " + F + " n'est pas simulé : utilisez x, d, u, o, t, c ou s.");
+    if (F === "c" || F === "s") U = X.U && F === "c" ? "b" : "b"; else U = X.U || G.lastU;
+    info.N = X.N; info.F = F; info.U = U; info.a = a; info.Fomis = !X.F && !!arg; info.Uomis = !X.U && F !== "c" && F !== "s"; info.prevU = G.lastU; info.prevF = G.lastF;
+    G.inconnu = false;
+    if (F === "s") {
+      var p = a;
+      for (var k = 0; k < X.N; k++) {
+        var lab = etiquetteX(G.S, p), bytes = [], coupe = false, err = null;
+        try { while (true) { var b = G.mem.lire(p + bytes.length); if (!b.connu) G.inconnu = true; if (!b.b) break; bytes.push(b.b); if (bytes.length >= 200) { coupe = true; break; } } }
+        catch (e) { err = "Cannot access memory at address 0x" + ((p + bytes.length) >>> 0).toString(16); }
+        if (err && !bytes.length) { out.push(g0x(p) + lab + ":\t<error: " + err + ">"); break; }
+        out.push(g0x(p) + lab + ":\t" + chaineG(bytes, coupe));
+        p = p + bytes.length + (coupe ? 0 : 1);
+      }
+      G.nextX = p; info.fin = p; G.lastF = "s"; G.lastU = "b"; return;
+    }
+    var sz = USZ[U], per = F === "c" ? 8 : sz <= 2 ? 8 : sz === 4 ? 4 : 2, ligne = "", t = { k: "int", sz: sz, sg: true, nm: "" };
+    for (var i = 0; i < X.N; i++) {
+      var ad = (a + i * sz) >>> 0;
+      if (i % per === 0) { if (ligne) out.push(ligne); ligne = g0x(ad) + etiquetteX(G.S, ad) + ":"; }
+      var val;
+      try { val = lireMem(G, ad, sz, null); } catch (e) { out.push(ligne + "\t" + e.t); ligne = ""; G.nextX = ad; throw new GdbErr(""); }
+      var txt;
+      if (F === "x" || F === "z") txt = "0x" + val.toString(16).padStart(2 * sz, "0");
+      else if (F === "t") txt = val.toString(2).padStart(8 * sz, "0");
+      else if (F === "c") { var bb = Number(val & 255n); txt = (bb > 127 ? bb - 256 : bb) + " " + carLit(bb); }
+      else txt = formatEntier(val, t, F);
+      ligne += "\t" + txt;
+    }
+    if (ligne) out.push(ligne);
+    G.nextX = (a + X.N * sz) >>> 0; info.fin = G.nextX;
+    G.lastF = F; G.lastU = F === "c" ? "b" : U;
+  }
+  function decrirePlage(G, a, fin) {
+    var groupes = [], P = G.P;
+    for (var x = a; x < fin && x < a + 512; x++) {
+      var o = G.mem.proprio(x), cle;
+      if (o && o.kind === "p") cle = "pad"; else if (o && o.kind === "crt") cle = "crt"; else if (o && o.s && P.syms[o.s]) cle = "s:" + o.s; else if (o) cle = "aut"; else cle = "hors";
+      var g = groupes[groupes.length - 1];
+      if (g && g.cle === cle) g.n++; else groupes.push({ cle: cle, a: x, n: 1 });
+    }
+    return groupes.slice(0, 7).map(function (g) {
+      var n = g.n + " octet" + (g.n > 1 ? "s" : "");
+      if (g.cle === "pad") return "remplissage ajouté par .align (" + n + ")";
+      if (g.cle === "crt") return "octets de la libc (" + n + ")";
+      if (g.cle === "hors") return "en dehors de vos données (" + n + ")";
+      if (g.cle === "aut") return "données sans étiquette (" + n + ")";
+      return "<code>" + esc(g.cle.slice(2)) + "</code> (" + n + ")";
+    }).join(" · ") + (groupes.length > 7 ? " · …" : "");
+  }
+  function expliqueX(G, info, cmd) {
+    var t = "<code>" + esc(cmd) + "</code> : " + info.N + " élément" + (info.N > 1 ? "s" : "") + " " + FNOM[info.F];
+    if (info.F !== "s") t += ", de " + UNOM[info.U] + " chacun";
+    t += ", à partir de l'adresse <code>" + g0x(info.a) + "</code>.";
+    if (info.fin > info.a) t += " Zone lue : " + decrirePlage(G, info.a, info.fin) + ".";
+    if (info.Uomis && info.F !== "c" && info.F !== "s") t += " <b>Taille non précisée</b> : gdb reprend la dernière utilisée (<code>" + info.U + "</code> = " + UNOM[info.U] + ")" + (info.prevF === "c" || info.prevF === "s" ? ", qui vaut b après un x/c ou un x/s : c'est le piège de l'énoncé" : "") + ". Écrivez toujours la taille.";
+    if (info.F === "x" && USZ[info.U] > 1) t += " Chaque élément de " + UNOM[info.U] + " est affiché comme un nombre : gdb a remis les octets dans l'ordre (en mémoire, l'octet de poids faible est rangé en premier : little-endian).";
+    if (info.F === "x" && info.U === "w" && G.P.sec.data.cells.some(function (c) { return c.kind === "s"; })) t += " Une chaîne lue par mots semble « à l'envers » : 0x6a6e6f42 = les octets 42 6f 6e 6a = « Bonj ».";
+    if (info.F === "s") t += " gdb affiche les octets jusqu'au premier octet nul (\\0).";
+    if (info.F === "c") t += " Chaque octet est affiché avec son code décimal puis le caractère ASCII.";
+    if (G.inconnu) t += " <i>Une partie de la zone n'appartient pas à votre programme : le simulateur l'affiche à 0, le vrai gdb y montrera d'autres valeurs.</i>";
+    return t;
+  }
+  function ligneRegs(G, r) {
+    var v, nat, nom = r;
+    if (r === "eip") { v = G.eip; nat = g0x(v) + nomAdr(G, v, true); }
+    else if (r === "eflags") { v = G.eflags(); nat = drapeauxTexte(v); }
+    else if (["cs", "ss", "ds", "es", "fs", "gs"].indexOf(r) >= 0) { v = { cs: 35, ss: 43, ds: 43, es: 43, fs: 0, gs: 99 }[r]; nat = String(v); }
+    else { v = G.R[r]; nat = r === "esp" || r === "ebp" ? g0x(v) : String(v | 0); }
+    return (nom + "               ").slice(0, 15) + (g0x(v) + "                    ").slice(0, 19) + " " + nat;
+  }
+  var REGS = ["eax", "ecx", "edx", "ebx", "esp", "ebp", "esi", "edi", "eip", "eflags", "cs", "ss", "ds", "es", "fs", "gs"];
+
+  function commande(G, ligne) {
+    var out = [], exp = "", c = ligne.trim(), m, info = {};
+    if (!c) return { out: "", exp: "" };
+    var mot = c.split(/[\s\/]/)[0], reste = c.slice(mot.length).trim();
+    try {
+      if (/^(b|br|bre|brea|break|tbreak)$/.test(mot)) {
+        var arg = reste, adr = null, l = null;
+        if (!arg) throw new GdbErr(G.vivant ? "Breakpoint at current location not simulated." : "No default breakpoint address now.");
+        if ((m = arg.match(/^\*\s*(.+)$/))) { var vv = gdbExpr(m[1], G); adr = Number(BigInt.asUintN(32, vv.val !== undefined ? vv.val : BigInt(vv.lv))); }
+        else if ((m = arg.match(/^([+-]?)(\d+)$/))) {
+          if (G.mode === "ld") throw new GdbErr('No symbol table is loaded.  Use the "file" command.');
+          var want = +m[2];
+          if (m[1]) { var cur = G.vivant && G.code[G.eip] ? G.code[G.eip].l : null; if (cur === null) { exp = "Avant <code>run</code>, gdb compte <code>break +N</code> à partir d'une ligne « par défaut » difficile à prévoir : le simulateur ne le gère pas. Faites <code>break main</code>, <code>run</code>, puis <code>break +N</code>."; throw new GdbErr("(simulateur) break +N : lancez d'abord le programme (break main puis run)."); } want = m[1] === "+" ? cur + want : cur - want; info.rel = { de: cur, n: +m[2], sens: m[1] }; }
+          var cand = G.lignesCode.filter(function (x) { return x >= want; });
+          if (!cand.length || want > G.P.srcLignes.length) { out.push("No line " + want + " in the current file."); out.push("Make breakpoint pending on future shared library load? (y or [n]) [answered N; input not from terminal]"); exp = "La ligne " + want + " ne contient pas d'instruction (ou n'existe pas) : aucun point d'arrêt."; return { out: out.join("\n"), exp: exp }; }
+          l = cand[0]; adr = G.ligneDebut[l]; info.want = want;
+        } else {
+          var sy = G.S.filter(function (s) { return s.n === arg; })[0];
+          if (!sy) { out.push('Function "' + arg + '" not defined.'); out.push("Make breakpoint pending on future shared library load? (y or [n]) [answered N; input not from terminal]"); exp = arg === "main" && G.mode === "ld" ? "Ce programme n'a pas de <code>main</code> : son point d'entrée est <code>_start</code>. Tapez <code>break _start</code>." : arg === "_start" && G.mode === "gcc" ? "Avec gcc, <code>_start</code> est dans crt1.o (code de la libc, non simulé) : posez le point d'arrêt sur <code>main</code>." : "Aucune fonction ni étiquette de ce nom dans le programme."; return { out: out.join("\n"), exp: exp }; }
+          adr = sy.adr;
+        }
+        var ins = G.code[adr];
+        if (!l && ins) l = ins.l;
+        var deja = bpA(G, adr);
+        if (deja) out.push("Note: breakpoint " + deja.n + " also set at pc " + p8(adr) + ".");
+        var b = { n: ++G.nbp, adr: adr, l: l, hits: 0 }; G.bps.push(b);
+        out.push("Breakpoint " + b.n + " at " + g0x(adr) + (G.mode === "gcc" && l ? ": file " + G.fich + ", line " + l + "." : ""));
+        exp = "Point d'arrêt n°" + b.n + (l ? " sur la ligne " + l + " (<code>" + esc(srcLigne(G, l).trim()) + "</code>)" : " à l'adresse " + g0x(adr)) + ". Le programme s'arrêtera <b>avant</b> d'exécuter cette instruction.";
+        if (info.rel) exp += " <code>break " + info.rel.sens + info.rel.n + "</code> = ligne actuelle (" + info.rel.de + ") " + info.rel.sens + " " + info.rel.n + " = ligne " + info.want + (info.want !== l ? " ; elle ne contient pas d'instruction, gdb prend la suivante (" + l + ")" : "") + ".";
+        else if (info.want && info.want !== l) exp += " La ligne " + info.want + " ne contient pas d'instruction : gdb prend la suivante (" + l + ").";
+        if (l && /\bret\b/.test(srcLigne(G, l)) ) exp += " Attention : sur <code>ret</code>, les instructions précédentes ont déjà été exécutées (par exemple <code>xorl %eax, %eax</code> a déjà remis eax à 0).";
+      }
+      else if (/^(r|ru|run|start)$/.test(mot)) {
+        if (G.entree === null) throw new GdbErr(G.mode === "gcc" ? "(simulateur) pas de main : gcc refuserait de créer l'exécutable (undefined reference to `main')." : "(simulateur) pas de point d'entrée.");
+        if (G.vivant) out.push("The program being debugged has been started already.\nStart it from the beginning? (y or n) [answered Y; input not from terminal]");
+        demarrer(G);
+        out.push("Starting program: /home/etudiant/tp2/" + G.prog);
+        var b0 = bpA(G, G.eip), r0;
+        if (b0 && G.code[G.eip]) { b0.hits++; out.push(lieu(G, b0.n)); r0 = { ev: "bp" }; }
+        else { r0 = avancer(G, "cont"); if (r0.t) out.push(r0.t); }
+        exp = r0.ev === "bp" ? "Le programme est lancé et s'arrête au point d'arrêt, <b>avant</b> d'exécuter la ligne affichée." + (G.mode === "ld" ? " Sans option -g, gdb ne connaît pas les numéros de ligne : il affiche l'adresse et la fonction." : "") : explEv(G, r0);
+      }
+      else if (/^(c|cont|continue|n|next|s|step|si|stepi|ni|nexti)$/.test(mot)) {
+        if (!G.vivant) throw new GdbErr("The program is not being run.");
+        var mode = /^(c|cont|continue)$/.test(mot) ? "cont" : /^(si|stepi|ni|nexti)$/.test(mot) ? "stepi" : "next";
+        if (mode === "cont") out.push("Continuing.");
+        var rr = avancer(G, mode);
+        if (rr.t) out.push(rr.t);
+        exp = explEv(G, rr, mode);
+      }
+      else if (/^(k|kill)$/.test(mot)) { if (!G.vivant) throw new GdbErr("The program is not being run."); G.vivant = false; G.etat = "fini"; out.push("[Inferior 1 (process " + G.pid + ") killed]"); exp = "Programme arrêté."; }
+      else if (mot === "x" || /^x\//.test(c)) {
+        m = c.match(/^x(?:\/(\S*))?\s*(.*)$/);
+        cmdX(G, m[1] || "", m[2] || "", out, info);
+        exp = info.N ? expliqueX(G, info, c) : "";
+      }
+      else if (/^(p|pr|print|output|call)$/.test(mot) || /^p(rint)?\//.test(c)) {
+        m = c.match(/^\w+(?:\/(\w+))?\s*(.*)$/);
+        if (!m[2].trim()) throw new GdbErr("(simulateur) indiquez une expression : print &nom, print $eax…");
+        var F = m[1] ? m[1].replace(/[bhwg]/g, "") : "";
+        var val = gdbExpr(m[2], G), txt = formatValeur(G, val, F);
+        if (mot === "output") { out.push(txt); exp = ""; }
+        else { G.hist.push(val); out.push("$" + G.hist.length + " = " + txt); exp = explPrint(G, val, m[2].trim(), F); }
+      }
+      else if (/^(i|info|inf)$/.test(mot)) {
+        var w = reste.split(/\s+/), sub = w[0] || "", args = w.slice(1);
+        if (/^(r|reg|registers)$/.test(sub)) {
+          if (!G.vivant) throw new GdbErr("The program has no registers now.");
+          var liste = args.length ? args.map(function (x) { return x.replace(/^\$/, "").toLowerCase(); }) : REGS;
+          liste.forEach(function (x) { var y = x === "pc" ? "eip" : x === "sp" ? "esp" : x === "fp" ? "ebp" : x; if (REGS.indexOf(y) < 0) throw new GdbErr("Invalid register `" + x + "'"); out.push(ligneRegs(G, y)); });
+          exp = "Les registres sont de petites cases mémoire DANS le processeur (32 bits chacun). Colonne 2 : valeur en hexadécimal ; colonne 3 : la même en décimal (ou en adresse pour esp, ebp, eip). Si un registre contient une adresse, <code>x/… $registre</code> lit la mémoire à cette adresse.";
+        } else if (/^(b|br|break|breakpoints)$/.test(sub)) {
+          if (!G.bps.length) out.push("No breakpoints or watchpoints.");
+          else { out.push("Num     Type           Disp Enb Address    What"); G.bps.forEach(function (b2) { out.push((b2.n + "       ").slice(0, 8) + "breakpoint     keep y   " + p8(b2.adr) + " " + (G.mode === "gcc" && b2.l ? G.fich + ":" + b2.l : "<" + (nomFonction(G, b2.adr) || { n: "??" }).n + (b2.adr > (nomFonction(G, b2.adr) || { adr: b2.adr }).adr ? "+" + (b2.adr - nomFonction(G, b2.adr).adr) : "") + ">")); if (b2.hits) out.push("\tbreakpoint already hit " + b2.hits + " time" + (b2.hits > 1 ? "s" : "")); }); }
+          exp = "Liste des points d'arrêt.";
+        } else if (sub === "address" || sub === "addr") {
+          var s2 = G.S.filter(function (s) { return s.n === args[0]; })[0];
+          if (!s2) throw new GdbErr('No symbol "' + (args[0] || "") + '" in current context.');
+          out.push('Symbol "' + s2.n + '" is at ' + g0x(s2.adr) + " in a file compiled without debugging.");
+          exp = "Adresse de l'étiquette <code>" + esc(s2.n) + "</code>. « without debugging » : gdb ne connaît pas le TYPE de cette donnée (elle vient d'un fichier .s), d'où les <code>&amp;</code> et les conversions <code>(int)</code> nécessaires.";
+        } else if (sub === "symbol" || sub === "sym") {
+          var ve = gdbExpr(args.join(" "), G); if (ve.val === undefined && ve.lv !== undefined) ve.val = BigInt(ve.lv);
+          var aa = Number(BigInt.asUintN(32, ve.val)), rs = infoSymbole(G, aa);
+          out.push(rs ? rs : "No symbol matches " + args.join(" ") + ".");
+          exp = rs ? "L'adresse " + g0x(aa) + " est dans l'étiquette indiquée (« + n » = n octets après le début)." : "Aucune étiquette ne couvre cette adresse (remplissage, zone libre ou hors du programme).";
+        } else if (sub === "line") { throw new GdbErr("(simulateur) info line n'est pas simulée."); }
+        else throw new GdbErr('Undefined info command: "' + sub + '".  Try "help info".');
+      }
+      else if (/^(d|del|delete)$/.test(mot)) {
+        if (!reste) { G.bps = []; exp = "Tous les points d'arrêt sont supprimés."; }
+        else reste.split(/\s+/).forEach(function (n) { var i = -1; G.bps.forEach(function (b3, k) { if (String(b3.n) === n) i = k; }); if (i < 0) out.push("No breakpoint number " + n + "."); else G.bps.splice(i, 1); });
+        if (!exp) exp = "Point(s) d'arrêt supprimé(s).";
+      }
+      else if (/^(l|list)$/.test(mot)) {
+        if (G.mode === "ld") throw new GdbErr('No symbol table is loaded.  Use the "file" command.');
+        var nl = G.P.srcLignes.length, deb, fin;
+        if ((m = reste.match(/^(\d+)\s*,\s*(\d+)$/))) { deb = +m[1]; fin = +m[2]; }
+        else if ((m = reste.match(/^(\d+)$/))) { deb = Math.max(1, +m[1] - 5); fin = deb + 9; }
+        else if (G.listL) { deb = G.listL; fin = deb + 9; }
+        else { var c0 = G.vivant && G.code[G.eip] ? G.code[G.eip].l : (G.entree !== null && G.code[G.entree] ? G.code[G.entree].l : 1); deb = Math.max(1, c0 - 5); fin = deb + 9; }
+        if (deb > nl) throw new GdbErr("Line number " + deb + " out of range; \"" + G.fich + "\" has " + nl + " lines.");
+        fin = Math.min(fin, nl);
+        for (var k = deb; k <= fin; k++) out.push(k + "\t" + srcLigne(G, k));
+        G.listL = fin + 1; exp = "Lignes " + deb + " à " + fin + " du fichier source.";
+      }
+      else if (/^(h|help)$/.test(mot)) {
+        out.push("(simulateur) commandes simulées :\n  break main | break N | break +N | break *ADRESSE | delete [n] | info breakpoints\n  run | continue | next | step | stepi | kill\n  x/NFU ADRESSE   (ex. x/4xb &var_short, x/s &ma_chaine, x/3dw $eax+4)\n  print[/F] EXPR  (ex. print &x, print (int)x, print *(char**)&ch, print/x $eax)\n  info registers [eax ...] | info address NOM | info symbol ADRESSE | list");
+        exp = "Les étiquettes s'écrivent avec &amp; dans x et print (<code>&amp;x</code>), car gdb ne connaît pas leur type.";
+      }
+      else if (/^(q|quit)$/.test(mot)) { G.vivant = false; G.bps = []; G.hist = []; G.lastF = "x"; G.lastU = "w"; G.nextX = null; G.listL = null; return { out: "", exp: "Session terminée : gdb repart de zéro.", raz: true }; }
+      else if (/^(finish|until|advance|disassemble|disas|display|watch|set|frame|bt|backtrace|where)$/.test(mot)) throw new GdbErr("(simulateur) la commande « " + mot + " » n'est pas simulée ici.");
+      else throw new GdbErr('Undefined command: "' + mot + '".  Try "help".');
+    } catch (e) {
+      if (e instanceof GdbErr) { if (e.t) out.push(e.t); return { out: out.join("\n"), exp: exp || explErreur(G, e.t || "", c), err: true }; }
+      throw e;
+    }
+    return { out: out.join("\n"), exp: exp };
+  }
+  function infoSymbole(G, a) {
+    var pl = plagesSections(G.P), sec = null;
+    Object.keys(pl).forEach(function (k) { if (a >= pl[k][0] && a < pl[k][1]) sec = k; });
+    if (!sec) return null;
+    var best = null;
+    G.S.forEach(function (s) { var ss = s.sec === "got" ? "got" : s.sec; if (ss === sec && s.adr <= a && (!best || s.adr >= best.adr)) best = s; });
+    if (!best) return null;
+    if (best.taille > 0 && a >= best.adr + best.taille) return null;
+    var nomSec = sec === "got" ? ".got.plt" : "." + sec;
+    return (best.info || best.n) + (a > best.adr ? " + " + (a - best.adr) : "") + " in section " + nomSec + " of /home/etudiant/tp2/" + G.prog;
+  }
+  function explEv(G, r, mode) {
+    var ins = G.code[G.eip];
+    switch (r.ev) {
+      case "bp": return "Arrêt au point d'arrêt n°" + r.bp.n + ", <b>avant</b> l'exécution de la ligne " + (ins ? ins.l : "") + "." + (ins && ins.mn === "ret" ? " Toutes les instructions précédentes ont été exécutées." : "");
+      case "pas": return mode === "stepi" ? "Une instruction exécutée." + (G.mode === "ld" ? " Sans -g, gdb affiche l'adresse de l'instruction suivante." : "") : "Une ligne exécutée. La ligne affichée est la <b>prochaine</b> à exécuter.";
+      case "exit": return "Le programme est terminé. Le code de retour est la valeur de eax (ou de ebx pour l'appel système exit) ; gdb l'écrit en octal.";
+      case "libc": return "<code>ret</code> a été exécutée : on est revenu dans la libc (le code de démarrage qui avait appelé main). Tapez <code>continue</code> pour terminer.";
+      case "perdu": return "<code>ret</code> a dépilé le mot en haut de la pile et y a sauté. Ici ce mot vaut " + g0x(G.eip) + " (c'est argc quand on part de _start) : ce n'est pas une adresse de code. L'instruction suivante provoquera une erreur de segmentation.";
+      case "segv": return "<b>Erreur de segmentation</b> : le processeur a voulu exécuter ou lire une adresse interdite (" + g0x(r.adr !== undefined ? r.adr : G.eip) + "). C'est le « Segmentation fault » de la question 7 de l'exercice 1.";
+      case "mort": return "Le programme a été tué par le signal SIGSEGV. Tapez run pour recommencer.";
+      case "nonsim": return "Cette instruction n'est pas simulée par l'atelier : vous pouvez encore utiliser x et print à cet endroit.";
+      case "err": return "Le programme est dans la libc, sans informations de lignes : utilisez <code>continue</code>.";
+      case "boucle": return "Le programme semble tourner en boucle.";
+    }
+    return "";
+  }
+  function explPrint(G, v, src, F) {
+    var t = v.t;
+    if (t.k === "ptr" && t.to.k === "nodbg") return "<code>&amp;nom</code> donne l'<b>adresse</b> de l'étiquette. Le type affiché, <code>&lt;data variable, no debug info&gt; *</code>, signifie que gdb ne connaît pas le type de la donnée : pour la lire, convertissez, par exemple <code>print (int)" + esc(src.replace(/^&/, "")) + "</code> ou <code>x/xw " + esc(src) + "</code>.";
+    if (t.k === "ptr" && t.to.ch) return "Un <code>char *</code> : gdb affiche l'adresse contenue PUIS la chaîne qui se trouve à cette adresse.";
+    if (t.k === "arr") return "<code>@n</code> lit n éléments consécutifs du type indiqué.";
+    if (t.k === "int" && /^\(/.test(src)) return "La conversion <code>(type)</code> dit à gdb combien d'octets lire et comment les interpréter.";
+    if (/\$e?[a-d]x|\$e[sd]i/.test(src)) return "Valeur du registre" + (F ? " (format /" + F + ")" : " en décimal signé") + ". Si c'est une adresse, lisez la mémoire avec <code>x/… " + esc(src) + "</code>.";
+    return "";
+  }
+  function explErreur(G, msg, cmd) {
+    if (/has unknown type/.test(msg)) { var n = (msg.match(/'([^']+)'/) || [])[1] || "nom"; return "gdb ne connaît pas le type de <code>" + esc(n) + "</code> (étiquette d'un fichier .s, sans information de type). Pour l'adresse : <code>&amp;" + esc(n) + "</code> ; pour lire la mémoire : <code>x/4xb &amp;" + esc(n) + "</code> ; pour une valeur : <code>print (int)" + esc(n) + "</code>."; }
+    if (/pointer math on incomplete type/.test(msg)) return "On ne peut pas ajouter un nombre à <code>&amp;étiquette</code> (gdb ne sait pas de combien avancer). Écrivez <code>(char*)&amp;nom + 4</code> (avance de 4 octets), <code>(int*)&amp;nom + 1</code> (avance de 4 octets aussi), ou donnez l'adresse en hexadécimal.";
+    if (/No registers|no registers/.test(msg)) return "Le programme n'est pas lancé : les registres n'existent pas encore. Faites <code>break main</code> puis <code>run</code>.";
+    if (/Cannot access memory at address 0x0\b/.test(msg)) return "Adresse 0 : le registre ou le pointeur vaut 0. Exemple : après <code>xorl %eax, %eax</code>, eax ne contient plus l'adresse de la variable.";
+    if (/Cannot access memory/.test(msg)) return "Cette adresse n'appartient pas au programme : le processeur n'a pas le droit d'y lire.";
+    if (/not being run/.test(msg)) return "Lancez d'abord le programme avec <code>run</code> (après avoir posé un point d'arrêt).";
+    if (/No symbol "/.test(msg)) return "Cette étiquette n'existe pas dans le programme. Vérifiez l'orthographe (majuscules comprises).";
+    if (/Undefined command/.test(msg)) return "Commande inconnue. Tapez <code>help</code> pour la liste des commandes simulées.";
+    if (/^\(simulateur\)/.test(msg)) return "Limite du simulateur, pas une erreur de votre part.";
+    return "Message d'erreur de gdb.";
+  }
+  /* =====================================================================
+     4. Vérification de l'exercice 3 (sans donner la solution)
+     ===================================================================== */
+  function octetsTxt(cells, n) { return cells.slice(0, n || 16).map(function (c) { return hx(c.b, 2); }).join(" ") + (cells.length > (n || 16) ? " …" : ""); }
+  function srcDe(P, l) { return (P.srcLignes[l - 1] || "").trim(); }
+  function verifierEx3(src, noms) {
+    var P = construire(src, "exe"), R = { vars: [], globaux: [], P: P }, erreursAsm = P.msgs.filter(function (m) { return m.k === "ko"; });
+    erreursAsm.forEach(function (m) { R.globaux.push({ k: "ko", t: "Ligne " + m.l + " : " + m.t + (m.gas ? " <span class=\"gas\">" + esc(m.gas) + "</span>" : "") , html: true }); });
+    P.msgs.filter(function (m) { return m.k === "wa"; }).forEach(function (m) { R.globaux.push({ k: "wa", t: "Ligne " + m.l + " : " + esc(m.t) + (m.gas ? " <span class=\"gas\">" + esc(m.gas) + "</span>" : ""), html: true }); });
+    var vus = {};
+    ["tab", "x", "c", "ch"].forEach(function (role) { var n = noms[role]; if (n && vus[n]) R.globaux.push({ k: "ko", t: "Le même nom « " + esc(n) + " » est indiqué pour deux variables.", html: true }); vus[n] = true; });
+    function base(role, decl) {
+      var nom = (noms[role] || "").trim(), V = { role: role, nom: nom, decl: decl, items: [], etat: "ok" };
+      function err(t) { V.items.push({ k: "ko", t: t }); V.etat = "ko"; }
+      function avert(t) { V.items.push({ k: "wa", t: t }); if (V.etat === "ok") V.etat = "wa"; }
+      function bien(t) { V.items.push({ k: "ok", t: t }); }
+      V.err = err; V.avert = avert; V.bien = bien;
+      var s = P.syms[nom];
+      if (!nom) { err("Indiquez le nom de l'étiquette choisie pour <code>" + role + "</code>."); return V; }
+      if (!s) {
+        var proche = P.ordre.filter(function (n) { return n.toLowerCase() === nom.toLowerCase(); })[0];
+        err("Aucune étiquette <code>" + esc(nom) + "</code> dans votre programme" + (proche ? " (il existe <code>" + esc(proche) + "</code> : attention aux majuscules)" : "") + ". Une étiquette se déclare avec deux-points : <code>" + esc(nom) + ":</code>, puis la directive.");
+        return V;
+      }
+      V.s = s; V.adr = P.env[nom].adr; V.ext = etendue(P, nom);
+      if (s.sec === "text") { err("<code>" + esc(nom) + "</code> est dans la section .text (le code). Les variables vont dans .data (ou .rodata pour une constante)."); return V; }
+      if (s.sec === "bss") { err("<code>" + esc(nom) + "</code> est dans .bss : cette section ne contient que des zéros au lancement. Une variable avec une valeur initiale va dans .data."); return V; }
+      if (V.ext.debutPad) { err("L'étiquette <code>" + esc(nom) + "</code> est placée AVANT la directive .align : elle désigne le premier octet de remplissage, pas la donnée. Mettez <code>.align</code> sur la ligne au-dessus de l'étiquette."); }
+      V.cells = V.ext.cells.filter(function (c) { return c.kind !== "p"; });
+      V.oct = "adresse " + g0x(V.adr) + (P.L.mode === "gcc" ? "" : "") + " · octets : " + (V.cells.length ? octetsTxt(V.cells) : "(aucun)");
+      if (!V.cells.length) err("Aucune donnée après l'étiquette <code>" + esc(nom) + "</code>.");
+      return V;
+    }
+    /* --- tab --- */
+    var A = base("tab", "char tab[] = {25,12,14};");
+    if (A.cells && A.cells.length && !A.ext.debutPad) {
+      var c0 = A.cells[0], u = c0.kind === "v" ? c0.unit : 1;
+      if (A.s.sec === "rodata") A.avert("<code>tab</code> est dans .rodata (lecture seule) : en C, <code>char tab[]</code> est modifiable, sa place est dans .data.");
+      if (u !== 1) A.err("Chaque élément occupe " + NOMTAILLE[u] + " (" + c0.dir + ") : en mémoire on lit " + octetsTxt(A.cells, 12) + ". Un <code>char</code> occupe <b>1 octet</b> : quelle directive range 1 octet ?");
+      else {
+        var vals = A.cells.map(function (c) { return c.b; });
+        if (vals.length >= 3 && vals[0] === 25 && vals[1] === 12 && vals[2] === 14) {
+          if (vals.length === 3) A.bien("3 éléments de 1 octet : 25, 12, 14 (0x19 0x0c 0x0e).");
+          else A.avert("Les 3 premiers octets sont justes, mais l'étiquette couvre " + vals.length + " octets (" + octetsTxt(A.cells) + ") : un tableau <code>{25,12,14}</code> en contient 3 (pas de \\0 pour un tableau de nombres).");
+        } else {
+          var srcs = A.cells.slice(0, 3).map(function (c) { return c.src || ""; });
+          var msg = "Valeurs trouvées : " + vals.slice(0, 6).join(", ") + (vals.length > 6 ? "…" : "") + " (attendu : 25, 12, 14).";
+          if (srcs.some(function (x) { return /^0[0-7]+$/.test(x); })) msg += " Un nombre qui commence par 0 est lu en <b>octal</b> par gas : 025 = 21.";
+          else if (srcs.some(function (x) { return /^0x/i.test(x); })) msg += " Attention : 0x25 est en hexadécimal (= 37). En décimal, on écrit simplement 25.";
+          else if (A.cells[0].kind === "s") msg += " Vous avez écrit une chaîne de caractères : les valeurs 25, 12, 14 sont des <b>nombres</b>, pas des chiffres en texte.";
+          if (vals.length < 3) msg += " Il manque des éléments.";
+          A.err(msg);
+        }
+      }
+    }
+    R.vars.push(A);
+    /* --- x --- */
+    var X = base("x", "int x = 5;");
+    if (X.cells && X.cells.length) {
+      var cx = X.cells[0], ux = cx.kind === "v" ? cx.unit : 1;
+      if (ux !== 4) X.err("<code>x</code> occupe " + NOMTAILLE[ux] + " (" + (cx.dir || "?") + "). Un <code>int</code> occupe <b>4 octets</b> en x86 32 bits." + (ux === 2 ? " .word / .short = 2 octets (c'est un <code>short</code>)." : ux === 8 ? " .quad = 8 octets (c'est un <code>long long</code>)." : ""));
+      else if (cx.val !== 5n) X.err("Valeur lue : " + cx.val + " (attendu : 5)." + (/^0[0-7]+$/.test(cx.src || "") ? " Rappel : un 0 de tête signifie octal." : ""));
+      else if (X.ext.size > 4) X.avert("La valeur 5 sur 4 octets est juste, mais l'étiquette couvre " + X.ext.size + " octets : il y a d'autres données sous la même étiquette.");
+      else X.bien("4 octets, valeur 5 : 05 00 00 00 (little-endian : l'octet de poids faible en premier).");
+      if (!X.ext.debutPad) {
+        if (X.adr % 4) X.err("<code>x</code> est à l'adresse " + g0x(X.adr) + ", qui n'est pas un multiple de 4 : l'entier n'est pas <b>aligné</b> (" + g0x(X.adr) + " % 4 = " + (X.adr % 4) + "). Qu'ajouter juste avant l'étiquette pour que l'assembleur saute les octets nécessaires ?");
+        else if (ux === 4) { var oa = P.syms[X.nom].off; if (oa % 4) X.avert("Ici <code>x</code> tombe sur une adresse multiple de 4, mais par hasard : rien ne le garantit dans le fichier objet (décalage " + oa + "). Ajoutez <code>.align 4</code>."); else X.bien("Adresse " + g0x(X.adr) + " multiple de 4 : l'entier est aligné."); }
+      }
+    }
+    R.vars.push(X);
+    /* --- c --- */
+    var C = base("c", "char c = 'P';");
+    if (C.cells && C.cells.length && !C.ext.debutPad) {
+      var cc = C.cells[0], uc = cc.kind === "v" ? cc.unit : 1;
+      if (cc.str) C.err("Vous avez écrit <code>\"P\"</code> (guillemets doubles) dans " + cc.dir + " : gas le prend pour le NOM d'un symbole P. <code>as</code> range 0 sans message, puis gcc échoue (<code>undefined reference to `P'</code>). Un caractère s'écrit entre apostrophes : <code>'P'</code>.");
+      else if (uc !== 1) C.err("<code>c</code> occupe " + NOMTAILLE[uc] + " (" + cc.dir + ") : un <code>char</code> occupe 1 octet.");
+      else if (cc.b !== 0x50) C.err("Octet trouvé : 0x" + hx(cc.b, 2) + " (" + cc.b + (cc.b >= 32 && cc.b < 127 ? ", '" + String.fromCharCode(cc.b) + "'" : "") + "). Attendu : 'P' = 80 = 0x50." + (cc.b === 0x70 ? " Majuscule et minuscule n'ont pas le même code ASCII." : ""));
+      else if (C.ext.size > 1) C.err("Le premier octet est bien 'P', mais l'étiquette couvre " + C.ext.size + " octets (" + octetsTxt(C.cells) + ")" + (C.cells[1] && C.cells[1].kind === "z" ? " : .asciz ajoute un \\0, c'est une chaîne, pas un char" : "") + ". Un <code>char</code> = 1 octet.");
+      else if (cc.kind === "s") C.avert("1 octet 'P' : correct, mais pour un caractère seul, on écrit plutôt <code>.byte 'P'</code>.");
+      else C.bien("1 octet, valeur 0x50 = 'P'.");
+    }
+    R.vars.push(C);
+    /* --- ch --- */
+    var H = base("ch", 'char *ch = "Hello";');
+    if (H.cells && H.cells.length && !H.ext.debutPad) {
+      var ch0 = H.cells[0], uh = ch0.kind === "v" ? ch0.unit : 1;
+      if (ch0.kind === "s" || ch0.kind === "z") {
+        H.err("<code>" + esc(H.nom) + "</code> contient directement les caractères de la chaîne (" + octetsTxt(H.cells, 8) + "). Ça, c'est <code>char " + esc(H.nom) + "[] = \"Hello\"</code>. Un <b>pointeur</b> <code>char *</code> contient une <b>adresse</b> (4 octets) : celle de l'endroit où la chaîne est rangée. Il faut donc deux choses : la chaîne sous sa propre étiquette, et le pointeur qui contient cette étiquette.");
+      } else if (ch0.str) H.err("<code>.long \"Hello\"</code> : gas prend \"Hello\" pour le NOM d'un symbole (as range 0, puis gcc échoue : <code>undefined reference to `Hello'</code>). Le pointeur doit contenir l'<b>étiquette</b> de la chaîne (son adresse), et la chaîne doit être déclarée à part avec .asciz.");
+      else if (uh !== 4) H.err("Le pointeur occupe " + NOMTAILLE[uh] + " (" + ch0.dir + "). En 32 bits (-m32), une adresse occupe <b>4 octets</b>" + (uh === 8 ? " (8 octets, c'est en 64 bits)" : "") + ".");
+      else {
+        var ad = Number(BigInt.asUintN(32, ch0.val)), relSym = ch0.rel;
+        if (!relSym) {
+          var cible0 = P.ordre.filter(function (n) { return P.env[n] && P.env[n].adr === ad; })[0];
+          if (cible0) relSym = cible0;
+        }
+        if (!relSym && /^\$/.test(ch0.src || "")) H.err("Vous avez écrit <code>" + esc(ch0.src) + "</code> : dans une directive, pas de <code>$</code> devant l'étiquette (le $ sert aux valeurs immédiates des instructions, comme <code>movl $5, %eax</code>).");
+        else if (!relSym) H.err("Le pointeur contient le nombre " + ch0.val + " (" + g0x(ad) + "), qui n'est l'adresse d'aucune étiquette. Il doit contenir l'adresse de la chaîne \"Hello\" : écrivez le nom de son étiquette après la directive.");
+        else {
+          var Ps = P.syms[relSym], ext = etendue(P, relSym), roleCible = ["tab", "x", "c"].filter(function (r) { return noms[r] === relSym; })[0];
+          if (relSym === H.nom) H.err("Le pointeur contient sa propre adresse.");
+          else if (roleCible) H.err("Le pointeur contient l'adresse de <code>" + esc(relSym) + "</code> (la variable " + roleCible + "), pas celle de la chaîne \"Hello\".");
+          else {
+            var cs = ext.cells.filter(function (c) { return c.kind !== "p"; }), txt = "", k = 0;
+            while (k < cs.length && cs[k].b !== 0) { txt += String.fromCharCode(cs[k].b); k++; }
+            var term = cs[k];
+            if (Number(BigInt.asUintN(32, ch0.val)) !== P.env[relSym].adr) H.err("Le pointeur contient " + esc(relSym) + " + " + (ad - P.env[relSym].adr) + " : il doit pointer sur le DÉBUT de la chaîne.");
+            else if (txt !== "Hello") H.err("Le pointeur contient bien l'adresse de <code>" + esc(relSym) + "</code> (" + g0x(ad) + "), mais on y lit \"" + esc(txt) + "\" au lieu de \"Hello\".");
+            else {
+              H.bien("4 octets contenant l'adresse " + g0x(ad) + " de <code>" + esc(relSym) + "</code> (rangée en little-endian : " + octetsTxt(H.cells, 4) + ").");
+              if (term && term.kind === "z") H.bien("La chaîne \"Hello\" se termine par \\0 (ajouté par .asciz) : 6 octets.");
+              else if (term && term.kind === "v" && term.b === 0) H.bien("La chaîne \"Hello\" se termine par un octet nul.");
+              else if (term && term.kind === "s" && term.b === 0) H.bien("La chaîne \"Hello\" se termine par \\0.");
+              else {
+                var apres = null; try { apres = P.sec[Ps.sec].cells[Ps.off + 5]; } catch (e) { apres = null; }
+                if (apres && apres.b === 0) H.err("Il manque le <b>\\0</b> final de la chaîne : l'octet qui suit \"Hello\" vaut 0 seulement <i>par hasard</i> (" + (apres.kind === "p" ? "remplissage de .align" : "autre donnée") + "). En C, \"Hello\" occupe 6 octets. Quelle directive ajoute le \\0 toute seule ?");
+                else H.err("Il manque le <b>\\0</b> final : après \"Hello\" on lit 0x" + (apres ? hx(apres.b, 2) : "??") + ". <code>x/s</code> afficherait la chaîne suivie d'autres caractères. Quelle directive ajoute le \\0 ?");
+              }
+              if (Ps.sec === "rodata") H.bien("La chaîne est dans .rodata (lecture seule) : c'est exactement ce que fait gcc pour une chaîne littérale.");
+              if (H.adr % 4) H.avert("Le pointeur est à l'adresse " + g0x(H.adr) + ", pas multiple de 4. x86 l'accepte (deux accès mémoire), mais il vaut mieux l'aligner comme un int.");
+              else H.bien("Pointeur aligné sur 4 (" + g0x(H.adr) + ").");
+            }
+          }
+        }
+      }
+    }
+    R.vars.push(H);
+    if (!P.syms.main && !P.syms._start) R.globaux.push({ k: "wa", t: "Pas de section .text avec <code>main</code> : <code>gcc -m32 … -g -no-pie -z noexecstack</code> refusera de créer l'exécutable (undefined reference to `main'). Reprenez le squelette de l'exercice 2 pour la partie .text.", html: true });
+    R.score = R.vars.filter(function (v) { return v.etat === "ok"; }).length;
+    return R;
+  }
+
+  /* =====================================================================
+     5. Quiz
+     ===================================================================== */
+  var QUIZ = [
+    { q: "Exercice 1. À quoi correspond le symbole <code>_start</code> ?", o: ["Au début de la section .data", "Au point d'entrée : l'adresse de la première instruction exécutée", "À la fonction main de la libc"], b: 1, e: "<code>ld</code> écrit l'adresse de <code>_start</code> dans l'en-tête ELF (<i>Entry point address</i> = 0x8049000). Le noyau lance le programme à cette adresse. <code>.global _start</code> rend le symbole visible pour ld." },
+    { q: "<code>file exo1</code> affiche « ELF 32-bit <b>LSB</b> executable, Intel 80386 ». Que signifie LSB ?", o: ["Little-endian : l'octet de poids faible est rangé en premier", "Linux Standard Binary", "Le programme est lié statiquement"], b: 0, e: "LSB = <i>least significant byte</i> first, donc little-endian. C'est l'octet 01 en position 5 de l'en-tête (7f 45 4c 46 01 <b>01</b> …)." },
+    { q: "<code>size exo1</code> affiche <code>text 1</code>. D'où vient cet unique octet ?", o: ["De la chaîne \"Bonjour\"", "De l'instruction ret, codée c3", "De l'en-tête ELF"], b: 1, e: "La section .text contient une seule instruction, <code>ret</code>, codée sur 1 octet : <code>c3</code>. On la voit dans hexdump à l'offset 0x1000. Elle n'est donc pas vide." },
+    { q: "<code>size exo1</code> donne bss = 1024, mais le fichier ne contient pas 1024 zéros pour buffer. Pourquoi ?", o: ["La section .bss est de type NOBITS : seule sa taille est écrite, elle est mise à zéro au chargement", "hexdump n'affiche pas les zéros", "buffer est dans la pile"], b: 0, e: "readelf -S indique NOBITS pour .bss. Le noyau réserve 0x400 octets à 0 quand il charge le programme ; inutile de les stocker dans le fichier." },
+    { q: "Dans <code>hexdump -C exo1</code>, où trouve-t-on « Bonjour » ?", o: ["À l'offset 0x0804a000", "À l'offset 0x2000, la colonne Off de .data dans readelf -S", "À l'offset 0x1000"], b: 1, e: "readelf -S : .data a Off = 0x2000 (position dans le FICHIER) et Addr = 0x0804a000 (adresse en MÉMOIRE). hexdump affiche des positions dans le fichier : <code>00002000  42 6f 6e 6a 6f 75 72 00 |Bonjour.|</code>." },
+    { q: "Pourquoi <code>./exo1</code> provoque-t-il « Segmentation fault » ?", o: ["Parce que buffer est trop grand", "Parce que ret dépile le mot en haut de la pile (argc = 1) et saute à l'adresse 1, interdite", "Parce que .text est vide"], b: 1, e: "Personne n'a appelé <code>_start</code> avec call : il n'y a pas d'adresse de retour. En haut de la pile se trouve argc (= 1). gdb le montre : après <code>stepi</code> sur ret, eip = 0x1." },
+    { q: "Avec <code>main</code> à la place de <code>_start</code> et gcc, le programme ne plante plus. Qui appelle main ?", o: ["Le noyau Linux directement", "Le code de démarrage de la libc : _start (crt1.o) appelle __libc_start_main, qui appelle main", "gdb"], b: 1, e: "gcc ajoute crt1.o, crti.o, crtbegin.o… Ce code de démarrage contient son propre <code>_start</code> (d'où l'erreur « multiple definition of `_start' » si on garde le nôtre) et appelle main avec call : ret revient donc dans la libc." },
+    { q: "Exercice 2. var_short est à 0x804c010 (2 octets, puis <code>.align 4</code>). Où est tab_3_int ?", o: ["0x804c012", "0x804c014", "0x804c018"], b: 1, e: "Le prochain multiple de 4 après 0x804c012 est 0x804c014 : .align 4 ajoute 2 octets de remplissage." },
+    { q: "<code>x/32xw $eax</code> affiche <code>0x6a6e6f42</code> à l'adresse de ma_chaine. Pourquoi la chaîne semble-t-elle « à l'envers » ?", o: ["Parce que gdb lit les mots de 4 octets en little-endian : 42 6f 6e 6a (« Bonj ») devient le nombre 0x6a6e6f42", "Parce que .asciz inverse la chaîne", "Parce que la chaîne est dans .bss"], b: 0, e: "En mémoire : B o n j = 42 6f 6e 6a. Lus comme un entier little-endian, l'octet de poids faible (42) est à droite. Avec <code>x/s</code> ou <code>x/14c</code>, on lit la chaîne dans le bon ordre." },
+    { q: "Après <code>x/14c $eax + 16</code>, la commande <code>x/10x $ebx</code> affiche 10 OCTETS. Pourquoi ?", o: ["Parce que buffer est un tableau d'octets", "Parce que sans taille (U), gdb reprend la dernière utilisée : c (caractères) a mis la taille à b", "Parce que ebx est un registre de 8 bits"], b: 1, e: "gdb mémorise le format et la taille. Écrivez toujours la taille : <code>x/10xb $ebx</code> ou <code>x/3dw $eax+4</code>." },
+    { q: "<code>size exo2</code> affiche text 860 alors que le main de exo2 fait 17 octets. Pourquoi ?", o: ["gcc ajoute le code de démarrage de la libc et des sections (.init, .plt, .interp, .eh_frame…) comptées dans text", "Parce que -g ajoute du code", "Parce que la chaîne est comptée 60 fois"], b: 0, e: "<code>size</code> range dans « text » toutes les sections en lecture seule. <code>size -A exo2</code> détaille : .text 295, .eh_frame 128, .dynstr 70… Exo1, lié à la main par ld, n'avait que son octet c3." }
+  ];
+  /* =====================================================================
+     6. Interface
+     ===================================================================== */
+  var EXEMPLES = [
+    ["exo1.s (exercice 1)", "exo1.s", "  .data\nstr1: .asciz \"Bonjour\"\n\n  .bss\n  .lcomm buffer, 1024\n\n  .text\n  .global _start\n  .type _start, @function\n\n_start:\n  ret\n"],
+    ["exo2.s (exercice 2)", "exo2.s", "  .data\n  .align 2\nvar_short:     .word 0x0FFF\n  .align 4\ntab_3_int:     .int   10,20,30\nma_chaine:     .asciz \"Bonjour ASM !\"\n  .align 8\nvar_long_long: .quad 0xff\n\n .bss\n .lcomm buffer, 10\n\n .text\n .global main\n\nmain:\n  movl %esp, %ebp #for correct debugging\n  # write your code here\n  leal var_short, %eax\n  leal buffer, %ebx\n  xorl %eax, %eax\n  ret\n"],
+    ["Exemple du cours : short t[] et char *ville", "voisin.s", "# short t[] = {7, -2, 300};\n# char *ville = \"Paris\";\n  .section .rodata\nnom_ville: .asciz \"Paris\"     # la chaîne, en lecture seule\n\n  .data\n  .align 2\nt:      .word 7, -2, 300       # 3 short = 3 x 2 octets\n  .align 4\nville:  .long nom_ville        # un pointeur = l'ADRESSE de la chaîne\n\n  .text\n  .global main\nmain:\n  movl %esp, %ebp\n  movl ville, %eax             # eax = l'adresse rangée dans ville\n  movb (%eax), %bl             # bl = premier caractère : 'P'\n  xorl %eax, %eax\n  ret\n"],
+    ["Piège : alignement oublié", "piege.s", "  .data\nc:   .byte 'A'\nn:   .int  1000          # n n'est pas aligné : ajoutez .align 4 au-dessus\nmot: .word 0x1234\n\n  .text\n  .global main\nmain:\n  xorl %eax, %eax\n  ret\n"],
+    ["Vide (squelette)", "mon_prog.s", "  .data\n\n  .bss\n\n  .text\n  .global main\nmain:\n  movl %esp, %ebp   # for correct debugging\n  xorl %eax, %eax\n  ret\n"]
+  ];
+  var SQUELETTE3 = "# Exercice 3 : traduire en assembleur\n#   char tab[] = {25,12,14};\n#   int x = 5;\n#   char c = 'P';\n#   char *ch = \"Hello\";\n  .data\n\n\n  .text\n  .global main\nmain:\n  movl %esp, %ebp   # for correct debugging\n  xorl %eax, %eax\n  ret\n";
+  var COUL = ["var(--l0)", "var(--l1)", "var(--l2)", "var(--l3)", "var(--l4)", "var(--l5)", "var(--l6)", "var(--l7)"];
+  var ETAT = { P: null, G: null, sel: null, hist: [], hpos: 0 };
+  function stocker(k, v) { try { localStorage.setItem("atelier-tp2-" + k, v); } catch (e) { /* stockage indisponible */ } }
+  function relire(k) { try { return localStorage.getItem("atelier-tp2-" + k); } catch (e) { return null; } }
+  function couleur(P, nom) { var i = P.ordre.filter(function (n) { return P.syms[n].sec !== "text"; }).indexOf(nom); return i < 0 ? "transparent" : COUL[i % COUL.length]; }
+
+  function signaleHauteur() { var h = Math.ceil(document.body.getBoundingClientRect().height); if (!h) return; try { parent.postMessage({ type: "anim-height", id: "tp2-atelier", h: h }, "*"); } catch (e) { /* hors iframe */ } }
+  window.addEventListener("load", signaleHauteur);
+  var derniereH = -1;
+  setInterval(function () { var h = Math.ceil(document.body.getBoundingClientRect().height); if (h && h !== derniereH) { derniereH = h; signaleHauteur(); } }, 700);
+
+  /* --- Onglet 1 --- */
+  function cellulesAffichees(P, s) {
+    var L = P.L, obj = P.vue === "obj", base = obj ? 0 : L.base[s], user = P.sec[s].cells, pre = [];
+    if (!obj && L.mode === "gcc") {
+      if (s === "data") { for (var a = L.dataOut; a < L.base.data; a++) pre.push({ b: 0, kind: a < L.dataOut + 8 ? "crt" : "p", crt: "data_start / __dso_handle" }); return { debut: L.dataOut, cells: pre.concat(user) }; }
+      if (s === "rodata" && user.length) { [3, 0, 0, 0, 1, 0, 2, 0].forEach(function (b) { pre.push({ b: b, kind: "crt", crt: "_fp_hw / _IO_stdin_used" }); }); for (var r = 0x804a008; r < L.base.rodata; r++) pre.push({ b: 0, kind: "p" }); return { debut: 0x804a000, cells: pre.concat(user) }; }
+      if (s === "bss" && (user.length || P.comm.length)) {
+        pre.push({ b: 0, kind: "crt", crt: "completed.0" }); for (var q = L.bssOut + 1; q < L.base.bss; q++) pre.push({ b: 0, kind: "p" });
+        var all2 = pre.concat(user), fin = L.base.bss + user.length;
+        P.comm.forEach(function (c) { while (fin < L.comm[c.n]) { all2.push({ b: 0, kind: "p" }); fin++; } for (var i = 0; i < c.size; i++) all2.push({ b: 0, kind: "b", s: c.n }); fin += c.size; });
+        return { debut: L.bssOut, cells: all2 };
+      }
+    }
+    return { debut: base, cells: user };
+  }
+  function grille(P, s) {
+    var d = cellulesAffichees(P, s), cells = d.cells, max = 512, n = Math.min(cells.length, max), debut = d.debut, first = debut % 8, h = "";
+    if (!cells.length) return "";
+    for (var r = 0; r < Math.ceil((first + n) / 8); r++) {
+      h += '<div class="mrow"><span class="mad">' + h8(debut - first + r * 8) + "</span>";
+      for (var c = 0; c < 8; c++) {
+        var i = r * 8 + c - first;
+        if (i < 0 || i >= n) { h += '<span class="mc vide"></span>'; continue; }
+        var ce = cells[i], cls = "mc" + (ce.kind === "p" ? " pad" : ce.kind === "crt" ? " crt" : "") + (ce.rel ? " rel" : "") + (ETAT.sel === s + ":" + i ? " sel" : "");
+        h += '<span class="' + cls + '" role="button" tabindex="0" data-k="' + s + ":" + i + '" style="background:' + (ce.kind === "p" || ce.kind === "crt" ? "transparent" : couleur(P, ce.s)) + '" title="' + h8(debut + i) + '">' + hx(ce.b, 2) + "</span>";
+      }
+      h += "</div>";
+    }
+    if (cells.length > max) h += '<div class="lbl">… et ' + (cells.length - max) + " octets de plus</div>";
+    var tot = P.sec[s].cells.length + (s === "bss" ? P.comm.reduce(function (a, c) { return a + c.size; }, 0) : 0);
+    return '<div class="sect-t"><b>.' + s + "</b> · " + tot + " octet" + (tot > 1 ? "s" : "") + " à vous" + (P.vue === "obj" ? " · décalages dans le fichier .o (à partir de 0)" : " · à partir de " + h8(P.L.base[s])) + (s === "bss" ? " · pas stockés dans le fichier (NOBITS)" : "") + '</div><div class="mem">' + h + "</div>";
+  }
+  function infoCase(P, s, i) {
+    var d = cellulesAffichees(P, s), c = d.cells[i], a = d.debut + i;
+    var t = "<b>" + (P.vue === "obj" ? "Décalage " : "Adresse ") + h8(a) + "</b> : octet <code>0x" + hx(c.b, 2) + "</code> (" + c.b + (c.b >= 32 && c.b < 127 ? ", '" + esc(String.fromCharCode(c.b)) + "'" : "") + "). ";
+    if (c.kind === "crt") return t + "Octet ajouté par le code de démarrage de la libc (" + c.crt + ") quand gcc crée l'exécutable : il ne vient pas de votre fichier.";
+    if (c.kind === "p") return t + "Octet de <b>remplissage</b>" + (c.al ? " ajouté par <code>.align " + c.al + "</code>" : "") + " : il n'appartient à aucune donnée. Il sert à faire commencer la donnée suivante à une adresse multiple de l'alignement.";
+    var s0 = c.s ? P.syms[c.s] : null, dec = s0 ? (s === s0.sec ? (P.sec[s].cells.indexOf(c) - s0.off) : 0) : 0;
+    var lab = c.s ? "<code>" + esc(c.s) + "</code>" + (dec > 0 ? " + " + dec : "") + ". " : "Pas d'étiquette. ";
+    if (c.kind === "b") return t + lab + "Réservé par .lcomm dans .bss : vaut 0 au lancement.";
+    if (c.kind === "s") return t + lab + "Caractère de la chaîne (ligne " + c.l + ").";
+    if (c.kind === "z") return t + lab + "Le <b>\\0</b> final ajouté par " + c.dir + " : il marque la fin de la chaîne.";
+    if (c.kind === "f") return t + lab + "Octet réservé par " + c.dir + ".";
+    var u = c.unit, v = c.val, m = 1n << BigInt(8 * Math.min(u, 8)), vv = ((v % m) + m) % m;
+    return t + lab + "Octet n°" + c.k + " (en partant du poids faible) de <code>" + esc(c.src) + "</code>" + (c.rel ? " = adresse de <code>" + esc(c.rel) + "</code>" : "") + " = 0x" + vv.toString(16).padStart(2 * Math.min(u, 8), "0") + ", rangé sur " + NOMTAILLE[u] + " par " + c.dir + (u > 1 ? " en <b>little-endian</b> : l'octet de poids faible en premier." : ".") + " Ligne " + c.l + " : <code>" + esc(srcDe(P, c.l)) + "</code>";
+  }
+  function resumeContenu(P, n, ext) {
+    var s = P.syms[n];
+    if (s.sec === "text") return "code (" + ext.size + " octet" + (ext.size > 1 ? "s" : "") + ")";
+    if (s.lcomm || s.comm) return s.size + " octets à 0 (" + (s.comm ? ".comm" : ".lcomm") + ")";
+    var cs = ext.cells.filter(function (c) { return c.kind !== "p"; });
+    if (!cs.length) return "(vide)";
+    if (cs[0].kind === "s" || cs[0].kind === "z") { var b = [], z = false; for (var i = 0; i < cs.length && i < 40; i++) { if (cs[i].kind === "z") { z = true; break; } b.push(cs[i].b); } return chaineG(b) + (z ? " + \\0" : " (sans \\0)"); }
+    var vals = [], u = cs[0].unit || 1;
+    for (var k = 0; k < cs.length && vals.length < 6; k += u) { var c = cs[k]; if (!c) break; vals.push(c.rel ? "→ " + g0x(Number(BigInt.asUintN(32, c.val))) + " (" + c.rel + ")" : c.kind === "f" ? "0" : String(c.val !== undefined ? c.val : c.b)); u = c.unit || 1; }
+    return vals.join(", ") + (cs.length / (cs[0].unit || 1) > 6 ? ", …" : "");
+  }
+  function rendreProg() {
+    var src = E("pr-src").value, vue = E("pr-vue").value, fich = (E("pr-nom").value || "prog.s").trim();
+    stocker("prog", src); stocker("nom", fich);
+    var P = construire(src, vue); ETAT.P = P;
+    var exe = P.exe, L = exe.L;
+    E("pr-cmd").innerHTML = vue === "obj" ? "Pour comparer chez vous : <code>as --32 " + esc(fich) + " -o " + esc(fich.replace(/\.s$/, "")) + ".o</code> puis <code>objdump -s " + esc(fich.replace(/\.s$/, "")) + ".o</code>" + (P.ordre.some(function (n) { return P.glob[n] && P.syms[n].sec !== "text"; }) ? " (une étiquette .globl vaut 0 dans le .o : l'éditeur de liens la complétera)." : ".")
+      : L.mode === "ld" ? "Pas de <code>main</code> mais un <code>_start</code> : adresses de <code>as --32 " + esc(fich) + " -o x.o</code> + <code>ld -m elf_i386 x.o -o x</code>."
+      : "Adresses de <code>gcc -m32 " + esc(fich) + " -g -o " + esc(fich.replace(/\.s$/, "")) + " -no-pie -z noexecstack</code> (Linux, gcc 13). Vérifiez avec <code>objdump -s -j .data " + esc(fich.replace(/\.s$/, "")) + "</code>." + (P.syms.main ? "" : " <b>Attention : pas de main.</b>");
+    var mh = "", msgs = P.msgs.slice();
+    var tab = '<tr><th>étiquette</th><th>section</th><th>' + (vue === "obj" ? "décalage" : "adresse") + "</th><th>octets</th><th>contenu</th><th>alignée</th></tr>";
+    P.ordre.forEach(function (n) {
+      var s = P.syms[n], e = P.env[n], ext = etendue(P, n), adr = vue === "obj" ? (s.comm ? 0 : s.off) : e.adr;
+      var first = ext.cells.filter(function (c) { return c.kind !== "p"; })[0], u = first && first.kind === "v" ? first.unit : 1, al = "—";
+      if (s.sec !== "text" && u > 1 && !s.lcomm) { var ok = e.adr % u === 0; al = ok ? '<span class="okc">oui</span>' : '<span class="koc">non</span>'; if (!ok) msgs.push({ k: "wa", l: s.l, t: "« " + n + " » (" + CTYPE[u] + ", " + NOMTAILLE[u] + ") commence à " + g0x(e.adr) + ", qui n'est pas un multiple de " + u + " : la donnée n'est pas alignée. Ajoutez .align " + u + " sur la ligne au-dessus de « " + n + ": »." }); }
+      if (ext.debutPad) msgs.push({ k: "wa", l: s.l, t: "l'étiquette « " + n + " » est placée avant un .align : elle désigne un octet de remplissage. Mettez .align au-dessus de l'étiquette." });
+      tab += '<tr><td><span class="pastille" style="background:' + couleur(P, n) + '"></span><span class="mono">' + esc(n) + "</span>" + (P.glob[n] ? ' <span class="lbl">(globl)</span>' : "") + "</td><td class=\"mono\">." + s.sec + "</td><td class=\"mono\">" + h8(adr) + "</td><td>" + (s.sec === "text" ? ext.size : s.lcomm || s.comm ? s.size : ext.size) + (ext.pad ? ' <span class="lbl">+' + ext.pad + " rempl.</span>" : "") + "</td><td class=\"mono\" style=\"white-space:normal;word-break:break-word\">" + esc(resumeContenu(P, n, ext)) + "</td><td>" + al + "</td></tr>";
+    });
+    Object.keys(P.equ).forEach(function (k) { tab += '<tr><td class="mono">' + esc(k) + '</td><td colspan="5">constante = ' + P.equ[k] + " (calculée par l'assembleur, ne prend aucune place)</td></tr>"; });
+    E("pr-sym").innerHTML = P.ordre.length || Object.keys(P.equ).length ? tab : '<tr><td class="lbl">Aucune étiquette.</td></tr>';
+    msgs.sort(function (a, b) { return a.l - b.l; }).forEach(function (m) { mh += '<div class="info ' + m.k + '">' + (m.l ? "Ligne " + m.l + " : " : "") + esc(m.t) + (m.gas ? '<span class="gas">' + esc(m.gas) + "</span>" : "") + "</div>"; });
+    if (!msgs.some(function (m) { return m.k === "ko"; }) && src.trim()) mh = '<div class="info ok">Assemblage réussi' + (msgs.length ? " (avec " + msgs.length + " remarque" + (msgs.length > 1 ? "s" : "") + ")" : "") + " : " + P.sec.data.cells.length + " octets dans .data, " + P.sec.rodata.cells.length + " dans .rodata, " + (P.sec.bss.cells.length + P.comm.reduce(function (a, c) { return a + c.size; }, 0)) + " dans .bss, " + P.sec.text.size + " octets de code.</div>" + mh;
+    E("pr-msgs").innerHTML = mh;
+    E("pr-grilles").innerHTML = ["data", "rodata", "bss"].map(function (s) { return grille(P, s); }).join("") || '<div class="lbl">Aucune donnée.</div>';
+    all("#pr-grilles .mc[data-k]").forEach(function (el) {
+      function choisir() { ETAT.sel = el.getAttribute("data-k"); var p = ETAT.sel.split(":"); E("pr-case").innerHTML = infoCase(P, p[0], +p[1]); all("#pr-grilles .mc.sel").forEach(function (x) { x.classList.remove("sel"); }); el.classList.add("sel"); }
+      el.addEventListener("click", choisir); el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choisir(); } });
+    });
+    /* carte mémoire textuelle */
+    var carte = "";
+    if (vue === "exe") {
+      var lignes = [];
+      ["rodata", "data", "bss"].forEach(function (s) {
+        var cs = P.sec[s].cells, b0 = L.base[s], i = 0;
+        while (i < cs.length) { var j = i, cle = cs[i].kind === "p" ? "#pad" : (cs[i].s || "#"); while (j < cs.length && (cs[j].kind === "p" ? "#pad" : (cs[j].s || "#")) === cle) j++; lignes.push("<tr><td class=\"mono\">" + h8(b0 + i) + (j - i > 1 ? " – " + h8(b0 + j - 1) : "") + "</td><td class=\"mono\">." + s + "</td><td>" + (cle === "#pad" ? "<i>trou d'alignement</i>" : cle === "#" ? "<i>sans étiquette</i>" : "<span class=\"mono\">" + esc(cle) + "</span>") + "</td><td>" + (j - i) + "</td></tr>"); i = j; }
+      });
+      P.comm.forEach(function (c) { lignes.push("<tr><td class=\"mono\">" + h8(L.comm[c.n]) + "</td><td class=\"mono\">.bss</td><td class=\"mono\">" + esc(c.n) + " (.comm)</td><td>" + c.size + "</td></tr>"); });
+      if (lignes.length) carte = '<h3 style="margin-top:14px">Carte mémoire (avec les trous d\'alignement)</h3><div class="tablewrap"><table class="t"><tr><th>adresses</th><th>section</th><th>contenu</th><th>octets</th></tr>' + lignes.join("") + "</table></div>";
+    }
+    E("pr-carte").innerHTML = carte;
+    if (ETAT.sel) { var p2 = ETAT.sel.split(":"), d2 = cellulesAffichees(P, p2[0]); if (d2.cells[+p2[1]]) E("pr-case").innerHTML = infoCase(P, p2[0], +p2[1]); else { ETAT.sel = null; E("pr-case").textContent = "Cliquez sur une case de la mémoire."; } }
+    ETAT.G = null;
+    signaleHauteur();
+  }
+
+  /* --- Onglet 2 : gdb --- */
+  function gdbSession() {
+    if (ETAT.G) return ETAT.G;
+    var fich = (E("pr-nom").value || "prog.s").trim(), P = construire(E("pr-src").value, "exe");
+    ETAT.G = session(P, fich);
+    E("gd-con").innerHTML = ""; ETAT.out = [];
+    var prog = ETAT.G.prog;
+    E("gd-compil").textContent = ETAT.G.mode === "gcc" ? "gcc -m32 " + fich + " -g -o " + prog + " -no-pie -z noexecstack" : "as --32 " + fich + " -o " + prog + ".o && ld -m elf_i386 " + prog + ".o -o " + prog + "   (sans -g : pas de numéros de ligne)";
+    E("gd-fich").textContent = fich;
+    var ko = P.msgs.filter(function (m) { return m.k === "ko"; }).length;
+    sortie("d", "$ gdb " + prog + " -q\nReading symbols from " + prog + "...");
+    if (ETAT.G.mode === "ld") sortie("d", "(No debugging symbols found in " + prog + ")");
+    E("gd-exp").innerHTML = (ko ? "<b>Attention : votre programme contient " + ko + " erreur(s) d'assemblage (onglet 1).</b> Le vrai gcc refuserait de le compiler ; le simulateur continue avec ce qu'il a compris. " : "") + (ETAT.G.mode === "gcc" ? "Commencez par <code>break main</code>, puis <code>run</code>. Les commandes x et print sur des étiquettes marchent même avant run." : "Programme sans main (as + ld) : commencez par <code>break _start</code>, puis <code>run</code>, puis <code>stepi</code>.");
+    puces(); vueSource(); vueRegs();
+    return ETAT.G;
+  }
+  function sortie(cls, t) { var c = E("gd-con"), sp = document.createElement("span"); if (cls) sp.className = cls; sp.textContent = t + "\n"; c.appendChild(sp); c.scrollTop = c.scrollHeight; }
+  function puces() {
+    var G = ETAT.G, P = G.P, L = [];
+    L.push(G.mode === "gcc" ? "break main" : "break _start", "run");
+    if (G.mode === "gcc") { var dern = G.lignesCode.filter(function (l) { return !/\bret\b/.test(srcLigne(G, l)); }).pop(); if (dern) L.push("break " + dern); }
+    L.push(G.mode === "gcc" ? "next" : "stepi", "continue", "info registers");
+    var labs = P.ordre.filter(function (n) { return P.syms[n].sec !== "text"; });
+    labs.slice(0, 6).forEach(function (n) {
+      var s = P.syms[n], ext = etendue(P, n), cs = ext.cells.filter(function (c) { return c.kind !== "p"; }), c0 = cs[0];
+      if (s.lcomm || s.comm) { L.push("x/" + Math.min(s.size, 16) + "xb &" + n); return; }
+      if (!c0) return;
+      if (c0.kind === "s" || c0.kind === "z") { L.push("x/s &" + n); return; }
+      var u = c0.unit || 1, cnt = Math.max(1, Math.min(8, Math.floor(cs.length / u)));
+      if (c0.rel) { L.push("x/xw &" + n, "x/s *(char**)&" + n); return; }
+      L.push("x/" + cnt + ({ 1: "db", 2: "dh", 4: "dw", 8: "xg" }[u] || "xb") + " &" + n);
+    });
+    if (labs[0]) L.push("x/32xw &" + labs[0], "print &" + labs[0]);
+    var regLea = P.instrs.filter(function (i) { return i.mn === "lea" && i.ops[1] && i.ops[1].t === "reg"; })[0];
+    if (regLea) L.push("x/4xb $" + regLea.ops[1].r);
+    E("gd-puces").innerHTML = L.map(function (c, i) { return '<button type="button" data-i="' + i + '">' + esc(c) + "</button>"; }).join("");
+    all("#gd-puces button").forEach(function (b) { b.addEventListener("click", function () { lancer(L[+b.getAttribute("data-i")]); }); });
+  }
+  function vueSource() {
+    var G = ETAT.G, cur = G.vivant && G.code[G.eip] ? G.code[G.eip].l : null, h = "";
+    G.P.srcLignes.forEach(function (t, i) {
+      var n = i + 1, bp = G.bps.some(function (b) { return b.l === n; });
+      h += '<span class="sl' + (cur === n ? " cur" : "") + '" data-l="' + n + '"><span class="num">' + n + '</span><span class="bp">' + (bp ? "●" : "") + "</span>" + esc(t || " ") + (cur === n ? "   ← prochaine ligne" : "") + "</span>";
+    });
+    E("gd-src").innerHTML = h;
+    all("#gd-src .sl").forEach(function (el) {
+      el.addEventListener("click", function () {
+        var n = +el.getAttribute("data-l"), b = G.bps.filter(function (x) { return x.l === n; })[0];
+        if (G.mode === "ld") { lancer("break _start"); return; }
+        lancer(b ? "delete " + b.n : "break " + n);
+      });
+    });
+    var c = E("gd-src").querySelector(".cur"); if (c) { var box = E("gd-src"); box.scrollTop = Math.max(0, c.offsetTop - box.clientHeight / 2); }
+  }
+  function vueRegs() {
+    var G = ETAT.G;
+    if (!G.vivant) { E("gd-regs").innerHTML = '<div style="grid-column:1/-1">Programme non lancé : pas de registres.</div>'; return; }
+    E("gd-regs").innerHTML = ["eax", "ebx", "ecx", "edx", "esi", "edi", "esp", "ebp"].map(function (r) { return '<div class="' + (G.chg[r] ? "chg" : "") + '"><b>' + r + "</b>" + g0x(G.R[r]) + "</div>"; }).join("") + "<div><b>eip</b>" + g0x(G.eip) + "</div><div><b>flags</b>" + drapeauxTexte(G.eflags()) + "</div>";
+  }
+  function lancer(cmd) {
+    var G = gdbSession();
+    cmd = cmd.trim();
+    if (!cmd) { if (!ETAT.dern) return; cmd = ETAT.dern; }
+    ETAT.dern = cmd;
+    ETAT.hist.push(cmd); ETAT.hpos = ETAT.hist.length;
+    sortie("c", "(gdb) " + cmd);
+    var r;
+    try { r = commande(G, cmd); } catch (e) { r = { out: "(simulateur) erreur interne : " + (e && e.message ? e.message : String(e)), err: true, exp: "" }; }
+    if (r.out) sortie(r.err ? "e" : "", r.out);
+    E("gd-exp").innerHTML = r.exp || "&nbsp;";
+    if (r.raz) { ETAT.G = null; gdbSession(); return; }
+    vueSource(); vueRegs();
+    signaleHauteur();
+  }
+
+  /* --- Onglet 3 --- */
+  function rendreEx3() {
+    var src = E("e3-src").value, noms = { tab: E("e3-tab").value.trim(), x: E("e3-x").value.trim(), c: E("e3-c").value.trim(), ch: E("e3-ch").value.trim() };
+    stocker("ex3", src); stocker("noms", JSON.stringify(noms));
+    var R = verifierEx3(src, noms), h = "";
+    var tout = R.score === 4 && !R.globaux.some(function (g) { return g.k === "ko"; });
+    h += '<div class="carte score"><span class="big ' + (tout ? "okc" : R.score >= 2 ? "wac" : "koc") + '">' + R.score + " / 4</span><span>" + (tout ? "Les quatre variables sont correctes. Vérifiez maintenant avec gdb (onglet 2) : <code>x/3db &amp;" + esc(noms.tab) + "</code>, <code>x/s *(char**)&amp;" + esc(noms.ch) + "</code>…" : "variable(s) correcte(s). Lisez les explications ci-dessous, corrigez, puis vérifiez à nouveau.") + "</span></div>";
+    R.globaux.forEach(function (g) { h += '<div class="info ' + g.k + '">' + (g.html ? g.t : esc(g.t)) + "</div>"; });
+    h += '<div class="verdict" style="margin-top:10px">';
+    R.vars.forEach(function (V) {
+      var ic = V.etat === "ok" ? '<span class="okc">✓</span>' : V.etat === "wa" ? '<span class="wac">!</span>' : '<span class="koc">✗</span>';
+      h += '<div class="var ' + V.etat + '"><h4>' + ic + " <span class=\"mono\">" + esc(V.nom || "?") + '</span><span class="c">' + esc(V.decl) + "</span></h4>";
+      if (V.oct) h += '<div class="octets">' + esc(V.oct) + "</div>";
+      h += "<ul>" + V.items.map(function (it) { return '<li class="' + (it.k === "ok" ? "" : it.k === "wa" ? "" : "") + '"><span class="' + (it.k === "ok" ? "okc" : it.k === "wa" ? "wac" : "koc") + '">' + (it.k === "ok" ? "✓" : it.k === "wa" ? "!" : "✗") + "</span> " + it.t + "</li>"; }).join("") + "</ul></div>";
+    });
+    h += "</div>";
+    E("e3-res").innerHTML = h;
+    signaleHauteur();
+    return R;
+  }
+
+  /* --- Onglet 4 --- */
+  var QREP = {};
+  function rendreQuiz() {
+    var h = "";
+    QUIZ.forEach(function (q, i) {
+      h += '<div class="q" id="q' + i + '"><div class="qt"><b>' + (i + 1) + ".</b> " + q.q + '</div><div class="ops">' + q.o.map(function (o, j) { return '<button type="button" data-q="' + i + '" data-o="' + j + '">' + o + "</button>"; }).join("") + '</div><div class="corr" id="qc' + i + '"></div></div>';
+    });
+    E("qz").innerHTML = h;
+    all("#qz .ops button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var i = +b.getAttribute("data-q"), j = +b.getAttribute("data-o"), q = QUIZ[i];
+        if (QREP[i] !== undefined) return;
+        QREP[i] = j === q.b;
+        all("#q" + i + " .ops button").forEach(function (x, k) { x.disabled = true; if (k === q.b) x.classList.add("bon"); else if (k === j) x.classList.add("faux"); });
+        E("qc" + i).innerHTML = '<div class="info ' + (QREP[i] ? "ok" : "ko") + '">' + (QREP[i] ? "Juste. " : "Non. ") + q.e + "</div>";
+        score(); signaleHauteur();
+      });
+    });
+    score();
+  }
+  function score() { var n = 0, k = 0; Object.keys(QREP).forEach(function (x) { k++; if (QREP[x]) n++; }); E("qz-score").textContent = n + " / " + k + (k === QUIZ.length ? " (fini)" : ""); }
+
+  /* --- Onglets, thème, démarrage --- */
+  var onglets = all(".onglets button");
+  function ouvrir(b, focus) {
+    onglets.forEach(function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); x.tabIndex = x === b ? 0 : -1; });
+    all(".panneau").forEach(function (p) { p.classList.toggle("actif", p.id === "p-" + b.getAttribute("data-p")); });
+    if (b.getAttribute("data-p") === "gdb") { gdbSession(); vueSource(); }
+    try { history.replaceState(null, "", "#" + b.getAttribute("data-p")); } catch (e) { /* ignoré */ }
+    if (focus) b.focus();
+    signaleHauteur();
+  }
+  onglets.forEach(function (b, i) {
+    b.addEventListener("click", function () { ouvrir(b); });
+    b.addEventListener("keydown", function (e) { var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d) { e.preventDefault(); ouvrir(onglets[(i + d + onglets.length) % onglets.length], true); } });
+  });
+  function appliqueTheme() {
+    var sombre = false;
+    try { if (parent !== window && parent.document.body) sombre = parent.document.body.getAttribute("data-md-color-scheme") === "slate"; else sombre = window.matchMedia("(prefers-color-scheme: dark)").matches; }
+    catch (e) { sombre = !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches); }
+    document.documentElement.classList.toggle("sombre", sombre);
+  }
+  appliqueTheme();
+  try {
+    if (parent !== window) new MutationObserver(appliqueTheme).observe(parent.document.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
+    else window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appliqueTheme);
+  } catch (e) { /* parent d'une autre origine */ }
+  try { new ResizeObserver(signaleHauteur).observe(document.body); } catch (e) { setInterval(signaleHauteur, 800); }
+
+  E("pr-ex").innerHTML = EXEMPLES.map(function (x, i) { return '<button type="button" data-i="' + i + '">' + esc(x[0]) + "</button>"; }).join("");
+  all("#pr-ex button").forEach(function (b) { b.addEventListener("click", function () { var x = EXEMPLES[+b.getAttribute("data-i")]; E("pr-src").value = x[2]; E("pr-nom").value = x[1]; ETAT.sel = null; E("pr-case").textContent = "Cliquez sur une case de la mémoire."; rendreProg(); }); });
+  var minuterie = null;
+  E("pr-src").addEventListener("input", function () { clearTimeout(minuterie); minuterie = setTimeout(rendreProg, 250); });
+  E("pr-nom").addEventListener("change", rendreProg);
+  E("pr-vue").addEventListener("change", rendreProg);
+  E("pr-src").addEventListener("keydown", function (e) { if (e.key === "Tab" && !e.shiftKey && !e.ctrlKey && !e.altKey) { var t = e.target, s = t.selectionStart; if (t.value.slice(t.value.lastIndexOf("\n", s - 1) + 1, s).trim() === "" || s !== t.selectionEnd) return; e.preventDefault(); t.setRangeText("\t", s, s, "end"); } });
+  E("gd-go").addEventListener("click", function () { lancer(E("gd-in").value); E("gd-in").value = ""; E("gd-in").focus(); });
+  E("gd-in").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { lancer(E("gd-in").value); E("gd-in").value = ""; }
+    else if (e.key === "ArrowUp") { if (ETAT.hpos > 0) { ETAT.hpos--; E("gd-in").value = ETAT.hist[ETAT.hpos] || ""; } e.preventDefault(); }
+    else if (e.key === "ArrowDown") { if (ETAT.hpos < ETAT.hist.length) { ETAT.hpos++; E("gd-in").value = ETAT.hist[ETAT.hpos] || ""; } e.preventDefault(); }
+  });
+  E("gd-raz").addEventListener("click", function () { ETAT.G = null; gdbSession(); });
+  E("e3-go").addEventListener("click", rendreEx3);
+  E("e3-raz").addEventListener("click", function () { E("e3-src").value = SQUELETTE3; E("e3-res").innerHTML = ""; signaleHauteur(); });
+  E("e3-voir").addEventListener("click", function () { E("pr-src").value = E("e3-src").value; E("pr-nom").value = "exo3.s"; E("pr-vue").value = "exe"; rendreProg(); ouvrir(E("t-prog")); });
+  E("qz-raz").addEventListener("click", function () { QREP = {}; rendreQuiz(); });
+
+  var sv = relire("prog"), sn = relire("nom"), s3 = relire("ex3"), noms = relire("noms");
+  E("pr-src").value = sv !== null && sv.trim() ? sv : EXEMPLES[1][2];
+  E("pr-nom").value = sv !== null && sv.trim() && sn ? sn : "exo2.s";
+  E("e3-src").value = s3 !== null && s3.trim() ? s3 : SQUELETTE3;
+  if (noms) { try { var nn = JSON.parse(noms); ["tab", "x", "c", "ch"].forEach(function (k) { if (nn[k]) E("e3-" + k).value = nn[k]; }); } catch (e) { /* ignoré */ } }
+  rendreProg(); rendreQuiz();
+  var hh = location.hash.slice(1), cible = onglets.filter(function (b) { return b.getAttribute("data-p") === hh; })[0];
+  if (cible) ouvrir(cible); else onglets.forEach(function (x, i) { x.tabIndex = i ? -1 : 0; });
+  if (/[?&]test=1/.test(location.search)) window.atelierTP2Test = { construire: construire, verifierEx3: verifierEx3, session: session, commande: commande };
+  signaleHauteur();
+})();
+</script>
+</body>
+</html>
