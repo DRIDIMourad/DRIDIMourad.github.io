@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>التّغذية عند الإنسان: تمارين وإصلاح</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff8e6,#16130c);
+--paper:light-dark(#ffffff,#221d12);
+--ink:light-dark(#1d1a14,#f6efdd);
+--soft:light-dark(#6b6456,#bdb39c);
+--sun:#ffc93c;
+--teal:light-dark(#0d6e7a,#5fd0dc);
+--coral:light-dark(#e2492b,#ff8a6e);
+--ok:light-dark(#1d8a4a,#6be39a);
+--line:light-dark(#e6dcc4,#3c3424);
+--cream:light-dark(#fff8e6,#2a2416);
+--bld:light-dark(#c2410c,#ff9b6a);
+--nrg:light-dark(#a16207,#ffd36a);
+--prt:light-dark(#15803d,#7be3a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Tajawal,"Segoe UI",Tahoma,sans-serif,"Noto Color Emoji";overflow-x:clip}
+h1,h2,.f{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif}
+.em{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;font-style:normal;line-height:1}
+header{background:var(--sun);color:#1d1a14}
+.top{max-width:1040px;margin:auto;padding:28px 18px 22px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:center}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 8px;font-weight:800}
+.sub{font-size:19px;margin:0 0 16px;font-weight:500}
+.tch{margin:-8px 0 14px;font-size:17px}.tch b{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;font-size:20px}
+.who{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:16px}
+.who span{border-bottom:2px dotted #1d1a14;padding-inline-end:90px}
+.hero svg{width:100%;height:auto;display:block;max-height:250px}
+.bar{position:sticky;top:0;z-index:5;background:var(--teal);color:#fff}
+.bar div{max-width:1040px;margin:auto;padding:8px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar p{margin:0;flex:1;font-size:15px;min-width:200px}
+button{font:700 16px Tajawal,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer}
+button[aria-pressed=true]{background:#fff;color:#0d6e7a}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+main{max-width:1040px;margin:auto;padding:22px 18px 40px}
+.ex{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:18px 20px 20px;margin:0 0 20px;break-inside:avoid}
+.ex h2{font-size:26px;line-height:1.2;margin:0 0 4px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.n{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--coral);color:#fff;font-size:22px}
+.lv{font:500 14px Tajawal,sans-serif;color:var(--soft)}
+.lv b{color:var(--coral);letter-spacing:2px}
+.ask{margin:0 0 14px;color:var(--soft)}
+.b{display:inline-block;min-width:52px;min-height:38px;padding:2px 8px;border:2px dashed var(--line);border-radius:10px;vertical-align:middle;margin:0 3px;text-align:center;line-height:30px;color:var(--ok);font-weight:800}
+.b.s{min-width:44px}.b.w{min-width:170px}.b.xl{display:block;margin:6px 0;min-height:40px;text-align:start;padding:2px 12px}
+.key .b{border-style:solid;border-color:var(--ok);background:light-dark(#eafbf0,#173322)}
+.b i{font-style:normal;visibility:hidden}.key .b i{visibility:visible}
+.tip{display:none;margin:14px 0 0;padding:10px 14px;border-radius:12px;background:light-dark(#e3f5f7,#12333a);border-inline-start:5px solid var(--teal);font-size:16px}
+.key .tip{display:block}
+.tip strong{color:var(--teal)}
+.note{max-width:1040px;margin:0 auto;padding:0 18px 40px;color:var(--soft);font-size:15px}
+bdi.t{direction:ltr;unicode-bidi:isolate;font-weight:700}
+
+/* 1 foods */
+.foods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.food{position:relative;border:2px solid var(--line);border-radius:14px;padding:6px 4px 4px;text-align:center;background:var(--cream)}
+.food .em{display:block;font-size:34px;margin:2px 0 4px}
+.food span:last-child{font-size:15px;font-weight:700}
+.food .no{position:absolute;top:4px;inset-inline-start:6px;width:22px;height:22px;border-radius:50%;background:var(--teal);color:#fff;font:700 13px/22px Tajawal,sans-serif}
+.fam{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fam>div{border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.fam h3{margin:0;padding:6px 8px;font:800 19px/1.25 "Baloo Bhaijaan 2",sans-serif;color:#fff;text-align:center}
+.fam h3 small{display:block;font:500 13px Tajawal,sans-serif;opacity:.95}
+.fam .c1 h3{background:#c2410c}.fam .c2 h3{background:#b7791f}.fam .c3 h3{background:#15803d}
+.fam .slots{padding:8px;display:grid;gap:6px}
+.fam .slots .b{display:block;margin:0;min-height:36px;font-size:16px}
+
+/* 2 meals */
+.clocks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.clk{border:2px solid var(--line);border-radius:14px;padding:6px;text-align:center;background:var(--cream)}
+.clk svg{width:86px;height:86px;display:block;margin:0 auto}
+.clk .lt{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--coral);color:#fff;font-weight:800;margin-inline-end:6px}
+table.tb{width:100%;border-collapse:separate;border-spacing:0 6px}
+table.tb th{font-size:15px;color:var(--soft);font-weight:700;text-align:center;padding:0 6px}
+table.tb td{background:var(--cream);padding:6px 10px;text-align:center}
+table.tb td:first-child{border-start-start-radius:12px;border-end-start-radius:12px;text-align:start;font-weight:700}
+table.tb td:last-child{border-start-end-radius:12px;border-end-end-radius:12px}
+table.tb td .em{font-size:26px;margin-inline-end:8px;vertical-align:middle}
+.ln{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 0}
+
+/* 3 true/false */
+table.vf td:first-child{font-weight:500}
+table.vf td.c{width:84px}
+table.vf .b{min-width:46px}
+.fix{display:none;font-size:14px;color:var(--ok);font-weight:700;margin-top:2px}
+.key .fix{display:block}
+
+/* 4 bank */
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;border:2px dashed var(--teal);border-radius:14px;padding:8px 10px;margin:0 0 12px}
+.bank span{background:light-dark(#e3f5f7,#12333a);color:var(--teal);font-weight:800;padding:2px 14px;border-radius:20px}
+ol.fill{margin:0;padding-inline-start:24px}
+ol.fill li{margin:0 0 10px}
+ol.fill .b{min-width:130px}
+
+/* 5 plates */
+.plates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.plt{text-align:center;position:relative;padding:8px;border-radius:20px;border:3px solid transparent}
+.dish{width:170px;height:170px;max-width:100%;margin:0 auto 6px;border-radius:50%;background:radial-gradient(circle,#fff 0 56%,#e8e1d0 57% 60%,#fff 61%);border:3px solid #cfc4a8;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:2px 6px;padding:26px}
+.dish .em{font-size:36px}
+.plt b{font:800 20px "Baloo Bhaijaan 2",sans-serif}
+.plt p{margin:0;font-size:15px;color:var(--soft)}
+.key .plt.ok{border-color:var(--ok);border-radius:50%/42%}
+.stamp{display:none;position:absolute;top:-6px;inset-inline-end:6px;background:var(--ok);color:#fff;font-weight:800;border-radius:14px;padding:0 10px;font-size:15px}
+.key .stamp{display:block}.stamp.no{background:#d63a1f}
+
+/* 6 habits */
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 10px;font-weight:700}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:22px;height:22px;border-radius:50%;border:2px solid #0003}
+.hab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+.hab>div{display:flex;align-items:center;gap:10px;background:var(--cream);border-radius:14px;padding:6px 10px}
+.hab .em{font-size:30px;flex:none}
+.hab p{margin:0;flex:1;line-height:1.35}
+.dot{flex:none;width:58px;height:40px;border-radius:20px;border:2px dashed #9a9078;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff;line-height:1}
+.dot i{font-style:normal;visibility:hidden}
+.key .dot{border-style:solid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.key .dot i{visibility:visible}
+.key .dot.g{background:#1d8a4a;border-color:#1d8a4a}.key .dot.r{background:#d63a1f;border-color:#d63a1f}
+
+/* 7 situation */
+.story{display:flex;gap:14px;align-items:center;background:var(--cream);border-radius:14px;padding:10px 14px;margin:0 0 12px}
+.story .em{font-size:44px;flex:none}
+.story p{margin:0}
+ol.q{margin:0;padding-inline-start:24px}
+ol.q>li{margin:0 0 12px}
+ol.q p{margin:0 0 4px}
+.prop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
+.prop>div{border:2px solid var(--line);border-radius:12px;padding:6px 8px;text-align:center}
+.prop h4{margin:0 0 4px;font:800 16px Tajawal,sans-serif}
+.prop .c1 h4{color:var(--bld)}.prop .c2 h4{color:var(--nrg)}.prop .c3 h4{color:var(--prt)}
+.prop .b{display:block;margin:0;min-height:44px;font-size:15px;line-height:1.4;padding:4px}
+
+/* self-eval */
+table.ev{width:100%;border-collapse:collapse;font-size:16px}
+table.ev th,table.ev td{border:2px solid var(--line);padding:6px 8px;text-align:center}
+table.ev td:first-child{text-align:start}
+table.ev th .em{font-size:26px;display:block;margin-bottom:2px}
+table.ev th{font-size:14px;font-weight:700}
+table.ev td .sq{display:inline-block;width:24px;height:24px;border:2px solid #9a9078;border-radius:6px}
+.score{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:10px;font-weight:700}
+.score .b{min-width:70px;color:var(--ink)}
+
+@media screen and (max-width:760px){.top{grid-template-columns:1fr}.hero{max-width:340px}.foods{grid-template-columns:repeat(3,minmax(0,1fr))}.fam,.plates,.prop{grid-template-columns:1fr}.clocks{grid-template-columns:repeat(2,minmax(0,1fr))}.hab{grid-template-columns:1fr}}
+@page{size:A4;margin:11mm}
+@media print{
+:root{color-scheme:light}
+body{background:#fff;font-size:15px;line-height:1.6}
+.bar,.note{display:none}
+header{background:#fff;border-bottom:3px solid #1d1a14}
+.top{padding:4px 0 8px;grid-template-columns:1fr}
+h1{font-size:34px}
+.sub{margin-bottom:8px;font-size:16px}
+.hero{display:none}
+.ex{border-color:#bbb;padding:8px 12px;margin-bottom:9px;break-inside:avoid}
+.ex h2{font-size:21px}.n{width:32px;height:32px;font-size:18px}
+.ask{margin-bottom:8px}
+main{padding:8px 0}
+.b{border-color:#999}
+.food .em{font-size:28px}
+.food span:last-child{font-size:13px}
+.clk svg{width:68px;height:68px}
+.dish{width:140px;height:140px;padding:20px}.dish .em{font-size:30px}
+.hab .em{font-size:24px}
+.fam h3,.food .no,.n,.clk .lt,.stamp,.key .b{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.tip{font-size:13px;padding:6px 10px;margin-top:8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div>
+   <h1>التّغذية عند الإنسان<br>تمارين وإصلاح</h1>
+   <p class="sub">الإيقاظ العلمي · السّنة الثّالثة من التّعليم الأساسي</p>
+   <p class="tch">إعداد الأستاذة: <b>منية الدريدي</b> <bdi dir="ltr">(Monia DRIDI)</bdi></p>
+   <div class="who"><span>الاسم واللّقب:</span><span>القسم:</span><span>التّاريخ:</span></div>
+  </div>
+  <div class="hero" aria-hidden="true">
+   <svg viewBox="0 0 300 250">
+    <ellipse cx="150" cy="228" rx="110" ry="12" fill="#00000018"/>
+    <circle cx="150" cy="120" r="108" fill="#fff" stroke="#e6dcc4" stroke-width="6"/>
+    <circle cx="150" cy="120" r="84" fill="#fffdf6" stroke="#efe6cf" stroke-width="3"/>
+    <path d="M150 120 L150 36 A84 84 0 0 1 222.7 162 Z" fill="#ffe1d2"/>
+    <path d="M150 120 L222.7 162 A84 84 0 0 1 77.3 162 Z" fill="#fff0c2"/>
+    <path d="M150 120 L77.3 162 A84 84 0 0 1 150 36 Z" fill="#d9f5e1"/>
+    <g font-family="Noto Color Emoji,sans-serif" font-size="34" text-anchor="middle">
+     <text x="190" y="98">🐟</text><text x="150" y="196">🍞</text><text x="108" y="98">🥕</text>
+     <text x="205" y="140" font-size="26">🥚</text><text x="112" y="172" font-size="26">🍚</text><text x="92" y="132" font-size="26">🍎</text>
+    </g>
+    <text x="272" y="44" font-size="40" font-family="Noto Color Emoji,sans-serif" text-anchor="middle">🥛</text>
+   </svg>
+  </div>
+ </div>
+</header>
+
+<div class="bar"><div>
+ <p id="hint">ورقة التّلميذ: الخانات فارغة ليكتب فيها الطّفل.</p>
+ <button id="bS" aria-pressed="true">ورقة التّلميذ</button>
+ <button id="bK" aria-pressed="false">إظهار الإصلاح</button>
+</div></div>
+
+<main id="main">
+
+<!-- 1 -->
+<section class="ex">
+ <h2><span class="n">1</span>أصنّف الأغذية <span class="lv">مستوى <b>★</b></span></h2>
+ <p class="ask">أتأمّل الصّور، ثمّ أكتب رقم كلّ غذاء في عائلته المناسبة.</p>
+ <div class="foods">
+  <div class="food"><span class="no">1</span><span class="em">🍞</span><span>الخبز</span></div>
+  <div class="food"><span class="no">2</span><span class="em">🐟</span><span>السّمك</span></div>
+  <div class="food"><span class="no">3</span><span class="em">🍎</span><span>التّفّاح</span></div>
+  <div class="food"><span class="no">4</span><span class="em">🥚</span><span>البيض</span></div>
+  <div class="food"><span class="no">5</span><span class="em">🍚</span><span>الأرز</span></div>
+  <div class="food"><span class="no">6</span><span class="em">🥕</span><span>الجزر</span></div>
+  <div class="food"><span class="no">7</span><span class="em">🥛</span><span>الحليب</span></div>
+  <div class="food"><span class="no">8</span><span class="em">🍯</span><span>العسل</span></div>
+  <div class="food"><span class="no">9</span><span class="em">🍊</span><span>البرتقال</span></div>
+  <div class="food"><span class="no">10</span><span class="em">🫘</span><span>العدس</span></div>
+  <div class="food"><span class="no">11</span><span class="em">🥔</span><span>البطاطا</span></div>
+  <div class="food"><span class="no">12</span><span class="em">🍅</span><span>الطّماطم</span></div>
+  <div class="food"><span class="no">13</span><span class="em">🧀</span><span>الجبن</span></div>
+  <div class="food"><span class="no">14</span><span class="em">🍝</span><span>المقرونة</span></div>
+  <div class="food"><span class="no">15</span><span class="em">🥬</span><span>الخسّ</span></div>
+ </div>
+ <div class="fam">
+  <div class="c1"><h3><span class="em">💪</span> أغذية البناء<small>تساعد على النّموّ</small></h3><div class="slots">
+   <span class="b"><i>2 · السّمك</i></span><span class="b"><i>4 · البيض</i></span><span class="b"><i>7 · الحليب</i></span><span class="b"><i>10 · العدس</i></span><span class="b"><i>13 · الجبن</i></span></div></div>
+  <div class="c2"><h3><span class="em">⚡</span> أغذية الطّاقة<small>تعطي القوّة والنّشاط</small></h3><div class="slots">
+   <span class="b"><i>1 · الخبز</i></span><span class="b"><i>5 · الأرز</i></span><span class="b"><i>8 · العسل</i></span><span class="b"><i>11 · البطاطا</i></span><span class="b"><i>14 · المقرونة</i></span></div></div>
+  <div class="c3"><h3><span class="em">🛡️</span> أغذية الوقاية<small>تحمي من الأمراض</small></h3><div class="slots">
+   <span class="b"><i>3 · التّفّاح</i></span><span class="b"><i>6 · الجزر</i></span><span class="b"><i>9 · البرتقال</i></span><span class="b"><i>12 · الطّماطم</i></span><span class="b"><i>15 · الخسّ</i></span></div></div>
+ </div>
+ <p class="tip"><strong>للتّذكير:</strong> اللّحم والسّمك والبيض والحليب ومشتقّاته والبقول تبني الجسم؛ الخبز والعجين والأرز والبطاطا والسّكّر والزّيت والتّمر والعسل تعطي الطّاقة؛ الغلال والخضر تحمي من الأمراض. ترتيب الأرقام داخل العمود غير مهمّ.</p>
+</section>
+
+<!-- 2 -->
+<section class="ex">
+ <h2><span class="n">2</span>وجبات اليوم <span class="lv">مستوى <b>★</b></span></h2>
+ <p class="ask">أكتب رتبة كلّ وجبة في اليوم (من 1 إلى 4)، ثمّ أكتب حرف السّاعة المناسبة لها.</p>
+ <div class="clocks" id="clocks"></div>
+ <table class="tb">
+  <thead><tr><th style="text-align:start">الوجبة</th><th>رتبتها في اليوم</th><th>حرف السّاعة</th></tr></thead>
+  <tbody>
+   <tr><td><span class="em">🍲</span>الغداء</td><td><span class="b s"><i>2</i></span></td><td><span class="b s"><i>د</i></span></td></tr>
+   <tr><td><span class="em">🥣</span>العشاء</td><td><span class="b s"><i>4</i></span></td><td><span class="b s"><i>ج</i></span></td></tr>
+   <tr><td><span class="em">🥛</span>فطور الصّباح</td><td><span class="b s"><i>1</i></span></td><td><span class="b s"><i>ب</i></span></td></tr>
+   <tr><td><span class="em">🍌</span>اللّمجة</td><td><span class="b s"><i>3</i></span></td><td><span class="b s"><i>أ</i></span></td></tr>
+  </tbody>
+ </table>
+ <div class="ln">أهمّ وجبة في اليوم هي <span class="b w"><i>فطور الصّباح</i></span> لأنّها تعطيني الطّاقة لأدرس جيّدًا.</div>
+ <p class="tip"><strong>ترتيب الوجبات:</strong> فطور الصّباح (ب: <bdi class="t">7:00</bdi>) ← الغداء (د: <bdi class="t">12:30</bdi>) ← اللّمجة (أ: <bdi class="t">16:00</bdi>) ← العشاء (ج: <bdi class="t">19:30</bdi>).</p>
+</section>
+
+<!-- 3 -->
+<section class="ex">
+ <h2><span class="n">3</span>صواب أم خطأ؟ <span class="lv">مستوى <b>★</b></span></h2>
+ <p class="ask">أضع العلامة ✓ في الخانة المناسبة.</p>
+ <table class="tb vf">
+  <thead><tr><th style="text-align:start">الجملة</th><th>صواب</th><th>خطأ</th></tr></thead>
+  <tbody>
+   <tr><td>الحليب والبيض من أغذية البناء.</td><td class="c"><span class="b"><i>✓</i></span></td><td class="c"><span class="b"><i></i></span></td></tr>
+   <tr><td>الخبز والأرز يعطيان الجسم الطّاقة.</td><td class="c"><span class="b"><i>✓</i></span></td><td class="c"><span class="b"><i></i></span></td></tr>
+   <tr><td>الغلال والخضر لا فائدة منها.<span class="fix">← الغلال والخضر تحمي الجسم من الأمراض.</span></td><td class="c"><span class="b"><i></i></span></td><td class="c"><span class="b"><i>✓</i></span></td></tr>
+   <tr><td>أذهب إلى المدرسة دون أن أتناول فطور الصّباح.<span class="fix">← فطور الصّباح أهمّ وجبة، لا أتركه أبدًا.</span></td><td class="c"><span class="b"><i></i></span></td><td class="c"><span class="b"><i>✓</i></span></td></tr>
+   <tr><td>نتناول في اليوم 4 وجبات.</td><td class="c"><span class="b"><i>✓</i></span></td><td class="c"><span class="b"><i></i></span></td></tr>
+   <tr><td>المشروبات الغازيّة أفضل لجسمي من الماء.<span class="fix">← الماء ضروريّ لجسمي، والمشروبات الغازيّة أُقلّل منها.</span></td><td class="c"><span class="b"><i></i></span></td><td class="c"><span class="b"><i>✓</i></span></td></tr>
+   <tr><td>أغسل يديّ قبل الأكل وبعده.</td><td class="c"><span class="b"><i>✓</i></span></td><td class="c"><span class="b"><i></i></span></td></tr>
+  </tbody>
+ </table>
+</section>
+
+<!-- 4 -->
+<section class="ex">
+ <h2><span class="n">4</span>أُكمل بالكلمة المناسبة <span class="lv">مستوى <b>★★</b></span></h2>
+ <p class="ask">أختار من الكلمات التّالية:</p>
+ <div class="bank"><span>الوقاية</span><span>الماء</span><span>البناء</span><span>أمضغ</span><span>المتوازن</span><span>الطّاقة</span></div>
+ <ol class="fill">
+  <li>اللّحم والسّمك والعدس أغذية <span class="b"><i>البناء</i></span> تساعد جسمي على النّموّ.</li>
+  <li>السّكّر والزّيت والتّمر أغذية <span class="b"><i>الطّاقة</i></span> تعطيني القوّة والنّشاط.</li>
+  <li>الغلال والخضر أغذية <span class="b"><i>الوقاية</i></span> تحمي جسمي من الأمراض.</li>
+  <li>الغذاء <span class="b"><i>المتوازن</i></span> هو طبق فيه الأنواع الثّلاثة من الأغذية.</li>
+  <li>أشرب <span class="b"><i>الماء</i></span> كلّ يوم لأنّه ضروريّ لجسمي.</li>
+  <li><span class="b"><i>أمضغ</i></span> الطّعام جيّدًا قبل أن أبلعه.</li>
+ </ol>
+</section>
+
+<!-- 5 -->
+<section class="ex">
+ <h2><span class="n">5</span>أُحيط الطّبق المتوازن <span class="lv">مستوى <b>★★</b></span></h2>
+ <p class="ask">أتأمّل الأطباق الثّلاثة، ثمّ أحيط الطّبق المتوازن بخطّ.</p>
+ <div class="plates">
+  <div class="plt"><span class="stamp no">✗</span><div class="dish"><span class="em">🍟</span><span class="em">🍰</span><span class="em">🍬</span><span class="em">🥤</span></div><b>الطّبق أ</b><p>بطاطا مقليّة، مرطّبات، حلوى، مشروب غازيّ</p></div>
+  <div class="plt ok"><span class="stamp">✓ متوازن</span><div class="dish"><span class="em">🍗</span><span class="em">🍚</span><span class="em">🥗</span><span class="em">🍊</span></div><b>الطّبق ب</b><p>دجاج، أرز، سلاطة، برتقالة</p></div>
+  <div class="plt"><span class="stamp no">✗</span><div class="dish"><span class="em">🥩</span><span class="em">🥚</span><span class="em">🧀</span></div><b>الطّبق ج</b><p>لحم، بيض، جبن</p></div>
+ </div>
+ <div class="ln">الطّبق المتوازن هو <span class="b s"><i>ب</i></span> لأنّ فيه <span class="b xl" style="flex:1;min-width:240px"><i>أغذية بناء (دجاج) وأغذية طاقة (أرز) وأغذية وقاية (سلاطة وبرتقالة).</i></span></div>
+ <p class="tip"><strong>لماذا؟</strong> الطّبق أ فيه أغذية طاقة فقط مع سكّر كثير ومشروب غازيّ. الطّبق ج فيه أغذية بناء فقط. الطّبق ب فيه الأنواع الثّلاثة.</p>
+</section>
+
+<!-- 6 -->
+<section class="ex">
+ <h2><span class="n">6</span>عادات حسنة وعادات سيّئة <span class="lv">مستوى <b>★★</b></span></h2>
+ <p class="ask">ألوّن الخانة بالأخضر إذا كانت العادة حسنة، وبالأحمر إذا كانت سيّئة.</p>
+ <div class="legend"><span><span class="sw" style="background:#1d8a4a"></span>أخضر: عادة حسنة</span><span><span class="sw" style="background:#d63a1f"></span>أحمر: عادة سيّئة</span></div>
+ <div class="hab">
+  <div><span class="em">🧼</span><p>أغسل يديّ قبل الأكل.</p><span class="dot g"><i>حسنة</i></span></div>
+  <div><span class="em">🍬</span><p>آكل الحلويات كثيرًا.</p><span class="dot r"><i>سيّئة</i></span></div>
+  <div><span class="em">💧</span><p>أشرب الماء كلّ يوم.</p><span class="dot g"><i>حسنة</i></span></div>
+  <div><span class="em">🥤</span><p>أشرب المشروبات الغازيّة في كلّ وجبة.</p><span class="dot r"><i>سيّئة</i></span></div>
+  <div><span class="em">😋</span><p>أمضغ الطّعام جيّدًا.</p><span class="dot g"><i>حسنة</i></span></div>
+  <div><span class="em">🍪</span><p>آكل بين الوجبات.</p><span class="dot r"><i>سيّئة</i></span></div>
+  <div><span class="em">🍳</span><p>أتناول فطور الصّباح قبل الذّهاب إلى المدرسة.</p><span class="dot g"><i>حسنة</i></span></div>
+  <div><span class="em">🥦</span><p>أترك الخضر في الطّبق ولا آكلها.</p><span class="dot r"><i>سيّئة</i></span></div>
+ </div>
+</section>
+
+<!-- 7 -->
+<section class="ex">
+ <h2><span class="n">7</span>وضعيّة إدماجيّة: فطور سامي <span class="lv">مستوى <b>★★★</b></span></h2>
+ <div class="story"><span class="em">👦🍰🥤</span><p>كلّ صباح، يتناول سامي قطعة مرطّبات ويشرب علبة مشروب غازيّ، ثمّ يذهب إلى المدرسة. في السّاعة العاشرة يشعر سامي بالتّعب ولا يقدر على الانتباه في القسم.</p></div>
+ <ol class="q">
+  <li><p>هل فطور سامي متوازن؟ لماذا؟</p>
+   <span class="b xl"><i>لا، فطور سامي غير متوازن.</i></span>
+   <span class="b xl"><i>لأنّ فيه سكّرًا كثيرًا فقط، ولا يحتوي على أغذية البناء ولا على أغذية الوقاية.</i></span></li>
+  <li><p>أقترح على سامي فطورًا متوازنًا: أكتب غذاءً من كلّ عائلة.</p>
+   <div class="prop">
+    <div class="c1"><h4>💪 غذاء للبناء</h4><span class="b"><i>كأس حليب أو بيضة أو ياغورت</i></span></div>
+    <div class="c2"><h4>⚡ غذاء للطّاقة</h4><span class="b"><i>خبز بزيت الزّيتون أو عسل أو تمر</i></span></div>
+    <div class="c3"><h4>🛡️ غذاء للوقاية</h4><span class="b"><i>برتقالة أو تفّاحة أو موزة</i></span></div>
+   </div></li>
+  <li><p>أنصح سامي بنصيحة صحّيّة واحدة:</p>
+   <span class="b xl"><i>أشرب الماء بدل المشروبات الغازيّة، وأقلّل من الحلويات.</i></span></li>
+ </ol>
+ <p class="tip"><strong>ملاحظة للمعلّم(ة):</strong> نقبل كلّ فطور فيه غذاء من كلّ عائلة (مثلًا: حليب + خبز بالزّبدة + برتقالة). ونقبل كلّ نصيحة من القواعد الصّحّيّة الّتي درسناها.</p>
+</section>
+
+<!-- eval -->
+<section class="ex">
+ <h2><span class="n">★</span>أُقيّم نفسي</h2>
+ <p class="ask">ألوّن الخانة الّتي تناسبني.</p>
+ <table class="ev">
+  <thead><tr><th style="text-align:start">أنا قادر(ة) على أن…</th><th><span class="em">😀</span>أتقنت</th><th><span class="em">🙂</span>تقريبًا</th><th><span class="em">😟</span>أحتاج إلى مساعدة</th></tr></thead>
+  <tbody>
+   <tr><td>أصنّف الأغذية في عائلاتها الثّلاث (التّمرين 1 و 4).</td><td><span class="sq"></span></td><td><span class="sq"></span></td><td><span class="sq"></span></td></tr>
+   <tr><td>أرتّب وجبات اليوم (التّمرين 2).</td><td><span class="sq"></span></td><td><span class="sq"></span></td><td><span class="sq"></span></td></tr>
+   <tr><td>أتعرّف على الطّبق المتوازن (التّمرين 5).</td><td><span class="sq"></span></td><td><span class="sq"></span></td><td><span class="sq"></span></td></tr>
+   <tr><td>أميّز العادات الصّحّيّة (التّمرين 3 و 6).</td><td><span class="sq"></span></td><td><span class="sq"></span></td><td><span class="sq"></span></td></tr>
+   <tr><td>أقترح فطورًا متوازنًا (التّمرين 7).</td><td><span class="sq"></span></td><td><span class="sq"></span></td><td><span class="sq"></span></td></tr>
+  </tbody>
+ </table>
+ <div class="score"><span>ملاحظة المعلّم(ة): ………………………………………</span><span>الإمضاء: ……………</span></div>
+</section>
+
+</main>
+<p class="note">للطّباعة: اختر «ورقة التّلميذ» أو «إظهار الإصلاح» ثمّ اطبع من المتصفّح (Ctrl + P). الشّريط الأخضر لا يظهر في الورقة المطبوعة.</p>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+
+/* clocks: [letter, hour(0-23), minute] */
+const CK=[['أ',16,0],['ب',7,0],['ج',19,30],['د',12,30]];
+$('clocks').innerHTML=CK.map(([l,h,m])=>{
+ let t='';for(let k=0;k<12;k++){const a=k*Math.PI/6,r1=k%3?33:30;t+=`<line x1="${(50+r1*Math.sin(a)).toFixed(1)}" y1="${(50-r1*Math.cos(a)).toFixed(1)}" x2="${(50+37*Math.sin(a)).toFixed(1)}" y2="${(50-37*Math.cos(a)).toFixed(1)}" stroke="#1d1a14" stroke-width="${k%3?2:3.5}" stroke-linecap="round"/>`}
+ const ah=((h%12)+m/60)*Math.PI/6,am=m*Math.PI/30;
+ const hand=(a,len,w,c)=>`<line x1="50" y1="50" x2="${(50+len*Math.sin(a)).toFixed(1)}" y2="${(50-len*Math.cos(a)).toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+ const sky=h<18?(h<12?'☀️':'🌤️'):'🌙';
+ return `<div class="clk"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#fff" stroke="#0d6e7a" stroke-width="6"/>${t}${hand(ah,21,5,'#1d1a14')}${hand(am,31,3.5,'#e2492b')}<circle cx="50" cy="50" r="4" fill="#1d1a14"/></svg><div><span class="lt">${l}</span><bdi class="t">${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}</bdi> <span class="em">${sky}</span></div></div>`}).join('');
+
+/* mode */
+const set=k=>{document.body.classList.toggle('key',k);$('bS').setAttribute('aria-pressed',!k);$('bK').setAttribute('aria-pressed',k);
+ $('hint').textContent=k?'ورقة المعلّم: الإصلاح ظاهر في الخانات باللّون الأخضر، مع ملاحظات.':'ورقة التّلميذ: الخانات فارغة ليكتب فيها الطّفل.'};
+const go=()=>set(location.hash==='#islah');
+$('bS').addEventListener('click',()=>{try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}set(false)});
+$('bK').addEventListener('click',()=>{location.hash='islah'});
+addEventListener('hashchange',go);go();
+}
+</script>
+</body>
+</html>

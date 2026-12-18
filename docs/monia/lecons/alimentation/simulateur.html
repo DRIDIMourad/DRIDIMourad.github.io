@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>التغذية عند الإنسان</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#17132b);--ink:light-dark(#2a2140,#f6f2ff);--soft:light-dark(#fff3dc,#231d3d);
+--top:light-dark(#ff7a1a,#b8510a);--blue:light-dark(#2f6df6,#7aa4ff);--pink:light-dark(#e8336b,#ff7aa2);
+--ok:light-dark(#17864a,#5fd696);--line:light-dark(#f1dfc0,#3a3160);--card:light-dark(#fff,#1f1a38);--dot:light-dark(#e9e1f5,#34295a);
+--fb:light-dark(#d81b5a,#ff7aa2);--fe:light-dark(#c25e00,#ffb347);--fp:light-dark(#17864a,#5fd696);--water:light-dark(#2f9bf6,#7cc4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.6 "Baloo Bhaijaan 2",Tahoma,"Segoe UI",sans-serif;overflow-x:clip}
+body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--top);color:#fff;padding-top:22px;padding-bottom:0}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0;font-weight:800}
+header p{margin:4px 0 16px;font-size:18px;opacity:.95}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:0}
+nav button{flex:none;border:0;background:rgba(255,255,255,.22);color:#fff;font-weight:700;font-size:19px;line-height:1.1;padding:14px 18px;border-radius:16px 16px 0 0;cursor:pointer;min-height:52px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+button{font-family:inherit}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+main{padding-top:24px;padding-bottom:48px}
+section[hidden]{display:none}
+.split{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:760px){.split{grid-template-columns:minmax(0,1fr)}.split>.stage{order:-1}}
+.panel{background:var(--soft);border-radius:22px;padding:18px}
+.panel h2{margin:0 0 6px;font-size:26px;line-height:1.2}
+.panel p{margin:0 0 12px}
+.btn{border:0;background:var(--pink);color:#fff;border-radius:14px;padding:10px 18px;min-height:52px;font-size:19px;font-weight:700;cursor:pointer}
+.btn.alt{background:var(--blue)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stage{position:relative;background:var(--card);border:3px solid var(--line);border-radius:24px;padding:18px;min-height:320px;overflow:hidden}
+.stage h3{margin:0 0 8px;font-size:24px;line-height:1.3}
+.lead{font-size:19px;margin:0 0 12px;font-weight:700}
+.center{text-align:center}
+.tip{background:var(--card);border-radius:16px;padding:12px 14px;border-inline-start:6px solid var(--top);margin-top:12px}
+.stars{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin-bottom:6px}
+.stars svg{width:30px;height:30px}
+.fb{text-align:center;font-size:21px;min-height:40px;margin:12px 0 4px;font-weight:700}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--pink)}
+.score{display:inline-flex;align-items:center;gap:6px;background:var(--card);border-radius:999px;padding:4px 14px;font-weight:800;font-size:20px}
+.score svg{width:24px;height:24px;fill:#ffb400}
+.num{direction:ltr;unicode-bidi:isolate;display:inline-block}
+/* icons */
+.em{display:inline-block;width:1.2em;height:1.2em;line-height:1.2;text-align:center;font-style:normal;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;vertical-align:middle;flex:none}
+/* foods */
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin-bottom:16px;min-height:100px}
+.food{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:3px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;padding:8px 4px;min-height:100px;font-size:17px;font-weight:700;line-height:1.2;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .15s,border-color .15s,box-shadow .15s}
+.food .em{font-size:40px}
+.food:hover{border-color:var(--top)}
+.food[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 30%,transparent);transform:scale(1.06)}
+.food.lift,.meal.lift{opacity:.3}
+.dghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-50%) rotate(-5deg) scale(1.08);box-shadow:0 12px 28px rgba(0,0,0,.28);margin:0;width:110px}
+.meal.dghost{width:auto}
+.done-box{grid-column:1/-1;text-align:center;font-size:22px;font-weight:800;color:var(--ok);padding:10px}
+/* baskets */
+.bks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.bk{--c:var(--fb);display:flex;flex-direction:column;align-items:center;gap:4px;border:4px dashed var(--c);background:color-mix(in srgb,var(--c) 12%,var(--card));color:var(--ink);border-radius:20px 20px 50px 50px;padding:10px 8px 18px;min-height:200px;cursor:pointer;text-align:center;transition:transform .15s,border-style .15s}
+.bk[data-f=e]{--c:var(--fe)}.bk[data-f=p]{--c:var(--fp)}
+.bk .bic{font-size:38px;line-height:1}
+.bk b{background:var(--c);color:var(--bg);border-radius:12px;padding:2px 12px;font-size:20px;line-height:1.4}
+.bk small{font-size:15px;line-height:1.3}
+.bk .in{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;font-size:30px;margin-top:auto;padding-top:6px}
+.bk.over{border-style:solid;transform:scale(1.04)}
+.armed .bk{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--c) 35%,transparent)}}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.pop{animation:pop .4s}
+@keyframes pop{50%{transform:scale(1.35)}}
+.bk.pop,.slot.pop{animation:pop2 .4s}
+@keyframes pop2{50%{transform:scale(1.06)}}
+details.recap{background:var(--card);border-radius:16px;padding:10px 14px;margin-top:12px}
+details.recap summary{cursor:pointer;font-weight:800;min-height:40px;display:flex;align-items:center}
+.fam{border-inline-start:6px solid var(--c);padding:4px 10px;margin:8px 0}
+.fam b{color:var(--c)}
+/* plate */
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"plate pick" "info pick";gap:16px 20px;align-items:start}
+@media(max-width:1000px){.pgrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"plate" "pick" "info"}}
+.tbl{display:flex;align-items:flex-end;justify-content:center;gap:16px;flex-wrap:wrap;background:light-dark(#e8f4ff,#1d2a48);border-radius:22px;padding:18px 10px}
+.plate{position:relative;width:min(290px,66vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff 0 56%,#eef2f7 57% 62%,#fff 63% 69%,#cfd8e3 70% 71%,#fff 72%);box-shadow:0 8px 20px rgba(0,0,0,.18);transition:outline-color .15s;outline:4px dashed transparent;outline-offset:4px}
+.plate.over{outline-color:var(--blue)}
+.plate .on{position:absolute;transform:translate(-50%,-50%);border:0;background:none;font-size:40px;cursor:pointer;padding:0;width:58px;height:58px;border-radius:50%;line-height:1}
+.plate .on:hover{background:rgba(232,51,107,.15)}
+.plate .empty{position:absolute;inset:24%;display:grid;place-items:center;text-align:center;color:#6b6585;font-size:16px;line-height:1.3}
+.glass{border:0;background:none;padding:4px;cursor:pointer;width:84px;color:var(--ink);font-size:15px;font-weight:700;border-radius:14px}
+.glass svg{width:64px;height:86px;display:block;margin:0 auto}
+.glass .wl{transition:opacity .3s;opacity:0}
+.glass[aria-pressed=true] .wl{opacity:1}
+.mt{--c:var(--fb);display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) minmax(0,70px);align-items:center;gap:8px;margin:8px 0;font-weight:700}
+.mt[data-f=e]{--c:var(--fe)}.mt[data-f=p]{--c:var(--fp)}.mt[data-f=x]{--c:#8e44ad}.mt[data-f=w]{--c:var(--water)}
+.bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;height:24px}
+.bar i{border-radius:7px;background:var(--dot)}
+.bar i.f{background:var(--c)}
+.bar i.too{background:repeating-linear-gradient(45deg,var(--pink) 0 6px,color-mix(in srgb,var(--pink) 50%,var(--card)) 6px 12px)}
+.mt em{font-style:normal;font-size:15px;text-align:center}
+.msg{border-radius:18px;padding:12px 16px;margin-top:12px;background:var(--soft);font-size:19px;font-weight:700}
+.msg.good{background:color-mix(in srgb,var(--ok) 18%,var(--card));color:var(--ok);font-size:22px;text-align:center}
+.msg ul{margin:4px 0 0;padding-inline-start:22px}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;max-height:640px;overflow:auto;padding:6px;border-radius:16px;background:var(--soft)}
+.pick .food{min-height:86px;font-size:15px;touch-action:pan-y}
+.pick .food .em{font-size:34px}
+.pick .food[aria-pressed=true]{transform:none;background:color-mix(in srgb,var(--blue) 14%,var(--card))}
+@media(max-width:1000px){.pick{max-height:min(46vh,420px)}}
+@media(max-width:520px){.plate{width:52vw}.tbl{padding:12px 6px;gap:8px}.glass{width:76px}}
+.rules{list-style:none;padding:0;margin:0}
+.rules li{display:flex;gap:10px;align-items:flex-start;margin:8px 0;line-height:1.4}
+.rules .em{font-size:26px}
+/* day */
+.pool[hidden]{display:none}
+.pool{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:64px;margin-bottom:14px}
+.meal{display:inline-flex;align-items:center;gap:8px;border:3px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 18px;min-height:60px;font-size:20px;font-weight:800;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .15s,border-color .15s,box-shadow .15s}
+.meal .em{font-size:30px}
+.meal[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 30%,transparent);transform:scale(1.06)}
+.tl{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tl::before{content:'';position:absolute;top:86px;left:6%;right:6%;height:10px;border-radius:5px;background:linear-gradient(to left,#ffd27a,#7ec8ff,#ffb36b,#4b4592)}
+.slot{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;border:3px dashed var(--line);background:var(--card);border-radius:20px;padding:10px 6px;min-height:230px;cursor:pointer;color:var(--ink);transition:transform .15s,border-color .15s}
+.slot .sky{font-size:30px;line-height:1.1}
+.slot .lbl{font-size:15px;line-height:1.25;opacity:.9}
+.clock{width:64px;height:64px;position:relative;z-index:1}
+.time{direction:ltr;font-weight:800;font-size:22px;line-height:1.1}
+.slot .got{margin-top:auto;background:var(--ok);color:var(--bg);border-radius:999px;padding:2px 12px;font-weight:800;font-size:17px}
+.slot .ask{margin-top:auto;border:2px dashed var(--line);border-radius:999px;padding:2px 12px;font-size:15px;opacity:.8}
+.slot .mn{font-size:24px;line-height:1.2;min-height:28px}
+.slot.done{border-style:solid;border-color:var(--ok);cursor:default}
+.slot.now{border-style:solid;border-color:var(--blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 25%,transparent)}
+.slot.over,.armed .slot:not(.done):hover{border-style:solid;border-color:var(--blue);transform:scale(1.03)}
+.armed .slot:not(.done){animation:pulse2 1.2s infinite}
+@keyframes pulse2{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--blue) 30%,transparent)}}
+@media(max-width:620px){.tl{grid-template-columns:repeat(2,minmax(0,1fr))}.tl::before{display:none}.slot{min-height:210px}}
+.menus{display:grid;gap:10px;margin-top:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:start;border:3px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;padding:10px 14px;min-height:76px;font-size:19px;font-weight:700;cursor:pointer;line-height:1.35}
+.opt .ics{font-size:30px;flex:none;display:flex;gap:2px;flex-wrap:wrap;max-width:45%}
+.opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--card))}
+.opt.bad{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 10%,var(--card))}
+.mbox{background:var(--soft);border-radius:20px;padding:14px;margin-top:16px}
+/* quiz */
+.qic{font-size:58px;text-align:center;line-height:1.2;display:flex;justify-content:center;gap:6px}
+.stmt{font-size:clamp(23px,4vw,32px);text-align:center;font-weight:800;line-height:1.4;margin:8px 0 18px}
+.tf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:540px;margin:0 auto}
+.tf button{min-height:86px;font-size:28px;font-weight:800;border-radius:20px;border:4px solid transparent;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.tf .t{background:#17864a}.tf .f{background:#d81b5a}
+.tf button:disabled{cursor:default;opacity:.35}
+.tf button.mark{opacity:1;border-color:var(--ink)}
+.why{background:var(--soft);border-radius:16px;padding:10px 14px;text-align:center;font-size:19px;max-width:620px;margin:8px auto 0}
+.big{font-size:clamp(28px,5vw,44px);line-height:1.2;margin:6px 0;text-align:center;font-weight:800}
+/* party */
+.party{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.party span{position:absolute;bottom:-50px;font-size:34px;animation:fly 1.8s ease-out forwards}
+@keyframes fly{to{transform:translateY(-420px) rotate(220deg);opacity:0}}
+footer{background:var(--top);color:#fff;padding-top:16px;padding-bottom:16px;font-size:15px}
+@media(max-width:600px){nav{flex-wrap:wrap;padding-bottom:12px}nav button{flex:1 1 calc(50% - 6px);border-radius:14px;min-height:50px}}
+@media(max-width:520px){
+ body{font-size:17px}
+ .bk small{display:none}.bk{min-height:160px;padding:8px 4px 16px;border-radius:18px 18px 40px 40px}.bk .bic{font-size:30px}.bk b{font-size:16px;padding:2px 8px}.bk .in{font-size:24px}
+ .tray{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.food{min-height:88px;font-size:15px}.food .em{font-size:34px}
+ .stage{padding:12px}.stars svg{width:25px;height:25px}.stars{gap:2px}
+ .mt{grid-template-columns:minmax(0,118px) minmax(0,1fr) minmax(0,56px);font-size:15px}
+ .opt{font-size:17px}.opt .ics{font-size:24px}
+ .tf button{font-size:24px;min-height:76px}
+ nav button{font-size:16px;padding:12px 12px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="st" viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z"/></symbol>
+ <symbol id="yog" viewBox="0 0 40 40">
+  <path d="M9 12h22l-3 24H12z" fill="#fff" stroke="#8a9bb5" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M10.6 19h18.8l-1 8H11.6z" fill="#7aa4ff"/>
+  <circle cx="20" cy="23" r="3" fill="#e8336b"/><path d="M20 20l1-2" stroke="#3aa845" stroke-width="1.5"/>
+  <rect x="7" y="7" width="26" height="6" rx="2.5" fill="#e8336b"/>
+ </symbol>
+ <symbol id="bowl" viewBox="0 0 40 40">
+  <path d="M3 21h34c0 9-8 15-17 15S3 30 3 21z" fill="#3d7fd6"/>
+  <path d="M8 27c4 2 20 2 24 0" stroke="#fff" stroke-width="1.6" fill="none" stroke-dasharray="2 2.5"/>
+ </symbol>
+ <symbol id="lent" viewBox="0 0 40 40">
+  <path d="M6 21c2-8 26-8 28 0z" fill="#b5522a"/>
+  <g fill="#e07a3a"><circle cx="12" cy="18" r="1.8"/><circle cx="16" cy="15.5" r="1.8"/><circle cx="20" cy="14" r="1.8"/><circle cx="24" cy="15.5" r="1.8"/><circle cx="28" cy="18" r="1.8"/><circle cx="18" cy="18.5" r="1.8"/><circle cx="23" cy="19" r="1.8"/><circle cx="14" cy="20" r="1.6"/></g>
+  <use href="#bowl"/>
+ </symbol>
+ <symbol id="chick" viewBox="0 0 40 40">
+  <g fill="#f0c97a" stroke="#c99a48" stroke-width=".8"><circle cx="10" cy="19" r="3"/><circle cx="16" cy="16" r="3"/><circle cx="22" cy="15" r="3"/><circle cx="28" cy="17" r="3"/><circle cx="31" cy="20" r="2.6"/><circle cx="19" cy="20" r="3"/><circle cx="25" cy="20" r="3"/><circle cx="13" cy="21" r="2.6"/></g>
+  <use href="#bowl"/>
+ </symbol>
+ <symbol id="cous" viewBox="0 0 40 40">
+  <path d="M5 22c1-12 29-12 30 0z" fill="#f2c94c"/>
+  <g fill="#d9a520"><circle cx="11" cy="19" r=".9"/><circle cx="15" cy="15" r=".9"/><circle cx="20" cy="17" r=".9"/><circle cx="26" cy="15" r=".9"/><circle cx="29" cy="19" r=".9"/><circle cx="17" cy="20" r=".9"/><circle cx="24" cy="20" r=".9"/></g>
+  <path d="M15 12l6 1-1 3-5-1z" fill="#ff8a1a"/><circle cx="25" cy="12.5" r="2.4" fill="#3aa845"/><circle cx="19" cy="10.5" r="2" fill="#e8c37a"/>
+  <use href="#bowl"/>
+ </symbol>
+ <symbol id="sugar" viewBox="0 0 40 40">
+  <g stroke="#9aa6b8" stroke-width="1.3" stroke-linejoin="round">
+   <path d="M4 22l9-4 9 4-9 4z" fill="#fff"/><path d="M4 22v10l9 4V26z" fill="#eef1f6"/><path d="M22 22v10l-9 4V26z" fill="#dde3ec"/>
+   <path d="M18 14l9-4 9 4-9 4z" fill="#fff"/><path d="M18 14v10l9 4V18z" fill="#eef1f6"/><path d="M36 14v10l-9 4V18z" fill="#dde3ec"/>
+  </g>
+ </symbol>
+ <symbol id="oil" viewBox="0 0 40 40">
+  <rect x="16" y="3" width="8" height="4" rx="1" fill="#2e7d32"/>
+  <path d="M17 7h6v6c5 2 7 5 7 9v12a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3V22c0-4 2-7 7-9z" fill="#e9f3c2" stroke="#8aa04a" stroke-width="1.2"/>
+  <path d="M11 22h18v12a2 2 0 0 1-2 2H13a2 2 0 0 1-2-2z" fill="#c9b82a"/>
+  <ellipse cx="20" cy="28" rx="5" ry="3.4" fill="#556b2f"/><path d="M20 24.6c2-3 5-3 6-2" stroke="#3aa845" stroke-width="1.5" fill="none"/>
+ </symbol>
+ <symbol id="date" viewBox="0 0 40 40">
+  <path d="M8 6c8 2 16 4 26 2" stroke="#8d6e3a" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <g fill="#7b3f16"><ellipse cx="12" cy="20" rx="5" ry="8" transform="rotate(-12 12 20)"/><ellipse cx="22" cy="22" rx="5" ry="8.5"/><ellipse cx="31" cy="19" rx="4.6" ry="7.5" transform="rotate(14 31 19)"/></g>
+  <g fill="#c0763d" opacity=".7"><ellipse cx="10.5" cy="17" rx="1.4" ry="3.2"/><ellipse cx="20.5" cy="19" rx="1.4" ry="3.4"/><ellipse cx="29.6" cy="16" rx="1.3" ry="3"/></g>
+  <path d="M12 12v-5M22 13V7M31 11V7" stroke="#8d6e3a" stroke-width="1.4"/>
+ </symbol>
+</svg>
+
+<header class="band">
+ <div class="wrap">
+  <h1><span aria-hidden="true">🥗 </span>التغذية عند الإنسان</h1>
+  <p>محاكي تفاعلي · الإيقاظ العلمي · السنة الثالثة ابتدائي<br><b>إعداد الأستاذة: منية الدريدي (Monia DRIDI)</b></p>
+  <nav role="tablist" id="tabs" aria-label="الأنشطة">
+   <button role="tab" id="tab-sort" aria-controls="sort" data-t="sort"><span aria-hidden="true">🧺 </span>صنّف الأغذية</button>
+   <button role="tab" id="tab-plate" aria-controls="plate" data-t="plate"><span aria-hidden="true">🍽️ </span>أكوّن طبقي المتوازن</button>
+   <button role="tab" id="tab-day" aria-controls="day" data-t="day"><span aria-hidden="true">⏰ </span>يومي الغذائي</button>
+   <button role="tab" id="tab-quiz" aria-controls="quiz" data-t="quiz"><span aria-hidden="true">⭐ </span>صواب أم خطأ</button>
+  </nav>
+ </div>
+</header>
+
+<main class="band"><div class="wrap">
+
+ <!-- 1. sort -->
+ <section id="sort" class="split" role="tabpanel" aria-labelledby="tab-sort">
+  <div class="panel">
+   <h2>صنّف الأغذية</h2>
+   <p>اسحب كلّ غذاء إلى السلّة المناسبة.<br>أو المس الغذاء ثمّ المس السلّة.</p>
+   <p><span class="score"><svg aria-hidden="true"><use href="#st"/></svg><span id="sscore" class="num">0</span></span></p>
+   <div class="row"><button class="btn" id="snew">جولة جديدة</button></div>
+   <details class="recap">
+    <summary>أتذكّر الدرس</summary>
+    <div class="fam" style="--c:var(--fb)"><b>💪 أغذية البناء:</b> تبني الجسم وتساعده على النموّ. اللحم، السمك، البيض، الحليب، الياغورت، الجبن، العدس، الحمّص.</div>
+    <div class="fam" style="--c:var(--fe)"><b>⚡ أغذية الطاقة:</b> تعطي الجسم القوّة والنشاط. الخبز، المقرونة، الكسكسي، الأرز، البطاطا، السكّر، الزيت، التمر، العسل.</div>
+    <div class="fam" style="--c:var(--fp)"><b>🛡️ أغذية الوقاية:</b> تحمي الجسم من الأمراض. الغلال والخضر.</div>
+    <div class="fam" style="--c:var(--water)"><b>💧 الماء:</b> ضروريّ لجسمنا، نشربه كلّ يوم.</div>
+   </details>
+  </div>
+  <div class="stage" id="sstage">
+   <p class="lead">أين أضع هذه الأغذية؟ <small style="font-weight:500">(اسحب، أو المس الغذاء ثمّ السلّة)</small></p>
+   <div class="tray" id="stray"></div>
+   <div class="bks" id="sbks"></div>
+   <p class="fb" id="sfb" role="status" aria-live="polite"></p>
+   <div class="stars" id="sstars" aria-hidden="true"></div>
+  </div>
+ </section>
+
+ <!-- 2. plate -->
+ <section id="plate" class="split" role="tabpanel" aria-labelledby="tab-plate" hidden>
+  <div class="panel">
+   <h2>أكوّن طبقي المتوازن</h2>
+   <p>المس غذاءً (أو اسحبه) لتضعه في الطبق، والمسه مرّة أخرى لتنزعه. لا تنسَ كأس الماء!</p>
+   <p><b>الطبق المتوازن</b> = أغذية البناء + أغذية الطاقة + أغذية الوقاية + الماء.</p>
+   <h2 style="margin-top:16px">قواعد صحّية</h2>
+   <ul class="rules">
+    <li><span class="em" aria-hidden="true">🧼</span>أغسل يديّ قبل الأكل وبعده.</li>
+    <li><span class="em" aria-hidden="true">🍏</span>أغسل الغلال والخضر قبل أكلها.</li>
+    <li><span class="em" aria-hidden="true">😋</span>آكل ببطء وأمضغ طعامي جيّدًا.</li>
+    <li><span class="em" aria-hidden="true">💧</span>أشرب الماء كلّ يوم.</li>
+    <li><span class="em" aria-hidden="true">🍬</span>أقلّل من الحلويات والمشروبات الغازية.</li>
+    <li><span class="em" aria-hidden="true">⏰</span>أحترم مواعيد الوجبات ولا آكل في كلّ وقت.</li>
+    <li><span class="em" aria-hidden="true">🪥</span>أنظّف أسناني بعد الأكل.</li>
+   </ul>
+  </div>
+  <div class="stage" id="pstage">
+   <div class="pgrid">
+    <div class="tbl" style="grid-area:plate">
+     <div class="plate" id="plateZone" role="group" aria-label="الطبق"></div>
+     <button class="glass" id="glass" aria-pressed="false">
+      <svg viewBox="0 0 64 86" aria-hidden="true"><path class="wl" d="M12.6 30h38.8l-4.4 50H17z" fill="var(--water)" opacity=".85"/><path d="M8 6h48l-6.5 74h-35z" fill="rgba(200,230,255,.25)" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M16 14l3 56" stroke="#fff" stroke-width="3" opacity=".7" stroke-linecap="round"/></svg>
+      <span id="glassTxt">كأس ماء</span>
+     </button>
+    </div>
+    <div style="grid-area:pick"><p class="lead" style="margin-bottom:6px">اختر أغذية طبقك:</p><div class="pick" id="pick" role="group" aria-label="قائمة الأغذية"></div></div>
+    <div style="grid-area:info">
+     <div id="meters"></div>
+     <div class="msg" id="pmsg" role="status" aria-live="polite"></div>
+     <div class="row" style="margin-top:12px"><button class="btn ghost" id="pclear">أفرغ الطبق</button><button class="btn alt" id="pidea">اقترح عليّ طبقًا</button></div>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <!-- 3. day -->
+ <section id="day" class="split" role="tabpanel" aria-labelledby="tab-day" hidden>
+  <div class="panel">
+   <h2>يومي الغذائي</h2>
+   <p>نتناول <b>4 وجبات</b> في اليوم، في أوقات منتظمة.</p>
+   <p><b>1.</b> ضع كلّ وجبة في وقتها (اسحبها، أو المسها ثمّ المس الوقت).<br><b>2.</b> اختر قائمة صحّية لكلّ وجبة.</p>
+   <p><span class="score"><svg aria-hidden="true"><use href="#st"/></svg><span id="dscore" class="num">0 / 8</span></span></p>
+   <div class="row"><button class="btn" id="dnew">يوم جديد</button></div>
+   <div class="tip"><b>🌅 فطور الصباح أهمّ وجبة:</b> يعطيني القوّة لأتعلّم وألعب. لا أخرج إلى المدرسة دون فطور!</div>
+  </div>
+  <div class="stage" id="dstage">
+   <p class="lead" id="dlead"></p>
+   <div class="pool" id="dpool"></div>
+   <div class="tl" id="dtl"></div>
+   <p class="fb" id="dfb" role="status" aria-live="polite"></p>
+   <div id="dmenu"></div>
+  </div>
+ </section>
+
+ <!-- 4. quiz -->
+ <section id="quiz" class="split" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+  <div class="panel">
+   <h2>صواب أم خطأ؟</h2>
+   <p>اقرأ الجملة جيّدًا، ثمّ اختر: <b>صواب</b> أو <b>خطأ</b>. هناك 10 أسئلة.</p>
+   <div class="row"><button class="btn" id="qstart">تحدٍّ جديد</button></div>
+  </div>
+  <div class="stage" id="qstage"></div>
+ </section>
+
+</div></main>
+
+<footer class="band"><div class="wrap">نأكل متوازنًا لنكبر أقوياء وأصحّاء · الإيقاظ العلمي · السنة الثالثة ابتدائي · إعداد الأستاذة: منية الدريدي (Monia DRIDI)</div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const star=on=>`<svg style="fill:${on?'#ffb400':'var(--dot)'}"><use href="#st"/></svg>`;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* data */
+const FAM={
+ b:{n:'أغذية البناء',s:'بناء',sub:'تبني جسمي وتساعدني على النموّ',ic:'💪'},
+ e:{n:'أغذية الطاقة',s:'طاقة',sub:'تعطيني القوّة والنشاط',ic:'⚡'},
+ p:{n:'أغذية الوقاية',s:'وقاية',sub:'تحميني من الأمراض',ic:'🛡️'}};
+const F=[
+ ['meat','اللحم','🥩','b'],['fish','السمك','🐟','b'],['egg','البيض','🥚','b'],['milk','الحليب','🥛','b'],
+ ['yog','الياغورت','#yog','b'],['cheese','الجبن','🧀','b'],['lent','العدس','#lent','b'],['chick','الحمّص','#chick','b'],
+ ['bread','الخبز','🥖','e'],['pasta','المقرونة','🍝','e'],['cous','الكسكسي','#cous','e'],['rice','الأرز','🍚','e'],
+ ['potato','البطاطا','🥔','e'],['sugar','السكّر','#sugar','e'],['oil','الزيت','#oil','e'],['date','التمر','#date','e'],['honey','العسل','🍯','e'],
+ ['apple','التفّاح','🍎','p'],['orange','البرتقال','🍊','p'],['banana','الموز','🍌','p'],['grape','العنب','🍇','p'],
+ ['straw','الفراولة','🍓','p'],['melon','الدلّاع','🍉','p'],['carrot','الجزر','🥕','p'],['tomato','الطماطم','🍅','p'],
+ ['pepper','الفلفل','🫑','p'],['salad','الخسّ','🥬','p'],['onion','البصل','🧅','p'],
+ ['candy','الحلوى','🍬','x'],['soda','مشروب غازي','🥤','x'],['choco','الشكلاطة','🍫','x'],['cake','المرطّبات','🧁','x'],['chips','الشيبس','🍟','x'],
+ ['water','الماء','💧','w']
+].map(([id,n,i,f])=>({id,n,i,f}));
+const FOOD=Object.fromEntries(F.map(f=>[f.id,f]));
+const ico=id=>{const i=(FOOD[id]||{i:id}).i;return i[0]==='#'?`<svg class="em" viewBox="0 0 40 40" aria-hidden="true"><use href="${i}"/></svg>`:`<span class="em" aria-hidden="true">${i}</span>`};
+const S={tab:'sort',sort:null,plate:{items:[],water:false,wasGood:false},day:null,quiz:null,order:null};
+
+function fb(el,ok,t){el.className='fb'+(ok===null?'':ok?' ok':' no');el.textContent=t}
+function bump(el,c){if(!el)return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c);setTimeout(()=>el.classList.remove(c),500)}
+function party(box){if(reduce)return;const p=document.createElement('div');p.className='party';const e=['⭐','🎉','🍎','🥕','🌟','🍌','💪','🥛'];
+ p.innerHTML=Array.from({length:16},(_,i)=>`<span style="left:${Math.random()*92}%;animation-delay:${Math.random()*.5}s">${e[i%e.length]}</span>`).join('');box.append(p);setTimeout(()=>p.remove(),2600)}
+
+/* tabs */
+const TABS=['sort','plate','day','quiz'];
+function tab(t,focus){S.tab=t;document.querySelectorAll('#tabs button').forEach(b=>{const on=b.dataset.t===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;if(on&&focus)b.focus()});TABS.forEach(id=>$(id).hidden=id!==t)}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)});
+$('tabs').addEventListener('keydown',e=>{const i=TABS.indexOf(S.tab);let n=null;
+ if(e.key==='ArrowLeft')n=(i+1)%4;else if(e.key==='ArrowRight')n=(i+3)%4;else if(e.key==='Home')n=0;else if(e.key==='End')n=3;
+ if(n!==null){e.preventDefault();tab(TABS[n],true)}});
+
+/* drag & drop (mouse + touch + pen), tap fallback handled by click */
+let drag=null,justDragged=false,skipClick=null;
+function dnd(root,itemSel,tgtSel,onDrop,onTap){
+ root.addEventListener('pointerdown',e=>{if(e.button>0)return;const it=e.target.closest(itemSel);if(!it||it.disabled)return;drag={it,tgtSel,onDrop,onTap,x:e.clientX,y:e.clientY,id:e.pointerId,g:null,over:null}});
+}
+addEventListener('pointermove',e=>{const d=drag;if(!d||e.pointerId!==d.id)return;
+ if(!d.g){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<10)return;
+  d.g=d.it.cloneNode(true);d.g.classList.add('dghost');d.g.removeAttribute('aria-pressed');d.g.setAttribute('aria-hidden','true');d.g.style.width=d.it.offsetWidth+'px';
+  document.body.append(d.g);d.it.classList.add('lift');document.body.classList.add('dragging')}
+ d.g.style.left=e.clientX+'px';d.g.style.top=e.clientY+'px';
+ const t=document.elementFromPoint(e.clientX,e.clientY)?.closest(d.tgtSel)||null;
+ if(t!==d.over){d.over?.classList.remove('over');t?.classList.add('over');d.over=t}
+ e.preventDefault()},{passive:false});
+function endDrag(e,cancel){const d=drag;if(!d||e.pointerId!==d.id)return;drag=null;
+ if(!d.g){/* touch/pen tap: act now, swallow the click that may follow */if(!cancel&&e.pointerType!=='mouse'&&d.onTap){skipClick=d.it;setTimeout(()=>{if(skipClick===d.it)skipClick=null},800);d.onTap(d.it)}return}
+ d.g.remove();d.it.classList.remove('lift');document.body.classList.remove('dragging');d.over?.classList.remove('over');
+ justDragged=true;setTimeout(()=>justDragged=false,60);
+ if(!cancel&&d.over)d.onDrop(d.it,d.over)}
+addEventListener('pointerup',e=>endDrag(e));
+addEventListener('click',e=>{if(skipClick&&skipClick.contains(e.target)){e.stopPropagation();skipClick=null}},true);
+addEventListener('pointercancel',e=>endDrag(e,true));
+
+/* ---------- 1. sort ---------- */
+function newSort(){const pick=f=>shuffle(F.filter(x=>x.f===f)).slice(0,3);
+ S.sort={items:shuffle([...pick('b'),...pick('e'),...pick('p')]).map(x=>x.id),placed:{},miss:{},sel:null};
+ fb($('sfb'),null,'');sortUI()}
+function sortUI(focusFirst){const s=S.sort,left=s.items.filter(id=>!s.placed[id]);
+ $('stray').innerHTML=left.length?left.map(id=>`<button class="food" data-id="${id}" aria-pressed="${s.sel===id}">${ico(id)}<span>${FOOD[id].n}</span></button>`).join('')
+  :`<div class="done-box">🎉 رائع! صنّفت كلّ الأغذية.<div class="row" style="justify-content:center;margin-top:8px"><button class="btn" id="sagain">جولة جديدة</button></div></div>`;
+ $('sbks').innerHTML=Object.entries(FAM).map(([k,f])=>`<button class="bk" data-f="${k}" aria-label="سلّة ${f.n}: ${f.sub}"><span class="bic" aria-hidden="true">${f.ic}</span><b>${f.s}</b><small>${f.sub}</small><span class="in">${s.items.filter(id=>s.placed[id]===k).map(ico).join('')}</span></button>`).join('');
+ $('sstage').classList.toggle('armed',!!s.sel);
+ const good=s.items.filter(id=>s.placed[id]&&!s.miss[id]).length;
+ $('sstars').innerHTML=s.items.map(id=>star(s.placed[id]&&!s.miss[id])).join('');
+ $('sscore').textContent=`${good} / ${s.items.length}`;
+ $('sagain')?.addEventListener('click',()=>{newSort();$('stray').querySelector('.food')?.focus()});
+ if(focusFirst)($('stray').querySelector('.food')||$('sagain'))?.focus();}
+function sortSelect(id){const s=S.sort;s.sel=s.sel===id?null:id;
+ $('stray').querySelectorAll('.food').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===s.sel));
+ $('sstage').classList.toggle('armed',!!s.sel);
+ fb($('sfb'),null,s.sel?`اخترت ${FOOD[id].n}. المس السلّة المناسبة.`:'')}
+function sortDrop(id,k){const s=S.sort,f=FOOD[id];if(!f||s.placed[id])return;
+ if(f.f===k){s.placed[id]=k;s.sel=null;sortUI(true);bump($('sbks').querySelector(`[data-f=${k}]`),'pop');
+  const done=s.items.every(x=>s.placed[x]);
+  fb($('sfb'),true,done?`أحسنت! ${f.n} من ${FAM[k].n}. انتهت الجولة!`:`أحسنت! ${f.n} من ${FAM[k].n}: ${FAM[k].sub}.`);
+  if(done)party($('sstage'))}
+ else{s.miss[id]=(s.miss[id]||0)+1;s.sel=id;sortUI();bump($('sbks').querySelector(`[data-f=${k}]`),'shake');
+  fb($('sfb'),false,s.miss[id]>=2?`تلميح: ${f.n} من ${FAM[f.f].n} (${FAM[f.f].sub}).`:`ليس هنا! ${f.n} لا ينتمي إلى ${FAM[k].n}. حاول مرّة أخرى.`);
+  $('stray').querySelector(`[data-id=${id}]`)?.focus()}}
+$('stray').addEventListener('click',e=>{if(justDragged)return;const b=e.target.closest('.food');if(b)sortSelect(b.dataset.id)});
+$('sbks').addEventListener('click',e=>{if(justDragged)return;const b=e.target.closest('.bk');if(!b)return;
+ if(!S.sort.sel){fb($('sfb'),null,'اختر غذاءً أوّلًا، ثمّ المس السلّة.');return}sortDrop(S.sort.sel,b.dataset.f)});
+dnd($('stray'),'.food','#sbks .bk',(it,t)=>sortDrop(it.dataset.id,t.dataset.f),it=>sortSelect(it.dataset.id));
+$('snew').addEventListener('click',newSort);
+
+/* ---------- 2. plate ---------- */
+const MAXP=8;
+function pickUI(){const P=S.plate;
+ $('pick').innerHTML=S.order.map(id=>`<button class="food" data-id="${id}" aria-pressed="${P.items.includes(id)}">${ico(id)}<span>${FOOD[id].n}</span></button>`).join('')}
+function plateUI(){const P=S.plate,n=P.items.length,z=$('plateZone');
+ z.innerHTML=n?P.items.map((id,i)=>{const a=-Math.PI/2+i*2*Math.PI/Math.max(n,1),r=n===1?0:(n<=3?22:30);
+   return `<button class="on" data-id="${id}" style="left:${50+r*Math.cos(a)}%;top:${50+r*Math.sin(a)}%" aria-label="انزع ${FOOD[id].n} من الطبق" title="${FOOD[id].n}">${ico(id)}</button>`}).join('')
+  :`<div class="empty">طبقك فارغ<br>اختر أغذية 👉</div>`;
+ $('glass').setAttribute('aria-pressed',P.water);$('glass').setAttribute('aria-label',P.water?'كأس ماء: مملوء. المس لتفرغه':'كأس ماء: فارغ. المس لتملأه');
+ $('glassTxt').textContent=P.water?'كأس ماء ✔':'كأس ماء';
+ const c={b:0,e:0,p:0,x:0};P.items.forEach(id=>c[FOOD[id].f]++);
+ const lvl=v=>v===0?'لا شيء':v<=3?'جيّد':'كثير!';
+ $('meters').innerHTML=Object.entries(FAM).map(([k,f])=>`<div class="mt" data-f="${k}" role="img" aria-label="${f.n}: ${c[k]}، ${lvl(c[k])}"><span><span class="em" aria-hidden="true">${f.ic}</span> ${f.s}</span><span class="bar">${[0,1,2,3].map(i=>`<i class="${i<c[k]?(i===3?'too':'f'):''}"></i>`).join('')}</span><em>${lvl(c[k])}</em></div>`).join('')
+  +`<div class="mt" data-f="x" role="img" aria-label="حلويات ومشروبات غازية: ${c.x}"><span><span class="em" aria-hidden="true">🍬</span> حلويات</span><span class="bar">${[0,1,2,3].map(i=>`<i class="${i<c.x?'too':''}"></i>`).join('')}</span><em>${c.x?'انتبه!':'لا شيء 👍'}</em></div>`;
+ const miss=['b','e','p'].filter(k=>!c[k]),much=['b','e','p'].filter(k=>c[k]>3),tips=[];
+ miss.forEach(k=>tips.push(`ينقص طبقك: ${FAM[k].ic} ${FAM[k].n} (${FAM[k].sub}).`));
+ if(!P.water)tips.push('💧 لا تنسَ كأس الماء: الماء ضروريّ لجسمك.');
+ much.forEach(k=>tips.push(`كثير من ${FAM[k].n}! نأكل باعتدال.`));
+ if(c.x){const names=P.items.filter(id=>FOOD[id].f==='x').map(id=>FOOD[id].n).join('، ');
+  tips.push(`⚠️ انتبه! ${names}: فيها سكّر ودهون كثيرة، تضرّ بالأسنان والصحّة. نتناولها نادرًا.`);
+  if(P.items.includes('soda'))tips.push('🥤 المشروب الغازي لا يعوّض الماء.')}
+ const good=n>0&&!tips.length,m=$('pmsg');
+ m.className='msg'+(good?' good':'');
+ m.innerHTML=!n&&!P.water?'المس الأغذية لتضعها في طبقك. هدفنا: طبق متوازن!':good?'🎉 برافو! طبقك متوازن: فيه البناء والطاقة والوقاية والماء. ⭐⭐⭐':`<span>طبقك ليس متوازنًا بعد:</span><ul>${tips.map(t=>`<li>${t}</li>`).join('')}</ul>`;
+ if(good&&!P.wasGood)party($('pstage'));P.wasGood=good;
+ $('pick').querySelectorAll('.food').forEach(b=>b.setAttribute('aria-pressed',P.items.includes(b.dataset.id)))}
+function togglePlate(id){const P=S.plate;
+ if(id==='water'){P.water=!P.water;plateUI();return}
+ if(P.items.includes(id)){P.items=P.items.filter(x=>x!==id);plateUI();return}
+ if(P.items.length>=MAXP){const m=$('pmsg');m.className='msg';m.textContent=`الطبق ممتلئ (${MAXP} أغذية)! انزع غذاءً أوّلًا.`;bump($('plateZone'),'shake');return}
+ P.items.push(id);plateUI();bump($('plateZone').querySelector(`[data-id=${id}]`),'pop')}
+$('pick').addEventListener('click',e=>{if(justDragged)return;const b=e.target.closest('.food');if(b)togglePlate(b.dataset.id)});
+$('plateZone').addEventListener('click',e=>{const b=e.target.closest('.on');if(b){const i=S.plate.items.indexOf(b.dataset.id);togglePlate(b.dataset.id);($('plateZone').querySelectorAll('.on')[Math.min(i,S.plate.items.length-1)]||$('pick'))?.focus?.()}});
+dnd($('pick'),'.food','#plateZone, #glass',(it,t)=>{const id=it.dataset.id;if(id==='water'||t.id==='glass'){if(id==='water'&&!S.plate.water)togglePlate('water');return}if(!S.plate.items.includes(id))togglePlate(id)},it=>togglePlate(it.dataset.id));
+$('glass').addEventListener('click',()=>togglePlate('water'));
+$('pclear').addEventListener('click',()=>{S.plate.items=[];S.plate.water=false;plateUI()});
+const IDEAS=[['fish','cous','carrot','pepper','orange'],['egg','bread','tomato','salad','banana'],['meat','rice','carrot','apple'],['lent','bread','onion','orange'],['chick','cous','tomato','grape'],['cheese','pasta','pepper','straw'],['milk','date','bread','melon']];
+let ideaI=-1;
+$('pidea').addEventListener('click',()=>{ideaI=(ideaI+1+Math.floor(Math.random()*(IDEAS.length-1)))%IDEAS.length;S.plate.items=[...IDEAS[ideaI]];S.plate.water=true;plateUI()});
+
+/* ---------- 3. day ---------- */
+const MEALS=[
+ {id:'bf',n:'فطور الصباح',ic:'🥣',sky:'🌅',lbl:'في الصباح، قبل المدرسة',h:7,m:0,
+  opts:[{i:['milk','bread','honey','orange'],t:'حليب، خبز بالزيت والعسل، وبرتقالة',ok:1,w:'فطور كامل! يعطيك القوّة لتتعلّم وتلعب.'},
+   {i:['🚫'],t:'لا آكل شيئًا، أذهب مسرعًا إلى المدرسة',w:'لا! فطور الصباح أهمّ وجبة. بدونه تتعب ولا تركّز في القسم.'},
+   {i:['soda','cake'],t:'مشروب غازي ومرطّبات',w:'الحلويات والمشروبات الغازية لا تكفي جسمك وتضرّ بأسنانك.'}]},
+ {id:'lu',n:'الغداء',ic:'🍲',sky:'☀️',lbl:'في منتصف النهار',h:12,m:30,
+  opts:[{i:['cous','fish','carrot','melon','water'],t:'كسكسي بالخضر والسمك، دلّاع وماء',ok:1,w:'غداء متوازن: فيه البناء والطاقة والوقاية والماء.'},
+   {i:['rice','pasta','bread'],t:'أرز ومقرونة وخبز فقط',w:'كلّها أغذية طاقة! ينقصها البناء والوقاية.'},
+   {i:['chips','soda'],t:'شيبس ومشروب غازي',w:'هذه ليست وجبة صحّية: فيها دهون وسكّر كثير.'}]},
+ {id:'sn',n:'اللمجة',ic:'🍎',sky:'🌤️',lbl:'بعد العودة من المدرسة',h:16,m:30,
+  opts:[{i:['yog','apple'],t:'ياغورت وتفّاحة',ok:1,w:'لمجة خفيفة وصحّية، تنتظر بها العشاء.'},
+   {i:['candy','choco','chips'],t:'حلوى وشكلاطة وشيبس',w:'كثير من السكّر! يضرّ بالأسنان ولا يغذّي الجسم.'},
+   {i:['cous','pasta','meat'],t:'صحن كبير من الكسكسي والمقرونة',w:'اللمجة تكون خفيفة، حتى نأكل جيّدًا في العشاء.'}]},
+ {id:'dn',n:'العشاء',ic:'🍽️',sky:'🌙',lbl:'في المساء',h:19,m:30,
+  opts:[{i:['carrot','egg','bread','water'],t:'شربة خضر، عجّة بالبيض، خبز وماء',ok:1,w:'عشاء خفيف ومتوازن قبل النوم.'},
+   {i:['meat','chips','cake'],t:'أكل كثير ودسم، ثمّ أنام مباشرة',w:'العشاء يكون خفيفًا، وننتظر قليلًا قبل النوم.'},
+   {i:['🚫','choco'],t:'لا أتعشّى، آكل الشكلاطة فقط',w:'لا نترك العشاء، والشكلاطة لا تعوّض الوجبة.'}]}];
+function clock(h,m){const ha=((h%12)+m/60)*30*Math.PI/180,ma=m*6*Math.PI/180,p=(a,r)=>`${(30+r*Math.sin(a)).toFixed(1)} ${(30-r*Math.cos(a)).toFixed(1)}`;
+ let t='';for(let i=0;i<12;i++){const a=i*Math.PI/6;t+=`<line x1="${(30+22*Math.sin(a)).toFixed(1)}" y1="${(30-22*Math.cos(a)).toFixed(1)}" x2="${(30+(i%3?24:25.5)*Math.sin(a)).toFixed(1)}" y2="${(30-(i%3?24:25.5)*Math.cos(a)).toFixed(1)}" stroke="currentColor" stroke-width="${i%3?1.2:2.4}"/>`}
+ return `<svg class="clock" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="var(--card)" stroke="var(--top)" stroke-width="3.5"/>${t}<path d="M30 30L${p(ha,14)}" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M30 30L${p(ma,20)}" stroke="var(--blue)" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="30" r="2.8" fill="var(--pink)"/></svg>`}
+const hm=(h,m)=>`${h}:${String(m).padStart(2,'0')}`;
+function newDay(){S.day={pool:shuffle(MEALS.map(m=>m.id)),slots:[null,null,null,null],sel:null,miss:{},phase:'order',mi:0,menu:[null,null,null,null],mmiss:{},opts:MEALS.map(m=>shuffle(m.opts.map((_,i)=>i))),tried:[[],[],[],[]],stars:0};fb($('dfb'),null,'');dayUI()}
+function dayUI(focus){const D=S.day,left=D.pool.filter(id=>!D.slots.includes(id));
+ $('dlead').textContent=D.phase==='order'?'رتّب الوجبات: ضع كلّ وجبة في وقتها.':D.phase==='menu'?'أحسنت! الآن اختر ما نأكل في كلّ وجبة.':'🎉 يومك الغذائي جاهز!';
+ $('dpool').innerHTML=left.map(id=>{const m=MEALS.find(x=>x.id===id);return `<button class="meal" data-id="${id}" aria-pressed="${D.sel===id}"><span class="em" aria-hidden="true">${m.ic}</span>${m.n}</button>`}).join('');
+ $('dpool').hidden=!left.length;
+ $('dtl').innerHTML=MEALS.map((m,i)=>{const got=D.slots[i],mi=MEALS.find(x=>x.id===got),menu=D.menu[i];
+  return `<button class="slot${got?' done':''}${D.phase==='menu'&&D.mi===i?' now':''}" data-i="${i}" ${got?'aria-disabled="true"':''} aria-label="الساعة ${hm(m.h,m.m)}، ${m.lbl}${got?': '+mi.n:''}">
+   <span class="sky" aria-hidden="true">${m.sky}</span>${clock(m.h,m.m)}<span class="time">${hm(m.h,m.m)}</span><span class="lbl">${m.lbl}</span>
+   <span class="mn">${menu!==null?m.opts[menu].i.map(ico).join(''):''}</span>
+   ${got?`<span class="got">${mi.n}</span>`:`<span class="ask">؟</span>`}</button>`}).join('');
+ $('dstage').classList.toggle('armed',!!D.sel);
+ $('dscore').textContent=`${D.stars} / 8`;
+ menuUI();
+ if(focus==='pool')($('dpool').querySelector('.meal')||$('dmenu').querySelector('.opt'))?.focus()}
+function menuUI(){const D=S.day,box=$('dmenu');
+ if(D.phase==='order'){box.innerHTML='';return}
+ if(D.phase==='done'){box.innerHTML=`<div class="mbox center"><div class="stars">${Array.from({length:8},(_,i)=>star(i<D.stars)).join('')}</div><p class="big">${D.stars}/8 <span class="num"></span></p><p class="lead">${D.stars>=7?'رائع! أنت تعرف كيف تأكل جيّدًا كلّ يوم.':D.stars>=5?'أحسنت! انتبه أكثر إلى الأوقات والقوائم.':'لا بأس! حاول من جديد وستنجح.'}</p><button class="btn" id="dagain">يوم جديد</button></div>`;$('dagain').addEventListener('click',()=>{newDay();$('dpool').querySelector('.meal')?.focus()});return}
+ const i=D.mi,m=MEALS[i],chosen=D.menu[i];
+ box.innerHTML=`<div class="mbox"><h3><span class="em" aria-hidden="true">${m.sky}</span> ماذا آكل في ${m.n}؟ <span class="num" style="font-size:18px;opacity:.8">(${hm(m.h,m.m)})</span></h3>
+  <div class="menus" role="group" aria-label="قوائم ${m.n}">${D.opts[i].map(k=>{const o=m.opts[k],st=chosen===k?'good':D.tried[i].includes(k)?'bad':'';
+   return `<button class="opt ${st}" data-k="${k}" ${chosen!==null?'disabled':''}><span class="ics">${o.i.map(ico).join('')}</span><span>${o.t}${st?`<br><small style="font-weight:500">${st==='good'?'✔ ':'✘ '}${o.w}</small>`:''}</span></button>`}).join('')}</div>
+  ${chosen!==null?`<div class="row" style="justify-content:center;margin-top:12px"><button class="btn alt" id="dnext">${i<3?'الوجبة التالية ←':'النتيجة'}</button></div>`:''}</div>`;
+ box.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{const k=+b.dataset.k,o=m.opts[k];
+  if(o.ok){D.menu[i]=k;if(!D.tried[i].length)D.stars++;fb($('dfb'),true,'أحسنت! '+o.w);dayUI();$('dnext')?.focus()}
+  else{if(!D.tried[i].includes(k))D.tried[i].push(k);fb($('dfb'),false,o.w+' اختر قائمة أخرى.');menuUI();box.querySelector(`[data-k="${k}"]`)?.focus()}}));
+ $('dnext')?.addEventListener('click',()=>{fb($('dfb'),null,'');if(i<3){D.mi++;dayUI();box.querySelector('.opt')?.focus()}else{D.phase='done';dayUI();party($('dstage'));$('dagain')?.focus()}})}
+function daySelect(id){const D=S.day;D.sel=D.sel===id?null:id;$('dpool').querySelectorAll('.meal').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===D.sel));$('dstage').classList.toggle('armed',!!D.sel);
+ fb($('dfb'),null,D.sel?`اخترت ${MEALS.find(x=>x.id===id).n}. المس الوقت المناسب.`:'')}
+function dayDrop(id,i){const D=S.day,want=MEALS[i],m=MEALS.find(x=>x.id===id);if(D.slots[i]||D.slots.includes(id))return;
+ if(want.id===id){D.slots[i]=id;D.sel=null;if(!D.miss[id])D.stars++;
+  const all=D.slots.every(Boolean);if(all)D.phase='menu';
+  fb($('dfb'),true,all?'ممتاز! الوجبات الأربع في أوقاتها. الآن اختر القوائم.':`أحسنت! ${m.n} حوالي الساعة ${hm(want.h,want.m)}.`);dayUI('pool');bump($('dtl').children[i],'pop')}
+ else{D.miss[id]=(D.miss[id]||0)+1;D.sel=id;dayUI();bump($('dtl').children[i],'shake');
+  const right=MEALS.find(x=>x.id===id);
+  fb($('dfb'),false,D.miss[id]>=2?`تلميح: ${m.n} يكون ${right.lbl}.`:`ليس وقت ${m.n}! حاول مرّة أخرى.`);$('dpool').querySelector(`[data-id=${id}]`)?.focus()}}
+$('dpool').addEventListener('click',e=>{if(justDragged)return;const b=e.target.closest('.meal');if(b)daySelect(b.dataset.id)});
+$('dtl').addEventListener('click',e=>{if(justDragged)return;const b=e.target.closest('.slot');if(!b||S.day.phase!=='order')return;if(S.day.slots[+b.dataset.i])return;
+ if(!S.day.sel){fb($('dfb'),null,'اختر وجبة أوّلًا، ثمّ المس وقتها.');return}dayDrop(S.day.sel,+b.dataset.i)});
+dnd($('dpool'),'.meal','#dtl .slot',(it,t)=>dayDrop(it.dataset.id,+t.dataset.i),it=>daySelect(it.dataset.id));
+$('dnew').addEventListener('click',newDay);
+
+/* ---------- 4. quiz ---------- */
+const QS=[
+ ['الحليب والبيض من أغذية البناء.',1,['milk','egg'],'نعم، يبنيان الجسم ويساعدانه على النموّ.'],
+ ['الخبز والمقرونة تعطي الجسم الطاقة.',1,['bread','pasta'],'نعم، هي أغذية الطاقة: تعطينا القوّة والنشاط.'],
+ ['الغلال والخضر تحمي الجسم من الأمراض.',1,['apple','carrot'],'نعم، هي أغذية الوقاية.'],
+ ['أستطيع الذهاب إلى المدرسة دون فطور الصباح.',0,['🏫','🚫'],'خطأ! فطور الصباح أهمّ وجبة، يعطيني القوّة لأتعلّم.'],
+ ['فطور الصباح أهمّ وجبة في اليوم.',1,['🌅','milk'],'صحيح، لا نتركه أبدًا.'],
+ ['العدس والحمّص من أغذية الطاقة.',0,['lent','chick'],'خطأ! العدس والحمّص من أغذية البناء.'],
+ ['المشروبات الغازية تعوّض الماء.',0,['soda','water'],'خطأ! الماء هو أفضل مشروب لجسمنا.'],
+ ['نتناول 4 وجبات في اليوم.',1,['⏰'],'صحيح: فطور الصباح، الغداء، اللمجة والعشاء.'],
+ ['نتناول اللمجة حوالي الساعة 16:30.',1,['yog','apple'],'صحيح، بعد العودة من المدرسة.'],
+ ['الطبق المتوازن فيه أغذية البناء والطاقة والوقاية.',1,['🍽️'],'صحيح، ومعه كأس ماء.'],
+ ['أغسل يديّ قبل الأكل وبعده.',1,['🧼'],'صحيح، لأحمي نفسي من الجراثيم.'],
+ ['الإكثار من الحلويات مفيد للأسنان.',0,['candy','🦷'],'خطأ! الحلويات تسوّس الأسنان.'],
+ ['التمر والعسل من أغذية الوقاية.',0,['date','honey'],'خطأ! التمر والعسل من أغذية الطاقة.'],
+ ['السمك من أغذية البناء.',1,['fish'],'صحيح، السمك يبني الجسم.'],
+ ['آكل بسرعة كبيرة دون أن أمضغ طعامي.',0,['😋'],'خطأ! آكل ببطء وأمضغ طعامي جيّدًا.'],
+ ['الماء ضروريّ لجسمنا ونشربه كلّ يوم.',1,['water'],'صحيح، نشرب الماء كلّ يوم.'],
+ ['نغسل الغلال والخضر قبل أكلها.',1,['grape','tomato'],'صحيح، لنزيل الأوساخ والجراثيم.'],
+ ['نتناول العشاء في منتصف النهار.',0,['🌙'],'خطأ! العشاء يكون في المساء، حوالي الساعة 19:30.'],
+ ['البطاطا والأرز من أغذية البناء.',0,['potato','rice'],'خطأ! البطاطا والأرز من أغذية الطاقة.'],
+ ['الطبق الذي فيه أغذية الطاقة فقط طبق متوازن.',0,['pasta','bread'],'خطأ! يجب أن يحتوي على الأنواع الثلاثة.']
+].map(([q,a,i,w])=>({q,a:!!a,i,w}));
+function startQuiz(){S.quiz={qs:shuffle(QS).slice(0,10),i:0,score:0,res:[],pick:null};quiz();$('qstage').querySelector('.tf button')?.focus()}
+$('qstart').addEventListener('click',startQuiz);
+function quiz(){const Q=S.quiz,st=$('qstage');
+ if(!Q){st.innerHTML=`<div class="qic" aria-hidden="true">🤔 ✔ ✘</div><p class="big">مستعدّ؟</p><p class="center">10 جمل عن التغذية: هل هي صواب أم خطأ؟</p><div class="row" style="justify-content:center"><button class="btn" id="qgo">ابدأ التحدّي</button></div>`;$('qgo').addEventListener('click',startQuiz);return}
+ const stars=`<div class="stars" role="img" aria-label="${Q.score} نجوم">${Array.from({length:10},(_,i)=>star(Q.res[i]===true)).join('')}</div>`;
+ if(Q.i>=10){const s=Q.score,msg=s===10?'رائع! أنت بطل التغذية الصحّية! 🏆':s>=8?'أحسنت! عمل ممتاز. 🌟':s>=5?'جيّد! راجع الدرس وستتحسّن. 💪':'لا بأس، نراجع الدرس معًا ونحاول من جديد. 🙂';
+  st.innerHTML=stars+`<p class="big"><span class="num">${s} / 10</span></p><p class="big" style="font-size:28px" role="status">${msg}</p><div class="row" style="justify-content:center"><button class="btn" id="qagain">أعد التحدّي</button></div>`;
+  $('qagain').addEventListener('click',startQuiz);if(s>=8)party(st);$('qagain').focus();return}
+ const q=Q.qs[Q.i],done=Q.pick!==null,ok=Q.pick===q.a;
+ st.innerHTML=stars+`<p class="center" style="margin:0">السؤال <span class="num">${Q.i+1}</span> من 10</p>
+  <div class="qic" aria-hidden="true">${q.i.map(ico).join('')}</div>
+  <p class="stmt">${q.q}</p>
+  <div class="tf"><button class="t${done&&Q.pick===true?' mark':''}" data-v="1" ${done?'disabled':''}><span aria-hidden="true">✔</span> صواب</button><button class="f${done&&Q.pick===false?' mark':''}" data-v="0" ${done?'disabled':''}><span aria-hidden="true">✘</span> خطأ</button></div>
+  <p class="fb ${done?(ok?'ok':'no'):''}" role="status" aria-live="polite">${done?(ok?'أحسنت! جواب صحيح 🎉':'جواب خاطئ، انتبه!'):''}</p>
+  ${done?`<p class="why">${q.w}</p><div class="row" style="justify-content:center;margin-top:12px"><button class="btn alt" id="qnext">${Q.i<9?'السؤال التالي':'النتيجة'}</button></div>`:''}`;
+ st.querySelectorAll('.tf button').forEach(b=>b.addEventListener('click',()=>{Q.pick=b.dataset.v==='1';const g=Q.pick===q.a;Q.res[Q.i]=g;if(g)Q.score++;quiz();$('qnext')?.focus()}));
+ $('qnext')?.addEventListener('click',()=>{Q.i++;Q.pick=null;quiz();$('qstage').querySelector('.tf button, #qagain')?.focus()})}
+
+/* boot */
+S.order=shuffle(F.map(f=>f.id).filter(id=>id!=='water'));
+tab('sort');newSort();pickUI();plateUI();newDay();quiz();
+}
+</script>
+</body>
+</html>
