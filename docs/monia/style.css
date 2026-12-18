@@ -54,6 +54,14 @@ button{font-family:inherit}
 .floaty{position:absolute;z-index:1;font-weight:800;font-size:34px;opacity:.75;animation:float 6s ease-in-out infinite}
 .grass{position:absolute;left:0;right:0;bottom:-2px;height:90px;z-index:1}
 
+
+.photo-frame{position:relative;aspect-ratio:1;width:100%;animation:float 5s ease-in-out infinite}
+.photo-frame img{position:absolute;inset:7%;width:86%;height:86%;border-radius:50%;object-fit:cover;border:8px solid #fff;box-shadow:0 14px 30px rgba(43,35,80,.18)}
+.photo-frame .ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--coral),var(--sun),var(--mint),var(--blue),var(--violet),var(--pink),var(--coral));animation:spin 12s linear infinite;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 14px),#000 calc(100% - 13px));mask:radial-gradient(farthest-side,transparent calc(100% - 14px),#000 calc(100% - 13px))}
+.mini{position:absolute;font-size:38px;background:#fff;border-radius:50%;width:62px;height:62px;display:grid;place-items:center;box-shadow:0 5px 0 rgba(0,0,0,.08);animation:wobble 3s ease-in-out infinite}
+.m1{top:-2%;inset-inline-end:8%}.m2{bottom:2%;inset-inline-start:4%;animation-delay:-1s}.m3{bottom:-2%;inset-inline-end:14%;animation-delay:-2s}
+@keyframes spin{to{transform:rotate(360deg)}}
+
 /* sections */
 section{padding:70px 0}
 .title{text-align:center;margin:0 0 36px}
