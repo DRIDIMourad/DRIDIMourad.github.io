@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>أقدّم نفسي – Introducing myself (نسخة للطباعة)</title>
+<style>
+@page{size:A4 portrait;margin:12mm 12mm 12mm 12mm}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Segoe UI",Tahoma,"Noto Sans Arabic","DejaVu Sans",Arial,sans-serif;color:#2b2350;font-size:12.5pt;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.en{direction:ltr;unicode-bidi:isolate;font-weight:800;font-family:"Segoe UI",Arial,"DejaVu Sans",sans-serif}
+.page{page-break-after:always;break-after:page}
+.page:last-child{page-break-after:auto;break-after:auto}
+header{display:flex;align-items:center;gap:10px;border:2.5px solid #7b5cff;border-radius:16px;padding:8px 14px;background:linear-gradient(135deg,#f1ecff,#ffeef5)}
+header .logo{font-size:34pt;line-height:1}
+header h1{margin:0;font-size:18pt;line-height:1.2;white-space:nowrap}
+header h1 .en{color:#7b5cff}
+header p{margin:0;font-weight:700;font-size:11.5pt}
+header .t{color:#5d557e;font-weight:600}
+header .name{margin-inline-start:auto;text-align:center;font-size:10.5pt;border-inline-start:2px dashed #b9a9ff;padding-inline-start:12px}
+header .name span.l{display:inline-block;min-width:34mm;border-bottom:1.5px solid #555;height:16px}
+h2{font-size:14pt;margin:9px 0 4px;padding:3px 12px;border-radius:999px;display:inline-block;color:#fff;background:#7b5cff}
+h2.c{background:#ff6b6b}h2.m{background:#2ec4a6}h2.p{background:#ff70a6}h2.y{background:#f4a300}
+.small{font-size:10.5pt;color:#5d557e;margin:0 0 4px}
+table.ph{width:100%;border-collapse:separate;border-spacing:0;border:2px solid #d9d1ff;border-radius:12px;overflow:hidden}
+table.ph td{padding:4px 8px;border-top:1px solid #ece8ff;vertical-align:middle}
+table.ph tr:first-child td{border-top:0}
+table.ph tr:nth-child(even) td{background:#faf8ff}
+table.ph td.e{direction:ltr;text-align:left;font-weight:800;font-size:14pt;width:44%}
+table.ph td.p{color:#5d557e;font-size:11pt;width:30%}
+table.ph td.a{font-size:11pt;width:20%}
+table.ph td.i{width:6%;text-align:center;font-size:14pt}
+table.ph tr.sep td{border-top:2px solid #d9d1ff}
+.nums{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;direction:ltr;margin-top:4px}
+.n{border:2px solid #d9d1ff;border-radius:12px;text-align:center;padding:3px 2px}
+.n b{display:block;font-size:20pt;line-height:1.1;color:#7b5cff;font-family:Arial,sans-serif}
+.n .en{display:block;font-size:12pt}
+.n .pr{display:block;font-size:9.5pt;color:#5d557e;direction:rtl}
+.n:nth-child(3n+2) b{color:#ff6b6b}.n:nth-child(3n) b{color:#1f9580}
+/* carte */
+.idcard{border:3px solid #7b5cff;border-radius:18px;overflow:hidden;direction:ltr;margin-top:4px}
+.idcard .band{background:linear-gradient(90deg,#ff6b6b,#ff70a6);color:#fff;padding:5px 14px;font-weight:800;font-size:15pt;display:flex;justify-content:space-between}
+.idcard .body{display:flex;gap:14px;padding:10px 14px}
+.photo{width:34mm;height:40mm;border:2.5px dashed #7b5cff;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:10pt;color:#8a7fb4;flex:none;direction:rtl}
+.rows{flex:1}
+.row{display:flex;align-items:flex-end;gap:8px;height:9mm;font-size:13pt;font-weight:700}
+.row .k{min-width:44mm;white-space:nowrap}
+.row .k small{display:inline-block;font-size:9.5pt;color:#8a7fb4;font-weight:600;margin-left:5px}
+.row .v{flex:1;border-bottom:1.5px dotted #555;height:7mm}
+.box{display:inline-block;width:5mm;height:5mm;border:1.5px solid #555;border-radius:3px;vertical-align:middle;margin:0 3px 0 10px}
+.fill{direction:ltr;text-align:left;font-size:14pt;font-weight:700;line-height:2.1;border:2px solid #2ec4a6;border-radius:14px;padding:4px 14px;background:#f2fcf9}
+.fill .bl{display:inline-block;border-bottom:1.5px solid #555;min-width:38mm}
+.fill .bl.s{min-width:14mm}
+.bank{direction:ltr;text-align:center;border:2px dashed #f4a300;border-radius:12px;padding:5px;margin:4px 0 6px;font-weight:800;font-size:13pt;background:#fff9e8}
+.bank span{display:inline-block;margin:0 10px}
+.dlg{direction:ltr;text-align:left;columns:2;column-gap:10mm;column-rule:1.5px dashed #ffd27a}
+.dl{break-inside:avoid}
+.dl{display:flex;align-items:flex-end;gap:8px;margin:1px 0;font-size:13pt;font-weight:700}
+.dl .w{font-size:15pt;width:9mm;text-align:center}
+.dl .who{min-width:14mm;color:#7b5cff}
+.dl .who.b{color:#ff6b6b}
+.dl .bl{display:inline-block;border-bottom:1.5px solid #555;min-width:34mm;height:7mm}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.order{direction:ltr;text-align:left;font-size:12.5pt}
+.order{display:grid;grid-template-columns:1fr 1fr;column-gap:12mm}
+.order .it{margin:2px 0}
+.order .wd{display:inline-block;border:1.5px solid #b9a9ff;border-radius:8px;padding:0 6px;margin:0 2px;font-weight:800}
+.order .ln{border-bottom:1.5px solid #555;height:7mm;margin-bottom:3px}
+footer{margin-top:8px;text-align:center;font-size:10pt;color:#5d557e;font-weight:700;border-top:1.5px dashed #d9d1ff;padding-top:4px}
+footer b{color:#7b5cff}
+</style>
+</head>
+<body>
+
+<!-- ===== PAGE 1 ===== -->
+<div class="page">
+<header>
+  <div class="logo">🙋</div>
+  <div>
+    <h1>أقدّم نفسي – <span class="en" lang="en" dir="ltr">Introducing myself</span></h1>
+    <p>السنة الرابعة ابتدائي – اللغة الإنجليزية</p>
+    <p class="t">إعداد الأستاذة: منية الدريدي (<span dir="ltr" lang="en">Monia DRIDI</span>)</p>
+  </div>
+  <div class="name">الاسم واللقب:<br><span class="l"></span></div>
+</header>
+
+<h2>🗣️ أستمع وأكرّر – جمل مهمّة</h2>
+<p class="small">أقرأ الجملة بالإنجليزية، وأستعين بالنطق المكتوب بالحروف العربية بين معقّفين.</p>
+<table class="ph">
+<tr><td class="i">👋</td><td class="e" lang="en">Hello! / Hi!</td><td class="p">[هَلُو] / [هاي]</td><td class="a">مرحبًا / أهلًا</td></tr>
+<tr class="sep"><td class="i">❓</td><td class="e" lang="en">What's your name?</td><td class="p">[وُتْس يُورْ نِيمْ؟]</td><td class="a">ما اسمك؟</td></tr>
+<tr><td class="i">🙋</td><td class="e" lang="en">My name is Sami.</td><td class="p">[ماي نِيمْ إِزْ سامي]</td><td class="a">اسمي سامي.</td></tr>
+<tr><td class="i">1️⃣</td><td class="e" lang="en">My first name is Sami.</td><td class="p">[ماي فِيرْسْتْ نِيمْ إِزْ سامي]</td><td class="a">اسمي (الشخصي) سامي.</td></tr>
+<tr><td class="i">2️⃣</td><td class="e" lang="en">My last name is Ben Ali.</td><td class="p">[ماي لاسْتْ نِيمْ إِزْ بن علي]</td><td class="a">لقبي بن علي.</td></tr>
+<tr class="sep"><td class="i">❓</td><td class="e" lang="en">How old are you?</td><td class="p">[هاوْ أُولْدْ آرْ يُو؟]</td><td class="a">كم عمرك؟</td></tr>
+<tr><td class="i">🎂</td><td class="e" lang="en">I'm 9 years old.</td><td class="p">[آيْمْ نايْنْ يِيرْزْ أُولْدْ]</td><td class="a">عمري 9 سنوات.</td></tr>
+<tr class="sep"><td class="i">❓</td><td class="e" lang="en">Are you a boy or a girl?</td><td class="p">[آرْ يُو أَ بُويْ أُورْ أَ غِيرْلْ؟]</td><td class="a">هل أنت ولد أم بنت؟</td></tr>
+<tr><td class="i">🧒</td><td class="e" lang="en">I'm a boy. / I'm a girl.</td><td class="p">[آيْمْ أَ بُويْ] / [آيْمْ أَ غِيرْلْ]</td><td class="a">أنا ولد. / أنا بنت.</td></tr>
+<tr class="sep"><td class="i">❓</td><td class="e" lang="en">Where do you live?</td><td class="p">[وِيرْ دُو يُو لِيفْ؟]</td><td class="a">أين تسكن؟</td></tr>
+<tr><td class="i">🏙️</td><td class="e" lang="en">I live in Tunis.</td><td class="p">[آيْ لِيفْ إِنْ تيونِسْ]</td><td class="a">أسكن في تونس.</td></tr>
+<tr><td class="i">🇹🇳</td><td class="e" lang="en">I'm Tunisian.</td><td class="p">[آيْمْ تيونِيزْيَنْ]</td><td class="a">أنا تونسي / تونسيّة.</td></tr>
+<tr class="sep"><td class="i">🤝</td><td class="e" lang="en">Nice to meet you!</td><td class="p">[نايْسْ تُو مِيتْ يُو]</td><td class="a">تشرّفت بمعرفتك!</td></tr>
+<tr><td class="i">👋</td><td class="e" lang="en">Goodbye!</td><td class="p">[غُودْبايْ]</td><td class="a">مع السلامة!</td></tr>
+</table>
+
+<h2 class="m">🔢 الأعداد من 1 إلى 12 – <span class="en" lang="en" dir="ltr">Numbers</span></h2>
+<div class="nums">
+  <div class="n"><b>1</b><span class="en">one</span><span class="pr">[وَنْ]</span></div>
+  <div class="n"><b>2</b><span class="en">two</span><span class="pr">[تُو]</span></div>
+  <div class="n"><b>3</b><span class="en">three</span><span class="pr">[ثْرِي]</span></div>
+  <div class="n"><b>4</b><span class="en">four</span><span class="pr">[فُورْ]</span></div>
+  <div class="n"><b>5</b><span class="en">five</span><span class="pr">[فايْفْ]</span></div>
+  <div class="n"><b>6</b><span class="en">six</span><span class="pr">[سِكْسْ]</span></div>
+  <div class="n"><b>7</b><span class="en">seven</span><span class="pr">[سِفِنْ]</span></div>
+  <div class="n"><b>8</b><span class="en">eight</span><span class="pr">[إيتْ]</span></div>
+  <div class="n"><b>9</b><span class="en">nine</span><span class="pr">[نايْنْ]</span></div>
+  <div class="n"><b>10</b><span class="en">ten</span><span class="pr">[تِنْ]</span></div>
+  <div class="n"><b>11</b><span class="en">eleven</span><span class="pr">[إِلِفِنْ]</span></div>
+  <div class="n"><b>12</b><span class="en">twelve</span><span class="pr">[تْوِلْفْ]</span></div>
+</div>
+<footer>السنة الرابعة ابتدائي – اللغة الإنجليزية · إعداد الأستاذة: <b>منية الدريدي</b> (<span dir="ltr">Monia DRIDI</span>) · 1/2</footer>
+</div>
+
+<!-- ===== PAGE 2 ===== -->
+<div class="page">
+<h2 class="c" style="margin-top:0">🪪 بطاقتي – <span class="en" lang="en" dir="ltr">My ID card</span></h2>
+<p class="small">أملأ بطاقتي بالإنجليزية، وأرسم وجهي في الإطار، وألوّن الخانة المناسبة.</p>
+<div class="idcard">
+  <div class="band"><span>🪪 MY ID CARD</span><span>🇹🇳</span></div>
+  <div class="body">
+    <div class="photo">أرسم<br>وجهي هنا<br>✏️</div>
+    <div class="rows">
+      <div class="row"><span class="k">First name:<small>الاسم</small></span><span class="v"></span></div>
+      <div class="row"><span class="k">Last name:<small>اللقب</small></span><span class="v"></span></div>
+      <div class="row"><span class="k">Age:<small>العمر</small></span><span class="v"></span><span>years old</span></div>
+      <div class="row"><span class="k">Boy / Girl:<small>ولد / بنت</small></span><span><span class="box"></span>boy 👦 <span class="box"></span>girl 👧</span></div>
+      <div class="row"><span class="k">City:<small>المدينة</small></span><span class="v"></span></div>
+      <div class="row"><span class="k">Nationality:<small>الجنسية</small></span><span style="flex:1;border-bottom:1.5px dotted #555">Tunisian</span></div>
+    </div>
+  </div>
+</div>
+
+<h2 class="m">✍️ أكتب تقديمي – <span class="en" lang="en" dir="ltr">I introduce myself</span></h2>
+<div class="fill" lang="en">
+  Hello! My name is <span class="bl"></span>.<br>
+  I'm <span class="bl s"></span> years old. &nbsp; I'm a <span class="bl s" style="min-width:22mm"></span>.<br>
+  I live in <span class="bl"></span>. &nbsp; I'm Tunisian. &nbsp; Nice to meet you!
+</div>
+
+<h2 class="y">💬 أكمل الحوار – <span class="en" lang="en" dir="ltr">Dialogue</span></h2>
+<p class="small">أختار من الكلمات:</p>
+<div class="bank" lang="en"><span>name</span><span>old</span><span>live</span><span>girl</span><span>Goodbye</span></div>
+<div class="dlg" lang="en">
+  <div class="dl"><span class="w">🤖</span><span class="who">Sam:</span><span>What's your <span class="bl" style="min-width:20mm"></span>?</span></div>
+  <div class="dl"><span class="w">👧</span><span class="who b">Lina:</span><span>My name is Lina.</span></div>
+  <div class="dl"><span class="w">🤖</span><span class="who">Sam:</span><span>How <span class="bl" style="min-width:18mm"></span> are you?</span></div>
+  <div class="dl"><span class="w">👧</span><span class="who b">Lina:</span><span>I'm 10 years old.</span></div>
+  <div class="dl"><span class="w">🤖</span><span class="who">Sam:</span><span>Are you a boy or a girl?</span></div>
+  <div class="dl"><span class="w">👧</span><span class="who b">Lina:</span><span>I'm a <span class="bl" style="min-width:18mm"></span>.</span></div>
+  <div class="dl"><span class="w">🤖</span><span class="who">Sam:</span><span>Where do you <span class="bl" style="min-width:18mm"></span>?</span></div>
+  <div class="dl"><span class="w">👧</span><span class="who b">Lina:</span><span>I live in Sousse.</span></div>
+  <div class="dl"><span class="w">🤖</span><span class="who">Sam:</span><span>Nice to meet you!</span></div>
+  <div class="dl"><span class="w">👧</span><span class="who b">Lina:</span><span><span class="bl" style="min-width:22mm"></span>, Sam!</span></div>
+</div>
+<h2 class="p">🧩 أرتّب الكلمات – <span class="en" lang="en" dir="ltr">Order</span></h2>
+<p class="small">أكتب الجملة في الترتيب الصحيح.</p>
+<div class="order" lang="en">
+  <div><div class="it">1. <span class="wd">is</span><span class="wd">My</span><span class="wd">Sami.</span><span class="wd">name</span></div><div class="ln"></div></div>
+  <div><div class="it">2. <span class="wd">old.</span><span class="wd">I</span><span class="wd">9 years</span><span class="wd">am</span></div><div class="ln"></div></div>
+  <div><div class="it">3. <span class="wd">in</span><span class="wd">live</span><span class="wd">Sfax.</span><span class="wd">I</span></div><div class="ln"></div></div>
+  <div><div class="it">4. <span class="wd">you?</span><span class="wd">old</span><span class="wd">How</span><span class="wd">are</span></div><div class="ln"></div></div>
+</div>
+<footer>السنة الرابعة ابتدائي – اللغة الإنجليزية · إعداد الأستاذة: <b>منية الدريدي</b> (<span dir="ltr">Monia DRIDI</span>) · 2/2</footer>
+</div>
+</body>
+</html>
