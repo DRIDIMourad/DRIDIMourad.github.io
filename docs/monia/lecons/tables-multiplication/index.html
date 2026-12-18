@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>جدول الضرب – السنة الثالثة – الأستاذة منية الدريدي</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✖️</text></svg>">
+<link rel="stylesheet" href="../../style.css">
+<style>
+.lhero{background:linear-gradient(180deg,#ffe3e3,var(--sky2));padding:34px 0 24px;position:relative;overflow:hidden}
+.crumbs{font-weight:700;color:var(--soft)}
+.crumbs a{text-decoration:none;color:var(--violet)}
+.lhero h1{font-size:clamp(40px,7vw,72px);margin:6px 0 4px;line-height:1.1}
+.lhero h1 .x{display:inline-block;color:var(--coral);animation:wobble 2.5s ease-in-out infinite}
+.lhero p{margin:0;font-size:20px}
+.tags{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.tags span{color:#fff;font-weight:800;padding:2px 14px;border-radius:999px;font-size:16px}
+.nums{position:absolute;inset:0;pointer-events:none}
+.nums span{position:absolute;font-weight:800;font-size:30px;opacity:.35;animation:float 5s ease-in-out infinite}
+.tabs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:24px 0}
+.tab{border:0;cursor:pointer;font-weight:800;font-size:21px;padding:12px 26px;border-radius:999px;background:#fff;color:var(--ink);box-shadow:0 6px 0 #d4e6f3;transition:transform .15s}
+.tab:hover{transform:translateY(-3px)}
+.tab[aria-selected=true]{background:var(--coral);color:#fff;box-shadow:0 6px 0 #c94848}
+.panel{display:none;padding-bottom:60px}
+.panel.on{display:block;animation:pop .4s both}
+.viewer{background:#fff;border-radius:var(--r);padding:16px;box-shadow:0 10px 30px rgba(43,35,80,.08)}
+.viewer img{width:100%;border-radius:14px;aspect-ratio:16/9;object-fit:contain;background:#f3f1ff}
+.ctrl{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:14px}
+.round{width:58px;height:58px;border-radius:50%;border:0;background:var(--violet);color:#fff;font-size:28px;cursor:pointer;box-shadow:0 5px 0 #5537d6}
+.round:disabled{opacity:.35;cursor:default}
+.count{font-weight:800;font-size:22px;min-width:90px;text-align:center}
+.dl{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.frame{width:100%;height:min(1200px,85vh);border:0;border-radius:var(--r);background:#fff;box-shadow:0 10px 30px rgba(43,35,80,.08)}
+.full{text-align:center;margin:0 0 14px}
+.full a{font-weight:800;color:var(--violet)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="logo" href="../../"><span class="bubble">م</span> قسم الأستاذة منية</a>
+    <nav class="menu" aria-label="القائمة">
+      <a href="../../#about">من أنا؟</a>
+      <a href="../../#subjects">المواد</a>
+      <a href="../../#lessons">الدروس</a>
+    </nav>
+  </div>
+</header>
+
+<div class="lhero">
+  <div class="nums" aria-hidden="true">
+    <span style="top:15%;left:8%;color:var(--violet)">7</span>
+    <span style="top:60%;left:22%;color:var(--mint);animation-delay:-2s">×</span>
+    <span style="top:25%;left:40%;color:var(--orange);animation-delay:-1s">9</span>
+    <span style="top:70%;left:5%;color:var(--blue);animation-delay:-3s">=</span>
+  </div>
+  <div class="wrap" style="position:relative">
+    <div class="crumbs"><a href="../../">الرئيسية</a> › <a href="../../#lessons">الرياضيات</a> › السنة الثالثة</div>
+    <h1>جدول الضرب <span class="x">×</span></h1>
+    <p>نتعلّم جداول الضرب من 1 إلى 10 بالدرس، نجرّبها في المحاكي، ثمّ نتمرّن!</p>
+    <div class="tags"><span style="background:#ff6b6b">🔢 الرياضيات</span><span style="background:#ff70a6">السنة الثالثة</span><span style="background:#7c5cff">الثلاثي الثاني</span></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-p="cours">📘 الدرس</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="sim">🎮 المحاكي</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="ex">✏️ التمارين</button>
+  </div>
+
+  <section class="panel on" id="cours" role="tabpanel">
+    <div class="viewer">
+      <img id="slide" src="diapos/d-01.jpg" alt="الشريحة 1 من الدرس">
+      <div class="ctrl">
+        <button class="round" id="next" aria-label="الشريحة السابقة">→</button>
+        <span class="count" id="count">1 / 19</span>
+        <button class="round" id="prev" aria-label="الشريحة التالية">←</button>
+      </div>
+    </div>
+    <div class="dl">
+      <a class="btn" href="cours-tables-multiplication.pptx" download>⬇️ تحميل الدرس (PowerPoint)</a>
+      <a class="btn alt" href="cours-tables-multiplication.pdf" target="_blank" rel="noopener">📄 الدرس بصيغة PDF</a>
+    </div>
+  </section>
+
+  <section class="panel" id="sim" role="tabpanel">
+    <p class="full"><a href="simulateur.html" target="_blank" rel="noopener">فتح المحاكي في صفحة كاملة ↗</a></p>
+    <iframe class="frame" data-src="simulateur.html" title="محاكي جدول الضرب"></iframe>
+  </section>
+
+  <section class="panel" id="ex" role="tabpanel">
+    <p class="full"><a href="exercices.html" target="_blank" rel="noopener">فتح التمارين في صفحة كاملة (للطباعة) ↗</a></p>
+    <iframe class="frame" data-src="exercices.html" title="تمارين جدول الضرب"></iframe>
+  </section>
+</main>
+
+<footer>
+  <p class="stars">★ ★ ★</p>
+  <p><b>قسم الأستاذة منية الدريدي</b></p>
+  <p>المدرسة الابتدائية 4 مكرّر التضامن – أريانة – تونس</p>
+</footer>
+
+<script>
+const N = 19; let i = 1;
+const img = document.getElementById("slide"), count = document.getElementById("count");
+const prev = document.getElementById("prev"), next = document.getElementById("next");
+for (let k = 2; k <= N; k++) { const p = new Image(); p.src = `diapos/d-${String(k).padStart(2,"0")}.jpg`; }
+function show() {
+  img.src = `diapos/d-${String(i).padStart(2,"0")}.jpg`; img.alt = `الشريحة ${i} من الدرس`;
+  count.textContent = `${i} / ${N}`; prev.disabled = i === N; next.disabled = i === 1;
+}
+// في الاتجاه من اليمين إلى اليسار: السهم → يرجع، والسهم ← يتقدّم
+prev.addEventListener("click", () => { if (i < N) { i++; show(); } });
+next.addEventListener("click", () => { if (i > 1) { i--; show(); } });
+document.addEventListener("keydown", e => {
+  if (!document.getElementById("cours").classList.contains("on")) return;
+  if (e.key === "ArrowLeft" && i < N) { i++; show(); }
+  if (e.key === "ArrowRight" && i > 1) { i--; show(); }
+});
+show();
+
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === t));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("on", p.id === t.dataset.p));
+  const f = document.querySelector(`#${t.dataset.p} iframe`);
+  if (f && !f.src) f.src = f.dataset.src;
+  history.replaceState(null, "", "#" + t.dataset.p);
+}));
+const start = location.hash.slice(1);
+if (["sim","ex"].includes(start)) document.querySelector(`.tab[data-p=${start}]`).click();
+</script>
+</body>
+</html>

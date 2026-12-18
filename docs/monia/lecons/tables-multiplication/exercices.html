@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>جداول الضرب: تمارين وإصلاح</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff8e6,#16130c);
+--paper:light-dark(#ffffff,#221d12);
+--ink:light-dark(#1d1a14,#f6efdd);
+--soft:light-dark(#6b6456,#bdb39c);
+--sun:#ffc93c;
+--teal:light-dark(#0d6e7a,#5fd0dc);
+--coral:light-dark(#e2492b,#ff8a6e);
+--ok:light-dark(#1d8a4a,#6be39a);
+--line:light-dark(#e6dcc4,#3c3424)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Tajawal,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,.f{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif}
+header{background:var(--sun);color:#1d1a14}
+.top{max-width:1040px;margin:auto;padding:28px 18px 22px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:center}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 8px;font-weight:800}
+.sub{font-size:19px;margin:0 0 16px;font-weight:500}
+.who{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:16px}
+.who span{border-bottom:2px dotted #1d1a14;padding-inline-end:90px}
+.hero svg{width:100%;height:auto;display:block}
+.bar{position:sticky;top:0;z-index:5;background:var(--teal);color:#fff}
+.bar div{max-width:1040px;margin:auto;padding:8px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar p{margin:0;flex:1;font-size:15px;min-width:200px}
+button{font:700 16px Tajawal,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer}
+button[aria-pressed=true]{background:#fff;color:#0d6e7a}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+main{max-width:1040px;margin:auto;padding:22px 18px 40px}
+.ex{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:18px 20px 20px;margin:0 0 20px;break-inside:avoid}
+.ex h2{font-size:26px;line-height:1.2;margin:0 0 4px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.n{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--coral);color:#fff;font-size:22px}
+.lv{font:500 14px Tajawal,sans-serif;color:var(--soft)}
+.lv b{color:var(--coral);letter-spacing:2px}
+.ask{margin:0 0 14px;color:var(--soft)}
+.eq{direction:ltr;unicode-bidi:isolate;display:inline-block;font:600 22px/1.3 "Baloo Bhaijaan 2",Tajawal,sans-serif;white-space:nowrap}
+.b{display:inline-block;min-width:52px;min-height:38px;padding:2px 8px;border:2px dashed var(--line);border-radius:10px;vertical-align:middle;margin:0 3px;text-align:center;line-height:30px;color:var(--ok);font-weight:800}
+.b.s{min-width:40px}
+.key .b{border-style:solid;border-color:var(--ok);background:light-dark(#eafbf0,#173322)}
+.key .b::after{content:attr(data-a)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px 24px}
+.grid>div{padding:6px 0;border-bottom:1px solid var(--line)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.tbl{background:light-dark(#fff8e6,#2a2416);border-radius:14px;padding:10px 14px}
+.tbl h3{margin:0 0 6px;font:800 22px "Baloo Bhaijaan 2",sans-serif;color:var(--teal)}
+.tbl .eq{display:block;font-size:20px;padding:2px 0}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.pic{border:2px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.pic svg{width:100%;height:auto;max-height:170px}
+table.m{border-collapse:separate;border-spacing:6px;margin:auto;direction:ltr}
+table.m td,table.m th{width:66px;height:52px;text-align:center;border-radius:10px;font:700 22px "Baloo Bhaijaan 2",sans-serif}
+table.m th{background:var(--teal);color:#fff}
+table.m th.x{background:var(--coral)}
+table.m td{background:light-dark(#fff8e6,#2a2416)}
+table.m td .b{margin:0;min-width:54px}
+.vf>div{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.vf .b{min-width:150px;font-size:15px}
+ol.pb{margin:0;padding-inline-start:22px}
+ol.pb li{margin:0 0 18px}
+ol.pb li p{margin:0 0 6px}
+.ln{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0}
+.ln .b{min-width:220px;text-align:center;padding:0 8px}
+.ln .b.w{min-width:200px;font-size:16px}
+.tip{display:none;margin:14px 0 0;padding:10px 14px;border-radius:12px;background:light-dark(#e3f5f7,#12333a);border-inline-start:5px solid var(--teal);font-size:16px}
+.key .tip{display:block}
+.tip strong{color:var(--teal)}
+.note{max-width:1040px;margin:0 auto;padding:0 18px 40px;color:var(--soft);font-size:15px}
+@media(max-width:700px){.top{grid-template-columns:1fr}.hero{max-width:340px}}
+@media print{
+:root{color-scheme:light}
+body{background:#fff;font-size:14px}
+.bar,.note{display:none}
+header{background:#fff;border-bottom:3px solid #1d1a14}
+.top{padding:8px 0}
+.hero{display:none}
+.ex{border-color:#bbb;padding:10px 14px;margin-bottom:10px}
+main{padding:10px 0}
+.b{border-color:#999}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div>
+   <h1>جداول الضرب<br>تمارين وإصلاح</h1>
+   <p class="sub">السّنة الثّالثة من التّعليم الأساسي · الثّلاثي الثّاني</p>
+   <div class="who"><span>الاسم واللّقب:</span><span>القسم:</span><span>التّاريخ:</span></div>
+  </div>
+  <div class="hero" id="hero" aria-hidden="true"></div>
+ </div>
+</header>
+
+<div class="bar"><div>
+ <p id="hint">ورقة التّلميذ: الخانات فارغة ليكتب فيها الطّفل.</p>
+ <button id="bS" aria-pressed="true">ورقة التّلميذ</button>
+ <button id="bK" aria-pressed="false">إظهار الإصلاح</button>
+</div></div>
+
+<main id="main">
+
+<section class="ex">
+ <h2><span class="n">1</span>أُكمل جدولَي الضّرب <span class="lv">مستوى <b>★</b></span></h2>
+ <p class="ask">أكتب النّاتج النّاقص في كلّ خانة.</p>
+ <div class="two" id="e1"></div>
+ <p class="tip"><strong>الطّريقة:</strong> في جدول 6 نزيد 6 في كلّ مرّة: 6، 12، 18، 24… وفي جدول 7 نزيد 7: 7، 14، 21، 28…</p>
+</section>
+
+<section class="ex">
+ <h2><span class="n">2</span>من الجمع إلى الضّرب <span class="lv">مستوى <b>★</b></span></h2>
+ <p class="ask">أكتب كلّ مجموع في شكل عمليّة ضرب، ثمّ أحسب.</p>
+ <div class="grid" id="e2" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))"></div>
+ <p class="tip"><strong>الطّريقة:</strong> عندما نجمع العدد نفسه عدّة مرّات نكتب: <bdi dir="ltr">عدد المرّات × العدد</bdi>. مثلًا 5 + 5 + 5 + 5 هي 4 مرّات 5، أي 4 × 5 = 20.</p>
+</section>
+
+<section class="ex">
+ <h2><span class="n">3</span>أتأمّل الصّور وأكتب عمليّة الضّرب <span class="lv">مستوى <b>★</b></span></h2>
+ <p class="ask">أعدّ المجموعات، ثمّ أعدّ ما في كلّ مجموعة.</p>
+ <div class="pics" id="e3"></div>
+ <p class="tip"><strong>ملاحظة:</strong> نقبل أيضًا الكتابة بالعكس (مثلًا 4 × 3 = 12) لأنّ النّتيجة لا تتغيّر عندما نبدّل العددين.</p>
+</section>
+
+<section class="ex">
+ <h2><span class="n">4</span>أحسب بسرعة <span class="lv">مستوى <b>★★</b></span></h2>
+ <p class="ask">أستعمل جداول الضّرب الّتي حفظتها.</p>
+ <div class="grid" id="e4"></div>
+ <p class="tip"><strong>حيلة للحفظ:</strong> 7 × 8 = 56 ← نقرأ الأرقام بالتّرتيب: 5، 6، 7، 8. وفي جدول 9، مجموع رقمَي النّاتج دائمًا 9: 27 (2 + 7)، 45 (4 + 5)، 63 (6 + 3).</p>
+</section>
+
+<section class="ex">
+ <h2><span class="n">5</span>أبحث عن العدد النّاقص <span class="lv">مستوى <b>★★</b></span></h2>
+ <p class="ask">ما هو العدد المخفيّ في الخانة؟</p>
+ <div class="grid" id="e5"></div>
+ <p class="tip"><strong>الطّريقة:</strong> نقفز في جدول العدد المعروف حتّى نصل إلى النّاتج. مثلًا 7 × ؟ = 42: نعدّ 7، 14، 21، 28، 35، 42 ← 6 قفزات، إذن العدد هو 6.</p>
+</section>
+
+<section class="ex">
+ <h2><span class="n">6</span>أقارن <span class="lv">مستوى <b>★★</b></span></h2>
+ <p class="ask">أضع العلامة المناسبة: &lt; أو &gt; أو =</p>
+ <div class="grid" id="e6" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))"></div>
+ <p class="tip"><strong>الطّريقة:</strong> أحسب كلّ عمليّة أوّلًا، ثمّ أقارن النّاتجين. مثلًا 5 × 7 = 35 و 6 × 6 = 36، إذن 5 × 7 &lt; 6 × 6.</p>
+</section>
+
+<section class="ex">
+ <h2><span class="n">7</span>أُكمل شبكة الضّرب <span class="lv">مستوى <b>★★</b></span></h2>
+ <p class="ask">أضرب عدد السّطر في عدد العمود وأكتب النّاتج.</p>
+ <div style="overflow-x:auto"><table class="m" id="e7"></table></div>
+ <p class="tip"><strong>الطّريقة:</strong> الخانة الّتي يلتقي فيها السّطر 6 والعمود 8 فيها 6 × 8 = 48.</p>
+</section>
+
+<section class="ex vf">
+ <h2><span class="n">8</span>صواب أم خطأ؟ <span class="lv">مستوى <b>★★</b></span></h2>
+ <p class="ask">أكتب «صواب» أو «خطأ»، وأصلح العمليّة الخاطئة.</p>
+ <div class="grid" id="e8" style="grid-template-columns:1fr"></div>
+</section>
+
+<section class="ex">
+ <h2><span class="n">9</span>أحلّ المسائل <span class="lv">مستوى <b>★★★</b></span></h2>
+ <p class="ask">أقرأ جيّدًا، أكتب العمليّة، ثمّ أكتب الجواب بجملة.</p>
+ <ol class="pb" id="e9"></ol>
+ <p class="tip"><strong>نصيحة:</strong> في كلّ مسألة نبحث عن «كم مجموعة؟» و«كم في كلّ مجموعة؟»، ثمّ نضرب. في المسألة 5 توجد مرحلتان: نضرب أوّلًا ثمّ نطرح.</p>
+</section>
+
+<section class="ex">
+ <h2><span class="n">10</span>تحدٍّ صغير <span class="lv">مستوى <b>★★★</b></span></h2>
+ <ol class="pb" id="e10"></ol>
+</section>
+
+</main>
+<p class="note">للطّباعة: اختر «ورقة التّلميذ» أو «إظهار الإصلاح» ثمّ اطبع من المتصفّح (Ctrl + P). الشّريط الأخضر لا يظهر في الورقة المطبوعة.</p>
+
+<script>
+{
+const X=(a,b,r)=>`<bdi class="eq">${a} × ${b} = ${r}</bdi>`;
+const B=(a,c='')=>`<span class="b ${c}" data-a="${a}"></span>`;
+const $=id=>document.getElementById(id);
+
+/* hero */
+{let s='';for(let r=0;r<6;r++)for(let c=0;c<7;c++)s+=`<circle cx="${30+c*36}" cy="${26+r*30}" r="11" fill="${r%2?'#e2492b':'#0d6e7a'}"/>`;
+$('hero').innerHTML=`<svg viewBox="0 0 280 230"><rect x="4" y="4" width="272" height="190" rx="20" fill="#fff"/>${s}<text x="140" y="222" text-anchor="middle" font-family="Baloo Bhaijaan 2,sans-serif" font-weight="800" font-size="26" fill="#1d1a14" direction="ltr">6 × 7 = 42</text></svg>`}
+
+/* 1 */
+const t1=[[6,[2,4,5,7,9,10]],[7,[3,4,6,8,9,10]]];
+$('e1').innerHTML=t1.map(([n,h])=>`<div class="tbl"><h3>جدول ${n}</h3>${[1,2,3,4,5,6,7,8,9,10].map(k=>X(n,k,h.includes(k)?B(n*k):n*k)).join('')}</div>`).join('');
+
+/* 2 */
+const t2=[[4,5],[3,7],[6,9],[5,8]];
+$('e2').innerHTML=t2.map(([k,n])=>`<div><bdi class="eq" style="white-space:normal">${Array(k).fill(n).join(' + ')} = ${B(k,'s')} × ${B(n,'s')} = ${B(k*n)}</bdi></div>`).join('');
+
+/* 3 */
+const t3=[[3,4,'#e2492b'],[4,5,'#0d6e7a'],[2,6,'#f0a500']];
+$('e3').innerHTML=t3.map(([g,n,col])=>{
+ const W=86,per=n>4?3:2;let s='';
+ for(let i=0;i<g;i++){const x=8+i*(W+10);s+=`<rect x="${x}" y="8" width="${W}" height="104" rx="16" fill="none" stroke="#c9bb98" stroke-width="3"/>`;
+  for(let j=0;j<n;j++){const cx=x+W/(per+1)*((j%per)+1),cy=30+Math.floor(j/per)*28;s+=`<circle cx="${cx}" cy="${cy}" r="10" fill="${col}"/>`}}
+ const w=16+g*(W+10);
+ return `<div class="pic"><svg viewBox="0 0 ${w} 120">${s}</svg><bdi class="eq">${B(g,'s')} × ${B(n,'s')} = ${B(g*n)}</bdi></div>`}).join('');
+
+/* 4 */
+const t4=[[3,7],[4,8],[6,6],[9,3],[7,8],[5,9],[8,6],[9,7],[2,9],[8,8],[6,4],[7,7]];
+$('e4').innerHTML=t4.map(([a,b])=>`<div>${X(a,b,B(a*b))}</div>`).join('');
+
+/* 5 */
+const t5=[[7,6,1],[5,8,0],[9,8,1],[4,6,0],[3,9,1],[7,7,0],[8,4,1],[6,9,0]];
+$('e5').innerHTML=t5.map(([a,b,m])=>`<div>${m?X(a,B(b,'s'),a*b):X(B(a,'s'),b,a*b)}</div>`).join('');
+
+/* 6 */
+const t6=[[3,8,4,6],[5,7,6,6],[9,4,7,5],[8,8,9,7],[2,9,3,6],[6,7,8,5]];
+$('e6').innerHTML=t6.map(([a,b,c,d])=>{const l=a*b,r=c*d,s=l<r?'&lt;':l>r?'&gt;':'=';return `<div><bdi class="eq">${a} × ${b} ${B(s,'s')} ${c} × ${d}</bdi></div>`}).join('');
+
+/* 7 */
+const R=[3,4,6,7],C=[2,5,8,9],given=new Set(['3-2','4-5','6-9','7-8','3-9','6-2']);
+$('e7').innerHTML=`<tr><th class="x">×</th>${C.map(c=>`<th>${c}</th>`).join('')}</tr>`+R.map(r=>`<tr><th>${r}</th>${C.map(c=>`<td>${given.has(r+'-'+c)?r*c:B(r*c)}</td>`).join('')}</tr>`).join('');
+
+/* 8 */
+const t8=[[6,7,42],[8,4,36],[9,9,81],[7,5,30],[5,8,40],[6,9,56]];
+$('e8').innerHTML=t8.map(([a,b,r])=>{const ok=a*b===r;return `<div>${X(a,b,r)}${B(ok?'صواب':'خطأ ← '+a+' × '+b+' = '+a*b)}</div>`}).join('');
+
+/* 9 */
+const t9=[
+ ['اشترت مريم 4 علب أقلام، وفي كلّ علبة 6 أقلام. كم قلمًا اشترت مريم؟','4 × 6 = 24','اشترت مريم 24 قلمًا.'],
+ ['في القسم 7 صفوف من الطّاولات، وفي كلّ صفّ 5 تلاميذ. كم عدد تلاميذ القسم؟','7 × 5 = 35','في القسم 35 تلميذًا.'],
+ ['ثمن القصّة الواحدة 3 دنانير. اشترى أحمد 8 قصص. كم دينارًا دفع أحمد؟','8 × 3 = 24','دفع أحمد 24 دينارًا.'],
+ ['وضعت الأمّ 9 حبّات تمر في كلّ صحن، ووضعت 7 صحون على المائدة. كم حبّة تمر وضعت الأمّ؟','7 × 9 = 63','وضعت الأمّ 63 حبّة تمر.'],
+ ['عند يوسف 5 علب، في كلّ علبة 8 كريّات. أعطى أخاه 6 كريّات. كم كريّة بقيت عند يوسف؟','5 × 8 = 40 ثمّ 40 − 6 = 34','بقيت عند يوسف 34 كريّة.']];
+$('e9').innerHTML=t9.map(([q,o,a])=>`<li><p>${q}</p><div class="ln">العمليّة: ${B(o)}</div><div class="ln">الجواب: ${B(a,'w')}</div></li>`).join('');
+
+/* 10 */
+const t10=[
+ ['أنا عدد، إذا ضربتني في 7 أصبحتُ 56. من أنا؟','8 (لأنّ 7 × 8 = 56)'],
+ ['أكتب عمليّتَي ضرب مختلفتين نتيجة كلّ واحدة منهما 24.','3 × 8 و 4 × 6 (أو 2 × 12)'],
+ ['في الحديقة 6 دراجات، لكلّ دراجة عجلتان. كم عجلة في الحديقة؟','6 × 2 = 12 عجلة']];
+$('e10').innerHTML=t10.map(([q,a])=>`<li><p>${q}</p><div class="ln">${B(a,'w')}</div></li>`).join('');
+
+/* mode */
+const set=k=>{document.body.classList.toggle('key',k);$('bS').setAttribute('aria-pressed',!k);$('bK').setAttribute('aria-pressed',k);
+ $('hint').textContent=k?'ورقة المعلّم: الإصلاح ظاهر في الخانات باللّون الأخضر، مع شرح الطّريقة.':'ورقة التّلميذ: الخانات فارغة ليكتب فيها الطّفل.'};
+const go=()=>set(location.hash==='#islah');
+$('bS').addEventListener('click',()=>{try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}set(false)});
+$('bK').addEventListener('click',()=>{location.hash='islah'});
+addEventListener('hashchange',go);go();
+}
+</script>
+</body>
+</html>
