@@ -25,6 +25,7 @@ header{background:var(--sun);color:#1d1a14}
 .top{max-width:1040px;margin:auto;padding:28px 18px 22px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:center}
 h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 8px;font-weight:800}
 .sub{font-size:19px;margin:0 0 16px;font-weight:500}
+.tch{margin:-8px 0 14px;font-size:17px}.tch b{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;font-size:20px}
 .who{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:16px}
 .who span{border-bottom:2px dotted #1d1a14;padding-inline-end:90px}
 .hero svg{width:100%;height:auto;display:block}
@@ -45,7 +46,7 @@ main{max-width:1040px;margin:auto;padding:22px 18px 40px}
 .b{display:inline-block;min-width:52px;min-height:38px;padding:2px 8px;border:2px dashed var(--line);border-radius:10px;vertical-align:middle;margin:0 3px;text-align:center;line-height:30px;color:var(--ok);font-weight:800}
 .b.s{min-width:40px}
 .key .b{border-style:solid;border-color:var(--ok);background:light-dark(#eafbf0,#173322)}
-.key .b::after{content:attr(data-a)}
+.b i{font-style:normal;visibility:hidden}.key .b i{visibility:visible}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px 24px}
 .grid>div{padding:6px 0;border-bottom:1px solid var(--line)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
@@ -74,7 +75,9 @@ ol.pb li p{margin:0 0 6px}
 .tip strong{color:var(--teal)}
 .note{max-width:1040px;margin:0 auto;padding:0 18px 40px;color:var(--soft);font-size:15px}
 @media(max-width:700px){.top{grid-template-columns:1fr}.hero{max-width:340px}}
+@page{size:A4;margin:12mm}
 @media print{
+.ex{break-inside:auto!important}.ex h2,.ex .ask{break-after:avoid}.grid>div,.pic,.tbl,ol.pb li,table.m{break-inside:avoid}
 :root{color-scheme:light}
 body{background:#fff;font-size:14px}
 .bar,.note{display:none}
@@ -93,6 +96,7 @@ main{padding:10px 0}
   <div>
    <h1>جداول الضرب<br>تمارين وإصلاح</h1>
    <p class="sub">السّنة الثّالثة من التّعليم الأساسي · الثّلاثي الثّاني</p>
+   <p class="tch">إعداد الأستاذة: <b>منية الدريدي</b> <bdi dir="ltr">(Monia DRIDI)</bdi></p>
    <div class="who"><span>الاسم واللّقب:</span><span>القسم:</span><span>التّاريخ:</span></div>
   </div>
   <div class="hero" id="hero" aria-hidden="true"></div>
@@ -180,7 +184,7 @@ main{padding:10px 0}
 <script>
 {
 const X=(a,b,r)=>`<bdi class="eq">${a} × ${b} = ${r}</bdi>`;
-const B=(a,c='')=>`<span class="b ${c}" data-a="${a}"></span>`;
+const B=(a,c='')=>`<span class="b ${c}"><i>${String(a).replace(/\d[\d ×=+−]*\d/g,m=>'<bdi dir="ltr">'+m+'</bdi>')}</i></span>`;
 const $=id=>document.getElementById(id);
 
 /* hero */
