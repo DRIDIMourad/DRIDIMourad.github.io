@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المجموعة الشمسية – رحلة تفاعلية – الأستاذة منية الدريدي</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪐</text></svg>">
+<link rel="stylesheet" href="../../style.css">
+<style>
+:root{--night:#0a0e2a;--night2:#141a45;--glass:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--gold:#ffd166;--cyan:#5ee7ff}
+body{background:var(--night)}
+.space{color:#eef0ff;background:
+  radial-gradient(1.2px 1.2px at 20px 30px,#fff,transparent),
+  radial-gradient(1px 1px at 90px 120px,#cfe3ff,transparent),
+  radial-gradient(1.5px 1.5px at 160px 60px,#fff,transparent),
+  radial-gradient(1px 1px at 230px 170px,#ffe9c4,transparent),
+  radial-gradient(1px 1px at 300px 90px,#fff,transparent),
+  linear-gradient(180deg,var(--night) 0%,var(--night2) 50%,var(--night) 100%);
+  background-size:320px 220px,320px 220px,320px 220px,320px 220px,320px 220px,100% 100%}
+/* héros */
+.shero{position:relative;overflow:hidden;padding:30px 0 26px;min-height:300px}
+#stars{position:absolute;inset:0;width:100%;height:100%}
+.shero .wrap{position:relative;z-index:2}
+.crumbs{font-weight:700;color:#aab0e8}
+.crumbs a{text-decoration:none;color:var(--cyan)}
+.shero h1{font-size:clamp(38px,7vw,74px);margin:6px 0 4px;line-height:1.1;background:linear-gradient(90deg,#ffd166,#ff9f1c,#ff70a6,#7c5cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.shero h1 .x{display:inline-block;animation:spin 9s linear infinite;-webkit-text-fill-color:initial;color:initial}
+.shero p{margin:0;font-size:20px;max-width:720px}
+.author{display:inline-block;margin-top:12px;background:var(--glass);border:1px solid var(--line);padding:4px 16px;border-radius:18px;font-weight:700}
+.tags{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.tags span{color:#fff;font-weight:800;padding:2px 14px;border-radius:999px;font-size:16px}
+.didyou{margin-top:18px;background:linear-gradient(90deg,rgba(124,92,255,.35),rgba(94,231,255,.15));border:1px solid var(--line);border-radius:20px;padding:12px 18px;max-width:760px;min-height:76px;display:flex;gap:12px;align-items:center}
+.didyou b{color:var(--gold);white-space:nowrap}
+#fact{transition:opacity .5s}
+/* onglets */
+.tabs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0 22px}
+.tab{border:0;cursor:pointer;font-weight:800;font-size:19px;padding:10px 20px;border-radius:999px;background:#232a63;color:#e8eaff;box-shadow:0 5px 0 #0d1236;transition:transform .15s}
+.tab:hover{transform:translateY(-3px)}
+.tab[aria-selected=true]{background:var(--violet);color:#fff;box-shadow:0 5px 0 #4b2fc4}
+.panel{display:none;padding:0 0 50px}
+.panel.on{display:block;animation:pop .4s both}
+.box{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+h2{margin:0 0 6px;font-size:30px;color:var(--gold)}
+.hint{color:#b9bfee;margin:0 0 12px}
+/* simulateur */
+.simgrid{display:grid;grid-template-columns:1fr 330px;gap:16px;align-items:start}
+.stage{position:relative;border-radius:22px;overflow:hidden;background:#05071a;border:1px solid var(--line);touch-action:none}
+#sky{display:block;width:100%;height:min(72vh,620px);cursor:grab}
+#sky.drag{cursor:grabbing}
+.hud{position:absolute;top:10px;right:10px;left:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;flex-wrap:wrap}
+.hud>*{pointer-events:auto}
+.pill{background:rgba(10,14,42,.75);border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-weight:700;font-size:16px}
+.zoom{position:absolute;bottom:12px;left:12px;display:flex;flex-direction:column;gap:8px}
+.zbtn{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:rgba(20,26,69,.9);color:#fff;font-size:24px;font-weight:800;cursor:pointer}
+.zbtn:hover{background:var(--violet)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.cbtn{border:1px solid var(--line);background:#232a63;color:#fff;font-weight:800;font-size:17px;padding:8px 16px;border-radius:999px;cursor:pointer}
+.cbtn:hover{background:#2f3780}
+.cbtn.on{background:var(--mint);color:#06281f}
+.speed{display:flex;align-items:center;gap:10px;flex:1 1 260px;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:6px 16px}
+.speed input{flex:1;accent-color:var(--gold)}
+.speed output{font-weight:800;color:var(--gold);white-space:nowrap}
+.plist{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pchip{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:#161c4d;color:#fff;font-weight:700;font-size:16px;padding:5px 12px 5px 14px;border-radius:999px;cursor:pointer}
+.pchip i{width:16px;height:16px;border-radius:50%;display:inline-block}
+.pchip.on{outline:3px solid var(--gold)}
+.pcard{position:sticky;top:80px;background:linear-gradient(180deg,#1b2160,#121641);border:1px solid var(--line);border-radius:var(--r);padding:18px;min-height:300px}
+.pcard .ball{width:92px;height:92px;border-radius:50%;margin:0 auto 8px;box-shadow:inset -14px -10px 24px rgba(0,0,0,.55),0 0 30px rgba(255,255,255,.12);animation:float 5s ease-in-out infinite}
+.pcard h3{text-align:center;margin:0;font-size:32px}
+.pcard .kind{text-align:center;color:var(--cyan);font-weight:700;margin-bottom:8px}
+.facts{list-style:none;margin:0;padding:0}
+.facts li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:5px 0;font-size:17px}
+.facts li span:last-child{font-weight:800;color:var(--gold);text-align:left}
+.fun{margin-top:12px;background:rgba(255,209,102,.12);border-radius:16px;padding:10px 12px;font-size:17px}
+.fun b{color:var(--gold)}
+.small{font-size:14px;color:#9aa1d8}
+/* tailles */
+.sizes{position:relative;overflow-x:auto;overflow-y:hidden;border-radius:22px;background:#05071a;border:1px solid var(--line);padding:20px 0}
+.srow{position:relative;display:flex;align-items:flex-end;gap:18px;height:330px;padding:0 300px 0 24px;min-width:max-content}
+.sun-edge{position:absolute;top:50%;right:-2290px;width:2570px;height:2570px;border-radius:50%;transform:translateY(-50%);background:radial-gradient(circle at 50% 50%,#fff4c2 0%,#ffd166 40%,#ff9f1c 75%,#ff6b1c 100%);box-shadow:0 0 80px #ff9f1c}
+.sun-tag{position:absolute;top:12px;right:16px;z-index:2;color:#3a1800;font-weight:800;background:rgba(255,255,255,.6);border-radius:999px;padding:2px 12px}
+.sp{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;position:relative;z-index:1}
+.sp .b{border-radius:50%;box-shadow:inset -8px -6px 14px rgba(0,0,0,.5);transition:transform .2s}
+.sp:hover .b,.sp.on .b{transform:scale(1.08)}
+.sp span{font-weight:800;font-size:16px;white-space:nowrap}
+.sout{margin-top:14px;font-size:20px;min-height:60px}
+.sout b{color:var(--gold)}
+.earthsfit{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
+.earthsfit div{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:12px;text-align:center}
+.earthsfit strong{display:block;font-size:30px;color:var(--gold)}
+/* moi dans l'espace */
+.inputs{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:16px}
+.inputs label{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 16px}
+.inputs input{width:90px;font:inherit;font-weight:800;text-align:center;border:0;border-radius:999px;padding:4px 8px;background:#fff;color:var(--ink)}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.w{background:linear-gradient(180deg,#1b2160,#121641);border:1px solid var(--line);border-radius:20px;padding:12px;text-align:center;position:relative;overflow:hidden}
+.w .lane{height:110px;position:relative;border-bottom:4px solid;margin-bottom:8px}
+.w .astro{position:absolute;bottom:0;left:50%;font-size:34px;transform:translateX(-50%);animation:hop var(--t,1s) ease-out infinite}
+.w h4{margin:0;font-size:22px}
+.w .kg{font-size:28px;font-weight:800;color:var(--gold);line-height:1.2}
+.w .age{font-weight:700;color:var(--cyan)}
+.w .note{font-size:14px;color:#b9bfee}
+@keyframes hop{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,calc(-1 * var(--h,20px)))}}
+/* voyage */
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.opt{border:1px solid var(--line);background:#161c4d;color:#fff;font-weight:800;font-size:17px;padding:7px 14px;border-radius:999px;cursor:pointer}
+.opt.on{background:var(--gold);color:#2b1a00}
+.track{position:relative;height:80px;border-radius:999px;background:linear-gradient(90deg,#141a45,#232a63);border:1px solid var(--line);margin:10px 0;overflow:hidden}
+.track .from,.track .to{position:absolute;top:50%;transform:translateY(-50%);font-size:40px}
+.track .from{right:12px}.track .to{left:12px}
+.track .ship{position:absolute;top:50%;right:60px;transform:translateY(-50%) scaleX(-1);font-size:38px;transition:right 2.2s cubic-bezier(.3,.1,.2,1)}
+.track .ship.go{right:calc(100% - 110px)}
+.tresult{font-size:22px;min-height:100px}
+.tresult b{color:var(--gold)}
+/* quiz */
+.quiz{max-width:760px;margin:0 auto;text-align:center}
+.qstars{font-size:30px;letter-spacing:4px;min-height:44px}
+.qtext{font-size:26px;font-weight:800;margin:10px 0 16px}
+.answers{display:grid;gap:10px}
+.ans{border:2px solid var(--line);background:#161c4d;color:#fff;font-weight:800;font-size:20px;padding:12px;border-radius:18px;cursor:pointer;transition:transform .15s}
+.ans:hover:not(:disabled){transform:scale(1.02);border-color:var(--cyan)}
+.ans.ok{background:#1f8a6e;border-color:#5ef3c6}
+.ans.ko{background:#8a2a3a;border-color:#ff8fa3}
+.qfeed{min-height:56px;margin-top:12px;font-size:18px}
+.qbar{height:10px;border-radius:999px;background:#232a63;overflow:hidden;margin:8px 0}
+.qbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--coral));transition:width .4s}
+.big{font-size:64px;margin:10px 0}
+.burst{position:fixed;pointer-events:none;font-size:26px;z-index:99;animation:burst 1.4s ease-out forwards}
+@keyframes burst{to{transform:translate(var(--dx),var(--dy)) rotate(360deg);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+footer{background:#05071a}
+@media (max-width:900px){
+  .simgrid{grid-template-columns:1fr}
+  .pcard{position:static;min-height:0}
+  #sky{height:62vh}
+}
+@media (prefers-reduced-motion:reduce){.w .astro,.pcard .ball,.shero h1 .x{animation:none}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="logo" href="../../"><span class="bubble">م</span> قسم الأستاذة منية</a>
+    <nav class="menu" aria-label="القائمة">
+      <a href="../../#about">من أنا؟</a>
+      <a href="../../#subjects">المواد</a>
+      <a href="../../#lessons">الدروس</a>
+    </nav>
+  </div>
+</header>
+
+<div class="space">
+<div class="shero">
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="crumbs"><a href="../../">الرئيسية</a> › <a href="../../#lessons">الإيقاظ العلمي</a> › السنة الثالثة</div>
+    <h1>رحلة في المجموعة الشمسية <span class="x">🪐</span></h1>
+    <p>شمس واحدة وثمانية كواكب تدور حولها. شغّل المحاكي، اضغط على الكواكب، قارن أحجامها، اكتشف وزنك وعمرك هناك، سافر بالصاروخ… ثمّ تحدَّ نفسك في المسابقة!</p>
+    <span class="author">إعداد الأستاذة: منية الدريدي (Monia DRIDI)</span>
+    <div class="tags"><span style="background:#2ec4a6">🔬 الإيقاظ العلمي</span><span style="background:#ff70a6">السنة الثالثة</span><span style="background:#7c5cff">🚀 لعشّاق الفضاء</span></div>
+    <div class="didyou" aria-live="polite"><b>💡 هل تعلم؟</b><span id="fact"></span></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-p="sim">🪐 المحاكي</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="sizes">📏 الأحجام</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="me">🧑‍🚀 أنا في الفضاء</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="trip">🚀 رحلة</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="quiz">⭐ المسابقة</button>
+  </div>
+
+  <!-- 1. المحاكي -->
+  <section class="panel on" id="sim" role="tabpanel">
+    <div class="simgrid">
+      <div>
+        <div class="stage">
+          <canvas id="sky" aria-label="محاكي المجموعة الشمسية: الكواكب تدور حول الشمس"></canvas>
+          <div class="hud">
+            <span class="pill" id="date">📅</span>
+            <span class="pill" id="elapsed">⏱️</span>
+          </div>
+          <div class="zoom">
+            <button class="zbtn" id="zin" aria-label="تكبير">+</button>
+            <button class="zbtn" id="zout" aria-label="تصغير">−</button>
+            <button class="zbtn" id="zfit" aria-label="رؤية كلّ المجموعة" style="font-size:20px">⌂</button>
+          </div>
+        </div>
+        <div class="controls">
+          <button class="cbtn" id="play">⏸️ إيقاف</button>
+          <label class="speed">🐢<input type="range" id="speed" min="0" max="100" value="45" aria-label="سرعة الزمن"><span>🐇</span><output id="speedOut"></output></label>
+          <button class="cbtn" id="today">📍 اليوم</button>
+          <button class="cbtn on" id="tLabels">🏷️ الأسماء</button>
+          <button class="cbtn on" id="tOrbits">⭕ المدارات</button>
+          <button class="cbtn" id="tReal">📐 المسافات الحقيقية</button>
+          <button class="cbtn" id="tFollow">🎯 تتبّع الكوكب</button>
+        </div>
+        <div class="plist" id="plist"></div>
+        <p class="small" id="realNote" style="display:none">📐 في الحقيقة الكواكب بعيدة جدًّا عن بعضها: لو كانت الشمس كرة قطرها 1 متر، لكانت الأرض حبّة حمّص على بعد 107 أمتار، ونبتون على بعد 3 كيلومترات! (أحجام الكواكب هنا مكبّرة حتّى نراها.)</p>
+        <p class="small">👆 اضغط على كوكب أو على الشمس لتظهر بطاقته. اسحب لتحريك السماء، وكبّر بالأصابع أو بعجلة الفأرة. مواقع الكواكب في البداية قريبة من مواقعها الحقيقية اليوم.</p>
+      </div>
+      <aside class="pcard" id="card" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <!-- 2. الأحجام -->
+  <section class="panel" id="sizes" role="tabpanel">
+    <h2>📏 من الأكبر؟</h2>
+    <p class="hint">هنا الكواكب مرسومة بأحجامها الحقيقية مقارنة ببعضها. الشمس ضخمة جدًّا فلا نرى منها إلّا جزءًا صغيرًا على اليمين! اضغط على كوكب.</p>
+    <div class="sizes"><div class="srow" id="srow"><div class="sun-edge"></div><span class="sun-tag">☀️ الشمس (جزء صغير منها فقط!)</span></div></div>
+    <p class="small">↔️ على الهاتف: اسحب الصفّ لترى كلّ الكواكب.</p>
+    <div class="sout" id="sout">👆 اختر كوكبًا لتعرف كم مرّة هو أكبر أو أصغر من الأرض.</div>
+    <div class="earthsfit">
+      <div>☀️ داخل الشمس تتّسع<strong>1,300,000</strong>أرض تقريبًا</div>
+      <div>🟠 داخل المشتري تتّسع<strong>1,300</strong>أرض تقريبًا</div>
+      <div>🌍 داخل الأرض يتّسع<strong>50</strong>قمرًا تقريبًا</div>
+    </div>
+  </section>
+
+  <!-- 3. أنا في الفضاء -->
+  <section class="panel" id="me" role="tabpanel">
+    <h2>🧑‍🚀 أنا في الفضاء</h2>
+    <p class="hint">الجاذبية تختلف من كوكب إلى آخر: كلّما كانت أقوى ثقل وزنك وقفزت أقلّ. وكلّ كوكب له «سنة» بطول مختلف، فيتغيّر عمرك أيضًا!</p>
+    <div class="inputs">
+      <label>⚖️ وزني على الأرض <input type="number" id="kg" min="5" max="200" value="30"> كغ</label>
+      <label>🎂 عمري <input type="number" id="age" min="1" max="120" value="9"> سنوات</label>
+    </div>
+    <div class="wgrid" id="wgrid"></div>
+    <p class="small">ملاحظة: على الكواكب الغازية (المشتري، زحل، أورانوس، نبتون) لا توجد أرض صلبة نقف عليها، وعلى الشمس نحترق فورًا! الأرقام هنا للمقارنة فقط. نقول في العلوم «كتلتي 30 كغ»، لكنّ الأرقام تبيّن كم سنشعر بالثقل.</p>
+  </section>
+
+  <!-- 4. رحلة -->
+  <section class="panel" id="trip" role="tabpanel">
+    <h2>🚀 كم تدوم الرحلة؟</h2>
+    <p class="hint">اختر وسيلة النقل والوجهة، ثمّ انطلق من الأرض! (نحسب المسافة عندما يكون الكوكب في أقرب نقطة من الأرض.)</p>
+    <div><b>وسيلة النقل:</b><div class="pick" id="vehicles"></div></div>
+    <div><b>الوجهة:</b><div class="pick" id="dests"></div></div>
+    <button class="btn" id="go">🚀 انطلق!</button>
+    <div class="track" aria-hidden="true"><span class="from">🌍</span><span class="ship" id="ship">🚀</span><span class="to" id="toIcon">🌕</span></div>
+    <div class="tresult" id="tresult" aria-live="polite"></div>
+  </section>
+
+  <!-- 5. المسابقة -->
+  <section class="panel" id="quiz" role="tabpanel">
+    <div class="quiz box" id="quizBox"></div>
+  </section>
+</main>
+</div>
+
+<footer>
+  <p class="stars">★ ★ ★</p>
+  <p><b>قسم الأستاذة منية الدريدي</b></p>
+  <p>المدرسة الابتدائية 4 مكرّر التضامن – أريانة – تونس</p>
+</footer>
+
+<script>
+"use strict";
+const fmt = n => Number(n).toLocaleString("en-US");
+const $ = id => document.getElementById(id);
+
+/* ---------- البيانات ---------- */
+const SUN = {id:"sun", name:"الشمس", kind:"نجم – كرة ضخمة من الغاز المشتعل", c1:"#fff4c2", c2:"#ff9f1c", diam:1392700, g:27.9,
+  facts:[["القطر","1,392,700 كم"],["البعد عن الأرض","150 مليون كم"],["حرارة السطح","حوالي 5,500 °م"],["العمر","حوالي 4.6 مليار سنة"],["الكواكب حولها","8"]],
+  fun:"الشمس نجم مثل النجوم التي نراها ليلًا، لكنّها قريبة منّا. ضوؤها يصل إلى الأرض في حوالي <b>8 دقائق و20 ثانية</b>، فنحن نراها دائمًا كما كانت قبل 8 دقائق!"};
+const PL = [
+ {id:"mercury", name:"عطارد", kind:"كوكب صخري", c1:"#d9d4cc", c2:"#7d746a", r:4, orbit:62, au:0.387, P:87.97, L0:252.25, diam:4879, g:0.38,
+  facts:[["القطر","4,879 كم"],["البعد عن الشمس","58 مليون كم"],["طول السنة","88 يومًا"],["طول اليوم","59 يومًا أرضيًّا"],["الأقمار","0"],["درجة الحرارة","من −173 إلى 427 °م"]],
+  fun:"هو الأصغر والأقرب إلى الشمس، لكنّه <b>ليس الأسخن</b>! ليس له غلاف جوّي يحفظ الحرارة، فيصير ليله شديد البرودة."},
+ {id:"venus", name:"الزهرة", kind:"كوكب صخري", c1:"#fff1c9", c2:"#d9a441", r:7, orbit:88, au:0.723, P:224.7, L0:181.98, diam:12104, g:0.91,
+  facts:[["القطر","12,104 كم"],["البعد عن الشمس","108 مليون كم"],["طول السنة","225 يومًا"],["طول اليوم","243 يومًا أرضيًّا"],["الأقمار","0"],["درجة الحرارة","حوالي 465 °م"]],
+  fun:"<b>أسخن كوكب</b> لأنّ غيومه الكثيفة تحبس الحرارة. يدور حول نفسه بالعكس، فتشرق الشمس هناك من الغرب، ويومه أطول من سنته!"},
+ {id:"earth", name:"الأرض", kind:"كوكب صخري – بيتنا", c1:"#7fd3ff", c2:"#1f5fbf", r:7.5, orbit:116, au:1, P:365.256, L0:100.46, diam:12742, g:1,
+  facts:[["القطر","12,742 كم"],["البعد عن الشمس","150 مليون كم"],["طول السنة","365 يومًا وربع"],["طول اليوم","24 ساعة"],["الأقمار","1 (القمر)"],["درجة الحرارة","حوالي 15 °م في المعدّل"]],
+  fun:"الكوكب الوحيد الذي نعرف فيه <b>الحياة والماء السائل</b>. الماء يغطّي حوالي 71% من سطحه، لذلك يُسمّى «الكوكب الأزرق»."},
+ {id:"mars", name:"المرّيخ", kind:"كوكب صخري", c1:"#ffab7a", c2:"#b5401f", r:5.5, orbit:144, au:1.524, P:686.98, L0:355.45, diam:6779, g:0.38,
+  facts:[["القطر","6,779 كم"],["البعد عن الشمس","228 مليون كم"],["طول السنة","687 يومًا"],["طول اليوم","24 ساعة و37 دقيقة"],["الأقمار","2 (فوبوس ودِيموس)"],["درجة الحرارة","حوالي −63 °م في المعدّل"]],
+  fun:"«الكوكب الأحمر»: لونه من <b>صدأ الحديد</b> في ترابه. فيه أعلى بركان معروف: أوليمبوس مونس، أعلى من جبل إفرست بحوالي مرّتين ونصف!"},
+ {id:"jupiter", name:"المشتري", kind:"كوكب غازي عملاق", c1:"#f3d9b1", c2:"#b07a4a", r:18, orbit:212, au:5.203, P:4332.6, L0:34.40, diam:139820, g:2.53,
+  facts:[["القطر","139,820 كم"],["البعد عن الشمس","778 مليون كم"],["طول السنة","حوالي 12 سنة"],["طول اليوم","حوالي 10 ساعات"],["الأقمار","أكثر من 90"],["درجة الحرارة","حوالي −110 °م"]],
+  fun:"<b>أكبر الكواكب</b>: تتّسع داخله أكثر من 1,300 أرض! «البقعة الحمراء العظيمة» عاصفة أكبر من الأرض، يراها العلماء منذ أكثر من 150 سنة."},
+ {id:"saturn", name:"زحل", kind:"كوكب غازي عملاق", c1:"#fbe7b5", c2:"#c9a25a", r:15, orbit:278, au:9.537, P:10759, L0:49.94, diam:116460, g:1.06, ring:true,
+  facts:[["القطر","116,460 كم"],["البعد عن الشمس","1.4 مليار كم"],["طول السنة","حوالي 29 سنة ونصف"],["طول اليوم","حوالي 10 ساعات ونصف"],["الأقمار","أكثر من 270"],["درجة الحرارة","حوالي −140 °م"]],
+  fun:"حلقاته الرائعة مصنوعة من <b>قطع ثلج وصخور</b>. وهو أخفّ من الماء: لو وُجد حوض ماء عملاق لطفا زحل فوقه!"},
+ {id:"uranus", name:"أورانوس", kind:"كوكب جليدي عملاق", c1:"#c9fbff", c2:"#4fb3c4", r:11, orbit:334, au:19.19, P:30687, L0:313.23, diam:50724, g:0.90, tilt:true,
+  facts:[["القطر","50,724 كم"],["البعد عن الشمس","2.9 مليار كم"],["طول السنة","84 سنة"],["طول اليوم","حوالي 17 ساعة"],["الأقمار","29"],["درجة الحرارة","حتّى −224 °م"]],
+  fun:"يدور وهو <b>مائل على جنبه</b> كأنّه كرة تتدحرج! وهو أبرد كوكب، ولونه أزرق مخضرّ بسبب غاز الميثان."},
+ {id:"neptune", name:"نبتون", kind:"كوكب جليدي عملاق", c1:"#8fb4ff", c2:"#2440b8", r:10.5, orbit:382, au:30.07, P:60190, L0:304.88, diam:49244, g:1.14,
+  facts:[["القطر","49,244 كم"],["البعد عن الشمس","4.5 مليار كم"],["طول السنة","165 سنة"],["طول اليوم","حوالي 16 ساعة"],["الأقمار","16"],["درجة الحرارة","حوالي −200 °م"]],
+  fun:"أبعد الكواكب و<b>أشدّها رياحًا</b>: أكثر من 2,000 كم في الساعة! اكتشفه العلماء بالحساب الرياضيّ قبل أن يروه بالتلسكوب."}
+];
+const MOON = {name:"القمر", g:0.165, c1:"#eeeeee", c2:"#8d8d8d"};
+const FACTS = [
+ "يوم واحد على كوكب الزهرة أطول من سنة كاملة فيه!",
+ "لو قفزت على القمر لارتفعت 6 مرّات أكثر من الأرض.",
+ "آثار أقدام رواد الفضاء على القمر ما زالت هناك، لأنّه لا توجد رياح تمحوها.",
+ "ضوء الشمس يحتاج حوالي 8 دقائق ليصل إلينا.",
+ "بين المرّيخ والمشتري حزام من آلاف الصخور يُسمّى «حزام الكويكبات».",
+ "زحل خفيف جدًّا: يمكنه أن يطفو فوق الماء!",
+ "بلوتو كان يُعدّ كوكبًا تاسعًا، وصار منذ 2006 «كوكبًا قزمًا».",
+ "على المرّيخ يكون الغروب أزرق اللون!",
+ "في الفضاء لا يوجد هواء، لذلك لا ينتقل الصوت: إنّه صامت تمامًا.",
+ "الأرض تدور حول الشمس بسرعة حوالي 107,000 كم في الساعة، ونحن لا نشعر بذلك!",
+ "يكتشف العلماء أقمارًا جديدة لزحل والمشتري كلّ سنة تقريبًا."
+];
+
+/* ---------- هل تعلم ---------- */
+let fi = Math.floor(Math.random()*FACTS.length);
+function nextFact(){ const f=$("fact"); f.style.opacity=0; setTimeout(()=>{ f.textContent=FACTS[fi++%FACTS.length]; f.style.opacity=1; },400); }
+nextFact(); setInterval(nextFact, 7000);
+
+/* ---------- نجوم الواجهة ---------- */
+(function(){
+  const c=$("stars"), x=c.getContext("2d"); let W,H,st=[],shoot=null;
+  function size(){ W=c.width=c.offsetWidth; H=c.height=c.offsetHeight; st=Array.from({length:Math.round(W*H/2500)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.3,p:Math.random()*6})); }
+  size(); addEventListener("resize",size);
+  function draw(t){
+    x.clearRect(0,0,W,H);
+    for(const s of st){ x.globalAlpha=.4+.6*Math.abs(Math.sin(t/900+s.p)); x.fillStyle="#fff"; x.beginPath(); x.arc(s.x,s.y,s.r,0,7); x.fill(); }
+    x.globalAlpha=1;
+    if(!shoot && Math.random()<.006) shoot={x:Math.random()*W,y:Math.random()*H*.4,l:0};
+    if(shoot){ shoot.l+=14; const g=x.createLinearGradient(shoot.x+shoot.l,shoot.y+shoot.l*.5,shoot.x+shoot.l-90,shoot.y+shoot.l*.5-45);
+      g.addColorStop(0,"#fff"); g.addColorStop(1,"rgba(255,255,255,0)"); x.strokeStyle=g; x.lineWidth=2; x.beginPath();
+      x.moveTo(shoot.x+shoot.l,shoot.y+shoot.l*.5); x.lineTo(shoot.x+shoot.l-90,shoot.y+shoot.l*.5-45); x.stroke(); if(shoot.l>260) shoot=null; }
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+
+/* ---------- المحاكي ---------- */
+const MONTHS=["جانفي","فيفري","مارس","أفريل","ماي","جوان","جويلية","أوت","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const sky=$("sky"), ctx=sky.getContext("2d");
+const J2000=Date.UTC(2000,0,1,12);
+const DAY=864e5;
+let todayD=(Date.now()-J2000)/DAY, t=todayD, playing=true, daysPerSec=1;
+let showLabels=true, showOrbits=true, real=false, realK=0, follow=false, selected=null;
+let cam={x:0,y:0,z:1}, camT={x:0,y:0,z:1}, fitZ=1, dpr=1, W=0, H=0;
+const belt=Array.from({length:420},()=>({a:Math.random()*Math.PI*2,r:Math.random(),s:Math.random()*.9+.3}));
+const bgStars=Array.from({length:260},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.2+.2,p:Math.random()*6}));
+let comet={on:false};
+
+function orbitR(p){ return p.orbit*(1-realK)+(p.au*12.7)*realK; }
+function bodyR(p){ return p.r*(1-realK*.55); }
+function sunR(){ return 26*(1-realK)+5*realK; }
+function angle(p,days){ return (p.L0+360*days/p.P)*Math.PI/180; }
+function pos(p){ const a=angle(p,t), R=orbitR(p); return {x:R*Math.cos(a), y:-R*Math.sin(a)}; }
+
+function resize(){
+  dpr=Math.min(devicePixelRatio||1,2); W=sky.clientWidth; H=sky.clientHeight;
+  sky.width=W*dpr; sky.height=H*dpr; fitZ=Math.min(W,H)/(2*400);
+  if(!resize.done){ cam.z=camT.z=fitZ; resize.done=true; }
+}
+addEventListener("resize",resize); resize();
+
+function ball(x,y,r,c1,c2){
+  const g=ctx.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);
+  g.addColorStop(0,c1); g.addColorStop(1,c2); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+}
+function shade(x,y,r){ // ombre côté opposé au Soleil
+  const a=Math.atan2(y,x), g=ctx.createLinearGradient(x-Math.cos(a)*r,y-Math.sin(a)*r,x+Math.cos(a)*r,y+Math.sin(a)*r);
+  g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(.55,"rgba(0,0,0,.05)"); g.addColorStop(1,"rgba(0,0,10,.65)");
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+}
+function drawPlanet(p,x,y,r){
+  if(p.ring){ ctx.save(); ctx.translate(x,y); ctx.rotate(-.35); ctx.scale(1,.38); ctx.strokeStyle="rgba(230,205,150,.85)"; ctx.lineWidth=r*.35;
+    ctx.beginPath(); ctx.arc(0,0,r*1.75,Math.PI,Math.PI*2); ctx.stroke(); ctx.restore(); }
+  ball(x,y,r,p.c1,p.c2);
+  if(p.id==="jupiter"){ ctx.save(); ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.clip();
+    [[-.55,"rgba(150,90,50,.55)"],[-.2,"rgba(255,240,220,.4)"],[.15,"rgba(150,90,50,.55)"],[.5,"rgba(170,110,70,.4)"]].forEach(([k,c])=>{ctx.fillStyle=c; ctx.fillRect(x-r,y+k*r,2*r,r*.18);});
+    ctx.fillStyle="rgba(200,70,40,.85)"; ctx.beginPath(); ctx.ellipse(x+r*.3,y+r*.3,r*.2,r*.11,0,0,7); ctx.fill(); ctx.restore(); }
+  if(p.id==="earth"){ ctx.save(); ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.clip(); ctx.fillStyle="rgba(70,170,80,.9)";
+    [[-.3,-.2,.35],[.35,.15,.3],[-.05,.5,.22]].forEach(([a,b,s])=>{ctx.beginPath(); ctx.arc(x+a*r,y+b*r,s*r,0,7); ctx.fill();}); ctx.restore(); }
+  if(p.ring){ ctx.save(); ctx.translate(x,y); ctx.rotate(-.35); ctx.scale(1,.38); ctx.strokeStyle="rgba(240,215,160,.95)"; ctx.lineWidth=r*.35;
+    ctx.beginPath(); ctx.arc(0,0,r*1.75,0,Math.PI); ctx.stroke(); ctx.restore(); }
+  shade(x,y,r);
+}
+
+function frame(now){
+  const dt=Math.min(.05,(now-(frame.last||now))/1000); frame.last=now;
+  if(playing) t+=dt*daysPerSec;
+  realK+=((real?1:0)-realK)*Math.min(1,dt*3);
+  if(follow&&selected&&selected!==SUN){ const p=pos(selected); camT.x=p.x; camT.y=p.y; }
+  const k=Math.min(1,dt*6); cam.x+=(camT.x-cam.x)*k; cam.y+=(camT.y-cam.y)*k; cam.z+=(camT.z-cam.z)*k;
+
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+  for(const s of bgStars){ ctx.globalAlpha=.3+.5*Math.abs(Math.sin(now/1500+s.p)); ctx.fillStyle="#fff"; ctx.fillRect(s.x*W,s.y*H,s.r,s.r); }
+  ctx.globalAlpha=1;
+  ctx.setTransform(dpr*cam.z,0,0,dpr*cam.z,dpr*(W/2-cam.x*cam.z),dpr*(H/2-cam.y*cam.z));
+  const px=1/cam.z; // 1 pixel écran en unités monde
+
+  // orbites
+  if(showOrbits){ ctx.lineWidth=px; for(const p of PL){ ctx.strokeStyle=selected===p?"rgba(255,209,102,.8)":"rgba(160,170,255,.22)"; ctx.beginPath(); ctx.arc(0,0,orbitR(p),0,Math.PI*2); ctx.stroke(); } }
+  // ceinture d'astéroïdes
+  const bIn=orbitR(PL[3])+(orbitR(PL[4])-orbitR(PL[3]))*.3, bOut=orbitR(PL[3])+(orbitR(PL[4])-orbitR(PL[3]))*.62;
+  ctx.fillStyle="rgba(190,180,160,.7)";
+  for(const b of belt){ const R=bIn+(bOut-bIn)*b.r, a=b.a+t*2*Math.PI/(1600+b.r*900); ctx.fillRect(R*Math.cos(a),-R*Math.sin(a),b.s*px*1.4,b.s*px*1.4); }
+
+  // soleil
+  const sr=sunR();
+  const glow=ctx.createRadialGradient(0,0,sr*.5,0,0,sr*3.2); glow.addColorStop(0,"rgba(255,200,80,.55)"); glow.addColorStop(1,"rgba(255,140,0,0)");
+  ctx.fillStyle=glow; ctx.beginPath(); ctx.arc(0,0,sr*3.2,0,Math.PI*2); ctx.fill();
+  const sg=ctx.createRadialGradient(0,0,sr*.1,0,0,sr); sg.addColorStop(0,"#fffbe0"); sg.addColorStop(.6,"#ffd166"); sg.addColorStop(1,"#ff8c1a");
+  ctx.fillStyle=sg; ctx.beginPath(); ctx.arc(0,0,sr*(1+.03*Math.sin(now/400)),0,Math.PI*2); ctx.fill();
+
+  // comète
+  if(!comet.on && Math.random()<.002){ comet={on:true,a:Math.random()*Math.PI*2,d:520,s:-1}; }
+  if(comet.on){ comet.d+=comet.s*dt*140; if(comet.d<60) comet.s=1; if(comet.d>560&&comet.s>0) comet.on=false;
+    const cx=comet.d*Math.cos(comet.a), cy=comet.d*Math.sin(comet.a), L=Math.max(20,3000/comet.d);
+    const g=ctx.createLinearGradient(cx,cy,cx+Math.cos(comet.a)*L,cy+Math.sin(comet.a)*L); g.addColorStop(0,"rgba(180,240,255,.9)"); g.addColorStop(1,"rgba(180,240,255,0)");
+    ctx.strokeStyle=g; ctx.lineWidth=3*px+1; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(comet.a)*L,cy+Math.sin(comet.a)*L); ctx.stroke();
+    ctx.fillStyle="#e8fbff"; ctx.beginPath(); ctx.arc(cx,cy,1.6+px,0,7); ctx.fill(); }
+
+  // planètes
+  for(const p of PL){
+    const {x,y}=pos(p), r=Math.max(bodyR(p),2.2*px); p.sx=x; p.sy=y; p.sr=r;
+    if(selected===p){ ctx.strokeStyle="#ffd166"; ctx.lineWidth=2*px; ctx.beginPath(); ctx.arc(x,y,r+5*px+2,0,Math.PI*2); ctx.stroke(); }
+    drawPlanet(p,x,y,r);
+    if(p.id==="earth"){ const ma=t*2*Math.PI/27.32, mr=r+7; ball(x+mr*Math.cos(ma),y-mr*Math.sin(ma),Math.max(1.8,2.2*px),MOON.c1,MOON.c2); }
+    if(showLabels){ ctx.save(); ctx.font=`700 ${13*px}px "Baloo Bhaijaan 2",system-ui,sans-serif`; ctx.textAlign="center"; ctx.direction="rtl";
+      ctx.fillStyle=selected===p?"#ffd166":"rgba(235,238,255,.9)"; ctx.fillText(p.name,x,y+r+15*px); ctx.restore(); }
+  }
+  if(showLabels){ ctx.font=`800 ${14*px}px "Baloo Bhaijaan 2",system-ui,sans-serif`; ctx.textAlign="center"; ctx.fillStyle="#3a1800"; ctx.fillText("الشمس",0,5*px); }
+
+  // HUD
+  const d=new Date(J2000+t*DAY), el=t-todayD;
+  $("date").textContent=`📅 ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+  const ay=Math.abs(el)/365.25, sign=el<0?"رجعنا ":"مرّ ";
+  $("elapsed").textContent = Math.abs(el)<1 ? "⏱️ اليوم" : ay>=1 ? `⏱️ ${sign}${ay.toFixed(1)} سنة أرضية` : `⏱️ ${sign}${Math.round(Math.abs(el))} يومًا`;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* commandes */
+function setSpeed(){ const v=+$("speed").value; daysPerSec=0.25*Math.pow(1.095,v);
+  const d=daysPerSec; $("speedOut").textContent = "ثانية = " + (d<1?`${Math.round(d*24)} ساعة`: d<60?`${Math.round(d)} يومًا`: d<730?`${(d/30.4).toFixed(0)} شهرًا`:`${(d/365.25).toFixed(1)} سنة`); }
+$("speed").addEventListener("input",setSpeed); setSpeed();
+$("play").onclick=()=>{ playing=!playing; $("play").textContent=playing?"⏸️ إيقاف":"▶️ تشغيل"; };
+$("today").onclick=()=>{ t=todayD; };
+function toggle(id,fn){ $(id).onclick=()=>{ const on=fn(); $(id).classList.toggle("on",on); }; }
+toggle("tLabels",()=>showLabels=!showLabels);
+toggle("tOrbits",()=>showOrbits=!showOrbits);
+toggle("tReal",()=>{ real=!real; $("realNote").style.display=real?"block":"none"; return real; });
+toggle("tFollow",()=>{ follow=!follow; if(follow){ if(!selected||selected===SUN) select(PL[2]); camT.z=Math.max(camT.z,fitZ*3.2); } else { camT.x=camT.y=0; } return follow; });
+function zoomBy(f){ camT.z=Math.min(fitZ*40,Math.max(fitZ*.6,camT.z*f)); }
+$("zin").onclick=()=>zoomBy(1.5); $("zout").onclick=()=>zoomBy(1/1.5);
+$("zfit").onclick=()=>{ camT={x:0,y:0,z:fitZ}; follow=false; $("tFollow").classList.remove("on"); };
+sky.addEventListener("wheel",e=>{ e.preventDefault(); zoomBy(e.deltaY<0?1.15:1/1.15); },{passive:false});
+
+/* glisser / pincer / cliquer */
+const ptr=new Map(); let moved=0, pinch0=0, z0=1;
+sky.addEventListener("pointerdown",e=>{ sky.setPointerCapture(e.pointerId); ptr.set(e.pointerId,{x:e.clientX,y:e.clientY}); moved=0;
+  if(ptr.size===2){ const [a,b]=[...ptr.values()]; pinch0=Math.hypot(a.x-b.x,a.y-b.y); z0=camT.z; } sky.classList.add("drag"); });
+sky.addEventListener("pointermove",e=>{ if(!ptr.has(e.pointerId)) return; const p=ptr.get(e.pointerId), dx=e.clientX-p.x, dy=e.clientY-p.y;
+  ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptr.size===2){ const [a,b]=[...ptr.values()]; camT.z=Math.min(fitZ*40,Math.max(fitZ*.6,z0*Math.hypot(a.x-b.x,a.y-b.y)/pinch0)); moved+=10; return; }
+  moved+=Math.abs(dx)+Math.abs(dy); if(moved>6){ if(follow){ follow=false; $("tFollow").classList.remove("on"); }
+    camT.x-=dx/cam.z; camT.y-=dy/cam.z; cam.x=camT.x; cam.y=camT.y; } });
+function up(e){ if(!ptr.has(e.pointerId)) return; ptr.delete(e.pointerId); sky.classList.remove("drag");
+  if(moved<=6 && e.type==="pointerup"){ const rc=sky.getBoundingClientRect(); const wx=(e.clientX-rc.left-W/2)/cam.z+cam.x, wy=(e.clientY-rc.top-H/2)/cam.z+cam.y;
+    let best=null, bd=1e9; for(const p of PL){ const d=Math.hypot(p.sx-wx,p.sy-wy); if(d<Math.max(p.sr+4/cam.z,18/cam.z) && d<bd){ bd=d; best=p; } }
+    if(!best && Math.hypot(wx,wy)<sunR()+8/cam.z) best=SUN; if(best) select(best); } }
+sky.addEventListener("pointerup",up); sky.addEventListener("pointercancel",up);
+
+/* fiche */
+function select(p){
+  selected=p;
+  document.querySelectorAll(".pchip").forEach(c=>c.classList.toggle("on",c.dataset.id===p.id));
+  const idx=PL.indexOf(p);
+  $("card").innerHTML=`<div class="ball" style="background:radial-gradient(circle at 35% 35%,${p.c1},${p.c2})"></div>
+    <h3>${p.name}</h3><div class="kind">${p.kind}${idx>=0?` – الكوكب رقم ${idx+1} من الشمس`:""}</div>
+    <ul class="facts">${p.facts.map(([a,b])=>`<li><span>${a}</span><span>${b}</span></li>`).join("")}</ul>
+    <div class="fun">🤩 ${p.fun}</div>
+    ${idx>=0?`<p class="small">لو كان وزنك 30 كغ على الأرض، لشعرت هناك أنّه <b>${Math.round(30*p.g)} كغ</b>.</p>`:""}`;
+  if(follow&&p!==SUN){ camT.z=Math.max(camT.z,fitZ*3.2); }
+}
+const plist=$("plist");
+[SUN,...PL].forEach(p=>{ const b=document.createElement("button"); b.className="pchip"; b.dataset.id=p.id;
+  b.innerHTML=`<i style="background:radial-gradient(circle at 35% 35%,${p.c1},${p.c2})"></i>${p.name}`; b.onclick=()=>select(p); plist.appendChild(b); });
+select(PL[2]);
+
+/* ---------- الأحجام ---------- */
+(function(){
+  const row=$("srow"), K=200/139820;
+  PL.forEach(p=>{ const d=Math.max(4,p.diam*K), el=document.createElement("div"); el.className="sp"; el.tabIndex=0;
+    el.innerHTML=`<div class="b" style="width:${d}px;height:${d}px;background:radial-gradient(circle at 35% 35%,${p.c1},${p.c2})"></div><span>${p.name}</span>`;
+    const show=()=>{ document.querySelectorAll(".sp").forEach(s=>s.classList.toggle("on",s===el)); const k=p.diam/12742;
+      $("sout").innerHTML = p.id==="earth" ? `🌍 <b>الأرض</b>: قطرها 12,742 كم. هي مرجعنا للمقارنة!`
+        : `${p.name}: قطره <b>${fmt(p.diam)} كم</b>، أي ${k>1?`أكبر من الأرض بحوالي <b>${k.toFixed(1)} مرّة</b>`:`حوالي <b>${Math.round(k*100)}%</b> من قطر الأرض`}. ${k>1?`نصفّ <b>${Math.round(k)}</b> أرضًا تقريبًا على قطره!`:""}`; };
+    el.onclick=show; el.onkeydown=e=>{ if(e.key==="Enter") show(); }; row.appendChild(el); });
+})();
+
+/* ---------- أنا في الفضاء ---------- */
+const WORLDS=[...PL, {...MOON,id:"moon",P:null}, {...SUN,P:null}];
+function renderMe(){
+  const kg=Math.max(0,+$("kg").value||0), age=Math.max(0,+$("age").value||0);
+  $("wgrid").innerHTML=WORLDS.map(p=>{
+    const w=kg*p.g, h=Math.min(95,Math.max(3,22/p.g)), dur=Math.min(2.4,Math.max(.45,.9/Math.sqrt(p.g)));
+    const a=p.P? age*365.25/p.P : null;
+    const ageTxt = a===null ? (p.id==="moon"?"القمر يدور مع الأرض: نفس عمرك 🙂":"☀️ لا أحد يعيش هنا!")
+      : a>=1 ? `🎂 عمرك هناك: ${a.toFixed(1)} سنة` : `🎂 عمرك هناك: ${Math.round(a*12*10)/10} شهرًا فقط من سنته`;
+    const note = p.g<0.5?"تقفز عاليًا جدًّا! 🦘": p.g>2?"ثقيل جدًّا… بالكاد تقفز 😮": p.id==="earth"?"هنا نعيش 🏡":"";
+    return `<div class="w"><div class="lane" style="border-color:${p.c2}"><span class="astro" style="--h:${h}px;--t:${dur}s">🧑‍🚀</span></div>
+      <h4>${p.name}</h4><div class="kg">${fmt(w.toFixed(w<100?1:0))} كغ</div><div class="age">${ageTxt}</div><div class="note">${note}</div></div>`;
+  }).join("");
+}
+$("kg").addEventListener("input",renderMe); $("age").addEventListener("input",renderMe); renderMe();
+
+/* ---------- رحلة ---------- */
+const VEH=[["🚶","مشيًا",5],["🚗","سيّارة",100],["✈️","طائرة",900],["🚀","صاروخ",40000],["💡","سرعة الضوء",1079252849]];
+const DEST=[["🌕","القمر",384400],["🟡","الزهرة",38e6],["🔴","المرّيخ",55e6],["⚪","عطارد",77e6],["☀️","الشمس",150e6],["🟠","المشتري",588e6],["🪐","زحل",1.2e9],["🔵","أورانوس",2.6e9],["🫐","نبتون",4.3e9]];
+let vi=3, di=0;
+function pick(boxId,list,get,set){ const box=$(boxId); box.innerHTML="";
+  list.forEach((v,i)=>{ const b=document.createElement("button"); b.className="opt"+(i===get()?" on":""); b.textContent=`${v[0]} ${v[1]}`;
+    b.onclick=()=>{ set(i); box.querySelectorAll(".opt").forEach((o,j)=>o.classList.toggle("on",j===i)); $("toIcon").textContent=DEST[di][0]; $("ship").textContent=VEH[vi][0]; }; box.appendChild(b); }); }
+pick("vehicles",VEH,()=>vi,i=>vi=i); pick("dests",DEST,()=>di,i=>di=i);
+function dur(h){
+  const y=Math.floor(h/8766), d=Math.floor((h-y*8766)/24), hh=Math.floor(h%24), m=Math.floor(h*60%60), s=Math.round(h*3600%60);
+  if(y>=1) return `${fmt(y)} سنة${d?` و${d} يومًا`:""}`;
+  if(d>=1) return `${d} يومًا${hh?` و${hh} ساعة`:""}`;
+  if(hh>=1) return `${hh} ساعة${m?` و${m} دقيقة`:""}`;
+  if(m>=1) return `${m} دقيقة${s?` و${s} ثانية`:""}`;
+  return `${(h*3600).toFixed(1)} ثانية`;
+}
+$("go").onclick=()=>{
+  const [ve,vn,v]=VEH[vi], [de,dn,km]=DEST[di], h=km/v, ship=$("ship");
+  ship.textContent=ve; ship.classList.remove("go"); void ship.offsetWidth; ship.classList.add("go");
+  const age=+$("age").value||9, arrive=age+h/8766;
+  $("tresult").innerHTML="⏳ في الطريق…";
+  setTimeout(()=>{ $("tresult").innerHTML=`${ve} ${vn} إلى ${dn} ${de}: المسافة <b>${fmt(km)} كم</b>.<br>مدّة الرحلة: <b>${dur(h)}</b>.<br>`+
+    (h/8766>1 ? (arrive>120 ? `😲 لو انطلقت اليوم وعمرك ${age} سنوات، لن تصل في حياتك! ستحتاج ${fmt(Math.round(h/8766/80))} عمرًا كاملًا تقريبًا.` : `🎂 لو انطلقت اليوم وعمرك ${age} سنوات، ستصل وعمرك حوالي <b>${Math.round(arrive)} سنة</b>!`)
+      : vi===4 ? "⚡ لا شيء في الكون أسرع من الضوء!" : "👍 رحلة معقولة!");
+  },2200);
+};
+
+/* ---------- المسابقة ---------- */
+const QS=[
+ ["ما أقرب كوكب إلى الشمس؟",["عطارد","الزهرة","المرّيخ"],"عطارد هو الكوكب الأوّل من الشمس."],
+ ["ما أكبر كوكب في المجموعة الشمسية؟",["المشتري","زحل","الأرض"],"المشتري عملاق: يتّسع لأكثر من 1,300 أرض."],
+ ["ما أسخن كوكب؟",["الزهرة","عطارد","المرّيخ"],"غيوم الزهرة تحبس الحرارة فتصل إلى 465 °م."],
+ ["لماذا يُسمّى المرّيخ «الكوكب الأحمر»؟",["بسبب صدأ الحديد في ترابه","لأنّه ساخن جدًّا","لأنّه قريب من الشمس"],"تراب المرّيخ فيه حديد صدئ."],
+ ["كم يحتاج ضوء الشمس ليصل إلى الأرض؟",["حوالي 8 دقائق","ثانية واحدة","يومًا كاملًا"],"حوالي 8 دقائق و20 ثانية."],
+ ["أيّ كوكب يدور وهو مائل على جنبه؟",["أورانوس","نبتون","عطارد"],"أورانوس يتدحرج كالكرة."],
+ ["الشمس هي…",["نجم","كوكب","قمر"],"الشمس نجم، مثل النجوم التي نراها ليلًا."],
+ ["كم عدد كواكب المجموعة الشمسية؟",["8","9","10"],"ثمانية كواكب، وبلوتو صار كوكبًا قزمًا."],
+ ["كم يومًا تدوم سنة الأرض تقريبًا؟",["365 يومًا","30 يومًا","88 يومًا"],"تدور الأرض حول الشمس في 365 يومًا وربع."],
+ ["وزنك 30 كغ على الأرض. على القمر ستشعر أنّه…",["حوالي 5 كغ","30 كغ","60 كغ"],"جاذبية القمر أضعف بـ 6 مرّات."],
+ ["أيّ كوكب له أشهر الحلقات؟",["زحل","المرّيخ","عطارد"],"حلقات زحل من الثلج والصخور."],
+ ["أين يوجد حزام الكويكبات؟",["بين المرّيخ والمشتري","بين الأرض والقمر","بعد نبتون"],"آلاف الصخور تدور بين المرّيخ والمشتري."],
+ ["ما الكوكب الذي نعيش عليه؟",["الأرض","الزهرة","نبتون"],"الأرض هي الكوكب الثالث من الشمس."],
+ ["ما أبعد كوكب عن الشمس؟",["نبتون","أورانوس","زحل"],"نبتون هو الكوكب الثامن والأخير."]
+];
+let qOrder=[], qi=0, score=0;
+const shuffle=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+function burst(x,y){ for(let i=0;i<12;i++){ const s=document.createElement("span"); s.className="burst"; s.textContent=["⭐","✨","🌟"][i%3];
+  s.style.left=x+"px"; s.style.top=y+"px"; s.style.setProperty("--dx",(Math.random()*240-120)+"px"); s.style.setProperty("--dy",(Math.random()*-200-40)+"px");
+  document.body.appendChild(s); setTimeout(()=>s.remove(),1500); } }
+function startQuiz(){ qOrder=shuffle([...QS.keys()]).slice(0,10); qi=0; score=0; askQ(); }
+function askQ(){
+  const box=$("quizBox");
+  if(qi>=qOrder.length){
+    const best=Math.max(score,+(localStorage.getItem("monia-space-best")||0)); localStorage.setItem("monia-space-best",best);
+    const [ic,msg]= score>=9?["🧑‍🚀","رائع! أنت رائد فضاء حقيقي!"]: score>=6?["🔭","ممتاز! أنت مستكشف فضاء ماهر."]:["🛰️","بداية جيّدة! ارجع إلى المحاكي وحاول من جديد."];
+    box.innerHTML=`<div class="big">${ic}</div><div class="qtext">${msg}</div><div class="qstars">${"⭐".repeat(score)}${"☆".repeat(10-score)}</div>
+      <p>نتيجتك: <b>${score} / 10</b> — أفضل نتيجة لك: <b>${best} / 10</b></p><button class="btn" id="again">🔁 مسابقة جديدة</button>`;
+    $("again").onclick=startQuiz; const r=box.getBoundingClientRect(); if(score>=6) burst(r.left+r.width/2,r.top+80); return;
+  }
+  const [q,ans,why]=QS[qOrder[qi]], opts=shuffle(ans.map((a,i)=>[a,i===0]));
+  box.innerHTML=`<div class="small">السؤال ${qi+1} من 10</div><div class="qbar"><i style="width:${qi*10}%"></i></div>
+    <div class="qstars">${"⭐".repeat(score)}</div><div class="qtext">${q}</div><div class="answers"></div><div class="qfeed" aria-live="polite"></div>`;
+  const A=box.querySelector(".answers");
+  opts.forEach(([a,ok])=>{ const b=document.createElement("button"); b.className="ans"; b.textContent=a;
+    b.onclick=e=>{ A.querySelectorAll("button").forEach(x=>{ x.disabled=true; if(opts.find(o=>o[0]===x.textContent)[1]) x.classList.add("ok"); });
+      if(ok){ score++; burst(e.clientX,e.clientY); } else b.classList.add("ko");
+      box.querySelector(".qfeed").innerHTML=(ok?"✅ أحسنت! ":"❌ ليس تمامًا. ")+why+`<br><button class="cbtn" style="margin-top:8px">${qi<9?"السؤال التالي ←":"النتيجة 🏁"}</button>`;
+      box.querySelector(".qfeed button").onclick=()=>{ qi++; askQ(); };
+      box.querySelector(".qstars").textContent="⭐".repeat(score); };
+    A.appendChild(b); });
+}
+startQuiz();
+
+/* ---------- onglets ---------- */
+document.querySelectorAll(".tab").forEach(tb=>tb.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",x===tb));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id===tb.dataset.p));
+  if(tb.dataset.p==="sim") requestAnimationFrame(resize);
+  history.replaceState(null,"","#"+tb.dataset.p);
+}));
+const start=location.hash.slice(1);
+if(["sizes","me","trip","quiz"].includes(start)) document.querySelector(`.tab[data-p=${start}]`).click();
+</script>
+</body>
+</html>
