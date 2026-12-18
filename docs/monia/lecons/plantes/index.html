@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عالم النباتات – السنة الثالثة – الأستاذة منية الدريدي</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>">
+<style>
+:root{--ink:#24324a;--soft:#5b6b80;--green:#2fae5b;--green2:#1f8a45;--leaf:#57c26b;--sun:#ffc93c;--coral:#ff6b6b;--violet:#7c5cff;--sky:#cdeeff;--sky2:#eefaf1;--brown:#9a6a3a;--r:24px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:19px/1.7 "Baloo Bhaijaan 2","Noto Naskh Arabic","Segoe UI","Tahoma",system-ui,sans-serif;background:var(--sky2);overflow-x:hidden}
+button{font-family:inherit}
+:focus-visible{outline:4px solid var(--violet);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.topbar{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.9);border-bottom:3px dashed #cfe9d6}
+.topbar .wrap{display:flex;align-items:center;gap:12px;min-height:60px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:21px;color:inherit}
+.logo .bubble{width:42px;height:42px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font-size:21px}
+.topbar nav{margin-inline-start:auto;display:flex;gap:6px}
+.topbar nav a{text-decoration:none;font-weight:700;padding:6px 12px;border-radius:999px;color:inherit}
+.topbar nav a:hover{background:var(--sun)}
+
+.hero{background:linear-gradient(180deg,#bdf0c9,var(--sky2));padding:28px 0 20px;position:relative;overflow:hidden}
+.crumbs{font-weight:700;color:var(--soft)}
+.crumbs a{color:var(--violet);text-decoration:none}
+.hero h1{font-size:clamp(38px,7vw,68px);margin:4px 0;line-height:1.15}
+.hero h1 .x{display:inline-block;animation:wobble 2.5s ease-in-out infinite}
+.hero p{margin:0;font-size:20px}
+.byline{margin-top:8px;font-weight:800;color:var(--green2)}
+.tags{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.tags span{color:#fff;font-weight:800;padding:2px 14px;border-radius:999px;font-size:16px}
+.floaty{position:absolute;inset:0;pointer-events:none}
+.floaty span{position:absolute;font-size:38px;opacity:.5;animation:float 5s ease-in-out infinite}
+
+.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:20px 0}
+.tab{border:0;cursor:pointer;font-weight:800;font-size:18px;padding:10px 18px;border-radius:999px;background:#fff;color:var(--ink);box-shadow:0 5px 0 #cfe3d4;transition:transform .15s}
+.tab:hover{transform:translateY(-3px)}
+.tab[aria-selected=true]{background:var(--green);color:#fff;box-shadow:0 5px 0 var(--green2)}
+.panel{display:none;padding-bottom:50px}
+.panel.on{display:block;animation:pop .4s both}
+h2{font-size:clamp(28px,5vw,40px);margin:6px 0 4px;text-align:center}
+.intro{text-align:center;color:var(--soft);margin:0 auto 18px;max-width:760px}
+.box{background:#fff;border-radius:var(--r);padding:18px;box-shadow:0 10px 28px rgba(30,60,40,.08)}
+.btn{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:19px;padding:11px 22px;border-radius:999px;border:0;cursor:pointer;color:#fff;background:var(--green);box-shadow:0 5px 0 var(--green2);transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--green2)}
+.btn.alt{background:var(--violet);box-shadow:0 5px 0 #5537d6}
+.btn.blue{background:#3a86ff;box-shadow:0 5px 0 #2563c9}
+.btn.sunb{background:#ffb703;box-shadow:0 5px 0 #d48f00;color:#3a2a00}
+.btn.off{background:#9aa5b1;box-shadow:0 5px 0 #6c7884}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+
+/* 1. الفوائد */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.flip{perspective:900px;height:190px;cursor:pointer;border:0;background:none;padding:0;font:inherit;color:inherit}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.flip.open .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;border-radius:var(--r);backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;text-align:center;box-shadow:0 8px 20px rgba(30,60,40,.1)}
+.flip .f{background:#fff}
+.flip .f .e{font-size:62px;line-height:1.1;animation:float 4s ease-in-out infinite}
+.flip .f b{font-size:21px}
+.flip .f small{color:var(--soft);font-size:14px}
+.flip .b{transform:rotateY(180deg);color:#fff;font-size:18px;font-weight:700}
+.found{text-align:center;font-weight:800;margin-top:14px;font-size:20px}
+
+/* 2. الهواء */
+.air{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;align-items:start}
+.scene{width:100%;border-radius:20px;display:block;background:#bfe6ff}
+.meters{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.meter{background:#f2f6fa;border-radius:16px;padding:6px 14px;font-weight:800}
+.meter.co2{color:#59606b}.meter.o2{color:#1f7ae0}
+.status{min-height:58px;text-align:center;font-weight:800;font-size:19px;margin-top:8px;padding:6px 10px;border-radius:14px;background:#f3fbf5}
+.eq{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font-weight:800;margin:10px 0}
+.eq span{background:#fff;border:3px solid #e2efe5;border-radius:14px;padding:4px 10px}
+.eq i{font-style:normal;font-size:24px;color:var(--green2)}
+.kitchen p{margin:6px 0}
+.kitchen .tip{background:#fff7dc;border-radius:14px;padding:8px 12px;margin-top:10px}
+
+/* 3. النموّ */
+.grow{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center}
+.gsvg{width:100%;max-width:440px;margin:0 auto;display:block;border-radius:20px}
+.gsvg .g{transform-box:view-box;transition:transform 1s cubic-bezier(.3,1.4,.5,1),opacity .7s}
+.steps{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.dot{border:0;cursor:pointer;width:42px;height:42px;border-radius:50%;background:#e4efe7;font-size:20px;display:grid;place-items:center;transition:transform .2s}
+.dot.done{background:#bfeccb}
+.dot.now{background:var(--green);transform:scale(1.15);box-shadow:0 0 0 4px #c8f3d3}
+.stage-name{font-size:28px;font-weight:800;color:var(--green2);margin:0;text-align:center}
+.stage-txt{font-size:20px;text-align:center;min-height:96px;margin:6px 0}
+.needs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.needs span{background:#eef8f1;border-radius:999px;padding:4px 12px;font-weight:700;font-size:16px}
+
+/* 4. الحماية */
+.sort-card{background:#fff;border-radius:var(--r);padding:16px;text-align:center;box-shadow:0 8px 22px rgba(30,60,40,.1);min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.sort-card .e{font-size:64px;line-height:1.1}
+.sort-card .t{font-size:22px;font-weight:800}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.bin{border:4px dashed;border-radius:var(--r);padding:12px;min-height:120px;cursor:pointer;background:#fff;font:inherit;color:inherit;text-align:center;transition:transform .15s}
+.bin:hover{transform:scale(1.02)}
+.bin h3{margin:0;font-size:22px}
+.bin.good{border-color:#36b25b}.bin.bad{border-color:#e55757}
+.bin .got{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;font-size:26px;margin-top:6px}
+.feedback{min-height:56px;text-align:center;font-weight:800;font-size:19px;margin-top:10px}
+.ok{color:#1f8a45}.no{color:#d33b3b}
+.shake{animation:shake .45s}
+.advice{margin-top:18px}
+.advice ul{margin:0;padding-inline-start:24px}
+
+/* 5. الاختبار */
+.qbox{max-width:760px;margin:0 auto}
+.qhead{display:flex;justify-content:space-between;align-items:center;font-weight:800;color:var(--soft)}
+.bar{height:12px;background:#e5efe8;border-radius:99px;overflow:hidden;margin:6px 0 12px}
+.bar i{display:block;height:100%;background:var(--green);width:0;transition:width .4s}
+.q{font-size:24px;font-weight:800;text-align:center;margin:6px 0 12px}
+.opts{display:grid;gap:10px}
+.opt{border:3px solid #dfe9e2;background:#fff;border-radius:18px;padding:10px 14px;font-weight:700;font-size:20px;cursor:pointer;text-align:start;color:var(--ink);transition:transform .12s}
+.opt:hover{transform:translateX(-4px)}
+.opt.right{border-color:#36b25b;background:#e3f8e9}
+.opt.wrong{border-color:#e55757;background:#ffe9e9}
+.big-stars{font-size:64px;text-align:center;letter-spacing:6px}
+.big-stars span{display:inline-block;animation:pop .5s both}
+.dim{filter:grayscale(1);opacity:.45}
+[hidden]{display:none!important}
+svg text{direction:ltr;unicode-bidi:plaintext}
+
+footer{background:#1f6f3e;color:#fff;text-align:center;padding:22px 10px 26px}
+footer p{margin:2px 0}
+
+.confetti{position:fixed;top:-30px;font-size:26px;pointer-events:none;z-index:99;animation:fall 2.4s linear forwards}
+
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@keyframes buzz{0%{transform:translate(0,0)}25%{transform:translate(18px,-10px)}50%{transform:translate(0,-18px)}75%{transform:translate(-18px,-8px)}100%{transform:translate(0,0)}}
+@keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+@keyframes rays{to{transform:rotate(360deg)}}
+@media (max-width:760px){.air,.grow{grid-template-columns:1fr}.tab{font-size:16px;padding:8px 14px}.flip{height:170px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="logo" href="../../"><span class="bubble">م</span> قسم الأستاذة منية</a>
+    <nav aria-label="القائمة"><a href="../../#lessons">الدروس</a></nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="floaty" aria-hidden="true">
+    <span style="top:12%;left:6%">🌻</span>
+    <span style="top:58%;left:20%;animation-delay:-2s">🍃</span>
+    <span style="top:22%;left:38%;animation-delay:-1s">🌳</span>
+    <span style="top:66%;left:4%;animation-delay:-3s">🌰</span>
+  </div>
+  <div class="wrap" style="position:relative">
+    <div class="crumbs"><a href="../../">الرئيسية</a> › <a href="../../#lessons">الإيقاظ العلمي</a> › السنة الثالثة</div>
+    <h1>عالم النباتات <span class="x">🌱</span></h1>
+    <p>لماذا نحتاج النباتات؟ كيف تنظّف الهواء؟ كيف تنمو من بذرة صغيرة؟ وكيف نحميها؟ هيّا نكتشف ونلعب!</p>
+    <div class="byline">إعداد الأستاذة: منية الدريدي (Monia DRIDI)</div>
+    <div class="tags"><span style="background:#2ec4a6">🔬 الإيقاظ العلمي</span><span style="background:#ff70a6">السنة الثالثة</span></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-p="fawaid">🌿 فوائدها</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="hawa">🌬️ تنظّف الهواء</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="numu">🌰 كيف تنمو</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="himaya">🛡️ نحميها</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="ikhtibar">⭐ الاختبار</button>
+  </div>
+
+  <!-- 1. الفوائد -->
+  <section class="panel on" id="fawaid" role="tabpanel">
+    <h2>لماذا نحتاج النباتات؟ 🤔</h2>
+    <p class="intro">النباتات صديقتنا! اُنقر على كلّ بطاقة لتكتشف هديّة من هدايا النباتات.</p>
+    <div class="cards" id="cards"></div>
+    <p class="found" id="found">اكتشفت 0 من 8 فوائد</p>
+  </section>
+
+  <!-- 2. الهواء -->
+  <section class="panel" id="hawa" role="tabpanel">
+    <h2>كيف تنظّف النبتة الهواء؟ 🌬️</h2>
+    <p class="intro">شغّل الشمس واسقِ النبتة، ثمّ شاهد: النبتة تأخذ الهواء الملوّث وتعطينا الأكسجين!</p>
+    <div class="air">
+      <div class="box">
+        <svg class="scene" id="airScene" viewBox="0 0 400 300" role="img" aria-label="نبتة تمتصّ ثاني أكسيد الكربون وتطلق الأكسجين">
+          <rect id="sky" width="400" height="300" fill="#bfe6ff" style="transition:fill 1s"/>
+          <g id="stars" opacity="0" style="transition:opacity 1s" fill="#fff">
+            <circle cx="40" cy="30" r="2"/><circle cx="120" cy="50" r="1.5"/><circle cx="230" cy="25" r="2"/><circle cx="300" cy="60" r="1.5"/><circle cx="180" cy="70" r="1.5"/>
+          </g>
+          <g id="sunG" style="transition:opacity 1s">
+            <g style="transform-box:fill-box;transform-origin:center;animation:rays 12s linear infinite">
+              <g stroke="#ffb703" stroke-width="5" stroke-linecap="round">
+                <line x1="340" y1="8" x2="340" y2="18"/><line x1="340" y1="82" x2="340" y2="92"/><line x1="298" y1="50" x2="308" y2="50"/><line x1="372" y1="50" x2="382" y2="50"/>
+                <line x1="310" y1="20" x2="317" y2="27"/><line x1="363" y1="73" x2="370" y2="80"/><line x1="370" y1="20" x2="363" y2="27"/><line x1="317" y1="73" x2="310" y2="80"/>
+              </g>
+            </g>
+            <circle cx="340" cy="50" r="26" fill="#ffd23f"/>
+          </g>
+          <circle id="moon" cx="340" cy="50" r="22" fill="#f4f1d0" opacity="0" style="transition:opacity 1s"/>
+          <rect y="245" width="400" height="55" fill="#8a5a2b"/>
+          <rect y="240" width="400" height="10" fill="#5cb85c"/>
+          <!-- water in soil -->
+          <g id="soilWater" opacity="0" style="transition:opacity .8s" fill="#4aa3ff">
+            <circle cx="180" cy="270" r="4"/><circle cx="215" cy="282" r="4"/><circle cx="200" cy="292" r="3"/><circle cx="165" cy="288" r="3"/>
+          </g>
+          <!-- roots -->
+          <g stroke="#e8d3a8" stroke-width="3" fill="none" stroke-linecap="round">
+            <path d="M200 250 Q198 270 202 296"/><path d="M200 258 Q185 268 172 286"/><path d="M200 262 Q215 272 228 290"/>
+          </g>
+          <!-- plant -->
+          <defs>
+            <path id="leafA" d="M0 0 C14 -16 42 -16 56 0 C42 16 14 16 0 0 Z"/>
+          </defs>
+          <path d="M200 250 C198 200 202 160 200 110" stroke="#2f8f46" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <g id="leavesAir" fill="#4dbb5f" stroke="#2f8f46" stroke-width="2" style="transition:transform 1s">
+            <g class="lf"><use href="#leafA" transform="translate(200 220) rotate(-25)"/></g>
+            <g class="lf"><use href="#leafA" transform="translate(200 200) rotate(205)"/></g>
+            <g class="lf"><use href="#leafA" transform="translate(200 175) rotate(-35)"/></g>
+            <g class="lf"><use href="#leafA" transform="translate(200 155) rotate(215)"/></g>
+            <g class="lf"><use href="#leafA" transform="translate(200 132) rotate(-45)"/></g>
+            <g class="lf"><use href="#leafA" transform="translate(200 115) rotate(225)"/></g>
+            <g class="lf"><use href="#leafA" transform="translate(200 110) rotate(-90)" /></g>
+          </g>
+          <text x="30" y="236" font-size="44">🚗</text>
+          <text x="10" y="200" font-size="13" font-weight="700" fill="#444">دخان</text>
+          <text x="345" y="238" font-size="42">🧒</text>
+          <g id="particles"></g>
+        </svg>
+        <div class="row">
+          <button class="btn sunb" id="sunBtn">☀️ الشمس: مُطفأة</button>
+          <button class="btn blue" id="waterBtn">💧 اسقِ النبتة</button>
+        </div>
+        <div class="meters">
+          <span class="meter co2">💨 ثاني أكسيد الكربون الممتصّ: <b id="co2n">0</b></span>
+          <span class="meter o2">🫧 الأكسجين المُطلق: <b id="o2n">0</b></span>
+        </div>
+        <p class="status" id="airStatus">🌙 الليل… لا ضوء. شغّل الشمس واسقِ النبتة!</p>
+      </div>
+      <div class="box kitchen">
+        <h3 style="margin:0 0 6px">النبتة مطبخ صغير أخضر 🍳🌿</h3>
+        <p>🍃 <b>الأوراق</b> تأخذ من الهواء غازًا اسمه <b>ثاني أكسيد الكربون</b> (CO₂). نُخرجه نحن عندما نتنفّس، وتُخرجه السيّارات والمصانع.</p>
+        <p>🌱 <b>الجذور</b> تأخذ <b>الماء</b> من التربة.</p>
+        <p>☀️ بفضل <b>ضوء الشمس</b> واللون الأخضر في الأوراق، تصنع النبتة <b>غذاءها</b> وتُطلق <b>الأكسجين</b> (O₂) الذي نتنفّسه!</p>
+        <div class="eq" aria-label="ماء زائد ثاني أكسيد الكربون زائد ضوء الشمس يعطي غذاء وأكسجين">
+          <span>💧 ماء</span><i>+</i><span>💨 CO₂</span><i>+</i><span>☀️ ضوء</span><i>←</i><span>🍬 غذاء</span><i>+</i><span>🫧 O₂</span>
+        </div>
+        <p>هذا العمل العجيب اسمه <b>التركيب الضوئي</b>.</p>
+        <p class="tip">💡 هل تعلم؟ أوراق الأشجار تمسك أيضًا <b>الغبار</b> فيصبح الهواء أنظف. لذلك نغرس الأشجار في المدن وحول المدارس!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. النموّ -->
+  <section class="panel" id="numu" role="tabpanel">
+    <h2>من بذرة صغيرة إلى نبتة كبيرة 🌰➜🌻</h2>
+    <p class="intro">اسقِ البذرة في كلّ مرّة وشاهدها تكبر خطوة بخطوة!</p>
+    <div class="grow">
+      <div class="box">
+        <svg class="gsvg" id="gsvg" viewBox="0 0 300 330" role="img" aria-label="مراحل نموّ النبتة">
+          <defs><path id="leafB" d="M0 0 C10 -12 30 -12 40 0 C30 12 10 12 0 0 Z"/></defs>
+          <rect width="300" height="232" fill="#cdeeff"/>
+          <g style="transform-box:fill-box;transform-origin:center;animation:rays 14s linear infinite" stroke="#ffb703" stroke-width="4" stroke-linecap="round">
+            <line x1="260" y1="8" x2="260" y2="16"/><line x1="260" y1="64" x2="260" y2="72"/><line x1="228" y1="40" x2="236" y2="40"/><line x1="284" y1="40" x2="292" y2="40"/>
+          </g>
+          <circle cx="260" cy="40" r="20" fill="#ffd23f"/>
+          <rect y="230" width="300" height="100" fill="#9a6a3a"/>
+          <rect y="226" width="300" height="8" fill="#6cc46f"/>
+          <g fill="#7b512a"><circle cx="40" cy="260" r="3"/><circle cx="90" cy="300" r="4"/><circle cx="230" cy="275" r="3"/><circle cx="260" cy="312" r="4"/><circle cx="60" cy="318" r="3"/></g>
+          <!-- roots -->
+          <g id="gRoots" class="g" style="transform-origin:150px 266px;transform:scale(0)" stroke="#f3e1bb" stroke-width="3" fill="none" stroke-linecap="round">
+            <path d="M150 266 Q147 292 152 322"/><path d="M150 280 Q136 292 122 310"/><path d="M151 290 Q166 300 176 318"/><path d="M149 304 Q140 312 136 324"/>
+          </g>
+          <!-- stem -->
+          <path id="gStem" class="g" style="transform-origin:150px 260px;transform:scaleY(0)" d="M150 260 L150 72" stroke="#3a9d4c" stroke-width="7" stroke-linecap="round" fill="none"/>
+          <!-- first leaves (cotyledons) -->
+          <g id="gCoty" class="g" style="transform-origin:150px 206px;transform:scale(0)" fill="#7fd68a" stroke="#3a9d4c" stroke-width="2">
+            <use href="#leafB" transform="translate(150 206) rotate(-30)"/><use href="#leafB" transform="translate(150 206) rotate(210)"/>
+          </g>
+          <!-- leaves -->
+          <g id="gLeaves" class="g" style="transform-origin:150px 160px;transform:scale(0)" fill="#4dbb5f" stroke="#2f8f46" stroke-width="2">
+            <use href="#leafB" transform="translate(150 172) rotate(-20) scale(1.3)"/><use href="#leafB" transform="translate(150 150) rotate(200) scale(1.3)"/>
+          </g>
+          <g id="gLeaves2" class="g" style="transform-origin:150px 115px;transform:scale(0)" fill="#4dbb5f" stroke="#2f8f46" stroke-width="2">
+            <use href="#leafB" transform="translate(150 125) rotate(-30) scale(1.2)"/><use href="#leafB" transform="translate(150 104) rotate(210) scale(1.2)"/>
+          </g>
+          <!-- flower -->
+          <g id="gFlower" class="g" style="transform-origin:150px 66px;transform:scale(0)">
+            <g fill="#ff70a6"><circle cx="150" cy="48" r="11"/><circle cx="167" cy="60" r="11"/><circle cx="161" cy="80" r="11"/><circle cx="139" cy="80" r="11"/><circle cx="133" cy="60" r="11"/></g>
+            <circle cx="150" cy="66" r="10" fill="#ffd23f"/>
+          </g>
+          <text id="gBee" x="175" y="45" font-size="22" opacity="0" style="transition:opacity .5s;animation:buzz 3s ease-in-out infinite">🐝</text>
+          <!-- fruit -->
+          <g id="gFruit" class="g" style="transform-origin:150px 72px;transform:scale(0)">
+            <circle cx="150" cy="84" r="20" fill="#ef3b36"/>
+            <path d="M140 64 L150 70 L160 64 L155 72 L145 72 Z" fill="#2f8f46"/>
+            <ellipse cx="143" cy="78" rx="5" ry="3" fill="#ff8a86"/>
+            <g id="gFruitSeeds" opacity="0" style="transition:opacity .6s" fill="#f6e7a4" stroke="#b58b2a"><ellipse cx="144" cy="88" rx="3" ry="2"/><ellipse cx="156" cy="88" rx="3" ry="2"/><ellipse cx="150" cy="96" rx="3" ry="2"/><ellipse cx="150" cy="80" rx="3" ry="2"/></g>
+          </g>
+          <!-- new seeds falling -->
+          <g id="gNewSeeds" fill="#8b5a2b">
+            <ellipse class="ns" cx="100" cy="226" rx="7" ry="4.5" opacity="0" style="transition:transform 1.2s ease-in,opacity .4s;transform:translateY(-140px)"/>
+            <ellipse class="ns" cx="205" cy="226" rx="7" ry="4.5" opacity="0" style="transition:transform 1.4s ease-in,opacity .4s;transform:translateY(-140px)"/>
+            <ellipse class="ns" cx="240" cy="226" rx="7" ry="4.5" opacity="0" style="transition:transform 1.6s ease-in,opacity .4s;transform:translateY(-140px)"/>
+          </g>
+          <!-- seed -->
+          <g id="gSeed" class="g" style="transform-origin:150px 262px">
+            <ellipse cx="150" cy="262" rx="14" ry="9" fill="#8b5a2b"/>
+            <path id="gCrack" d="M141 260 Q150 254 159 260" stroke="#f3e1bb" stroke-width="2.5" fill="none" opacity="0" style="transition:opacity .5s"/>
+          </g>
+          <g id="drops"></g>
+          <text id="can" x="40" y="70" font-size="40" opacity="0" style="transition:opacity .3s">🚿</text>
+        </svg>
+      </div>
+      <div class="box">
+        <div class="steps" id="steps"></div>
+        <p class="stage-name" id="stageName"></p>
+        <p class="stage-txt" id="stageTxt"></p>
+        <div class="row">
+          <button class="btn off" id="backBtn">→ رجوع</button>
+          <button class="btn blue" id="growBtn">💧 اسقِ البذرة</button>
+        </div>
+        <div class="needs">
+          <b style="width:100%;text-align:center">ماذا تحتاج النبتة لتنمو؟</b>
+          <span>💧 الماء</span><span>☀️ الضوء</span><span>🌬️ الهواء</span><span>🟫 التربة</span><span>🌡️ حرارة معتدلة</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. الحماية -->
+  <section class="panel" id="himaya" role="tabpanel">
+    <h2>لعبة: أحمي النبتة أم أضرّها؟ 🛡️</h2>
+    <p class="intro">اقرأ التصرّف، ثمّ اُنقر على السلّة المناسبة: 💚 يحميها أو 💔 يضرّها.</p>
+    <div class="qbox">
+      <div class="qhead"><span id="sortCount">1 / 12</span><span id="sortScore">✔️ 0</span></div>
+      <div class="sort-card" id="sortCard"><span class="e" id="sortE"></span><span class="t" id="sortT"></span></div>
+      <div class="bins">
+        <button class="bin good" id="binGood"><h3>💚 يحمي النبتة</h3><div class="got" id="gotGood"></div></button>
+        <button class="bin bad" id="binBad"><h3>💔 يضرّ النبتة</h3><div class="got" id="gotBad"></div></button>
+      </div>
+      <p class="feedback" id="sortFb"></p>
+      <div class="row" id="sortAgain" hidden><button class="btn alt" id="sortRestart">🔁 نلعب من جديد</button></div>
+      <div class="box advice">
+        <h3 style="margin:0 0 6px">🌳 نصائح لحماية النباتات</h3>
+        <ul>
+          <li>أسقي النباتات بالقدر المناسب، دون إسراف في الماء.</li>
+          <li>أغرس شجرة أو نبتة في المدرسة أو في المنزل وأعتني بها.</li>
+          <li>لا أقطف الأزهار ولا أكسر الأغصان ولا أكتب على جذوع الأشجار.</li>
+          <li>لا أرمي الفضلات والبلاستيك في الحدائق والغابات.</li>
+          <li>لا أشعل النار في الغابة، فالحرائق تقضي على الأشجار والحيوانات.</li>
+          <li>أمشي في الممرّات ولا أدوس على العشب والنباتات الصغيرة.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. الاختبار -->
+  <section class="panel" id="ikhtibar" role="tabpanel">
+    <h2>اختبار صغير ⭐</h2>
+    <p class="intro">أجب عن الأسئلة واجمع النجوم!</p>
+    <div class="box qbox" id="quiz"></div>
+  </section>
+</main>
+
+<footer>
+  <p>🌱 ★ ★ ★ 🌱</p>
+  <p><b>إعداد الأستاذة: منية الدريدي (Monia DRIDI)</b></p>
+  <p>المدرسة الابتدائية 4 مكرّر التضامن – أريانة – تونس</p>
+</footer>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const SVGNS = "http://www.w3.org/2000/svg";
+
+/* ---------- صوت خفيف ---------- */
+let actx = null;
+function beep(good) {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = good ? [523, 659, 784] : [300, 220];
+    notes.forEach((f, k) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = good ? "triangle" : "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, actx.currentTime + k * 0.1);
+      g.gain.exponentialRampToValueAtTime(0.15, actx.currentTime + k * 0.1 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + k * 0.1 + 0.2);
+      o.connect(g).connect(actx.destination); o.start(actx.currentTime + k * 0.1); o.stop(actx.currentTime + k * 0.1 + 0.22);
+    });
+  } catch (e) {}
+}
+function confetti(n = 24) {
+  const em = ["🌸", "🍃", "⭐", "🌼", "🌱"];
+  for (let k = 0; k < n; k++) {
+    const s = document.createElement("span");
+    s.className = "confetti"; s.textContent = em[k % em.length];
+    s.style.left = Math.random() * 100 + "vw"; s.style.animationDelay = Math.random() * 0.6 + "s";
+    document.body.appendChild(s); setTimeout(() => s.remove(), 3200);
+  }
+}
+
+/* ---------- التبويبات ---------- */
+const tabs = document.querySelectorAll(".tab");
+tabs.forEach(t => t.addEventListener("click", () => {
+  tabs.forEach(x => x.setAttribute("aria-selected", x === t));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("on", p.id === t.dataset.p));
+  history.replaceState(null, "", "#" + t.dataset.p);
+}));
+const startTab = location.hash.slice(1);
+const st = document.querySelector(`.tab[data-p="${startTab}"]`);
+if (st) st.click();
+
+/* ---------- 1. الفوائد ---------- */
+const BEN = [
+  ["🫁", "الأكسجين", "تعطينا الأكسجين الذي نتنفّسه لنعيش.", "#2fae5b"],
+  ["🍎", "الغذاء", "تعطينا الخضر والغلال والحبوب: القمح للخبز والزيتون للزيت.", "#ef6c3a"],
+  ["🌳", "الظلّ والانتعاش", "الأشجار تعطينا الظلّ وتلطّف الحرارة في الصيف.", "#3a86ff"],
+  ["🐦", "بيت للحيوانات", "العصافير تبني أعشاشها فيها، والحشرات تعيش بينها.", "#8f5cff"],
+  ["🌿", "الدواء", "النعناع والزعتر والبابونج نستعملها للعلاج.", "#18a999"],
+  ["🪵", "الخشب والقطن", "نصنع من الخشب الأثاث، ومن القطن الملابس.", "#b07a3c"],
+  ["⛰️", "تحمي التربة", "الجذور تمسك التربة فلا يجرفها المطر والريح.", "#7a6a55"],
+  ["🌸", "الجمال", "الأزهار والحدائق تجعل مكاننا جميلًا ومريحًا.", "#ff70a6"]
+];
+const opened = new Set();
+BEN.forEach(([e, t, d, c], k) => {
+  const b = document.createElement("button");
+  b.className = "flip"; b.setAttribute("aria-label", t);
+  const inner = document.createElement("div"); inner.className = "in";
+  const f = document.createElement("div"); f.className = "f";
+  const fe = document.createElement("span"); fe.className = "e"; fe.textContent = e; fe.style.animationDelay = (-k * 0.5) + "s";
+  const fb = document.createElement("b"); fb.textContent = t;
+  const fs = document.createElement("small"); fs.textContent = "اُنقر لتعرف 👆";
+  f.append(fe, fb, fs);
+  const bk = document.createElement("div"); bk.className = "b"; bk.style.background = c; bk.textContent = e + " " + d;
+  inner.append(f, bk); b.append(inner);
+  b.addEventListener("click", () => {
+    b.classList.toggle("open");
+    if (!opened.has(k)) {
+      opened.add(k); beep(true);
+      $("found").textContent = opened.size === BEN.length ? "🎉 أحسنت! اكتشفت كلّ فوائد النباتات الـ 8" : `اكتشفت ${opened.size} من 8 فوائد`;
+      if (opened.size === BEN.length) confetti();
+    }
+  });
+  $("cards").append(b);
+});
+
+/* ---------- 2. الهواء ---------- */
+let sunOn = false, watered = false, co2 = 0, o2 = 0;
+const parts = $("particles");
+const leafPts = [[240, 205], [160, 190], [243, 158], [158, 140], [235, 105], [165, 95], [200, 75]];
+function updateAir() {
+  $("sky").setAttribute("fill", sunOn ? "#bfe6ff" : "#253461");
+  $("sunG").style.opacity = sunOn ? 1 : 0;
+  $("moon").style.opacity = sunOn ? 0 : 1;
+  $("stars").style.opacity = sunOn ? 0 : 1;
+  $("soilWater").style.opacity = watered ? 1 : 0;
+  $("leavesAir").style.filter = watered ? "none" : "saturate(.45) brightness(.95)";
+  $("sunBtn").textContent = sunOn ? "☀️ الشمس: مُشرقة" : "☀️ الشمس: مُطفأة";
+  let msg;
+  if (sunOn && watered) msg = "✨ النبتة تعمل! تأخذ ثاني أكسيد الكربون وتُطلق الأكسجين.";
+  else if (!sunOn && !watered) msg = "🌙 الليل… لا ضوء، والنبتة عطشى. شغّل الشمس واسقِ النبتة!";
+  else if (!sunOn) msg = "🌙 بدون ضوء الشمس لا تستطيع النبتة صنع غذائها. شغّل الشمس!";
+  else msg = "🥵 النبتة عطشى! بدون ماء لا تعمل. اسقِها 💧";
+  $("airStatus").textContent = msg;
+}
+$("sunBtn").addEventListener("click", () => { sunOn = !sunOn; updateAir(); beep(sunOn); });
+$("waterBtn").addEventListener("click", () => {
+  watered = true; updateAir(); beep(true);
+  for (let k = 0; k < 8; k++) setTimeout(() => {
+    const c = document.createElementNS(SVGNS, "circle");
+    c.setAttribute("r", "4"); c.setAttribute("fill", "#4aa3ff");
+    flyTo(c, 170 + Math.random() * 60, 150, 170 + Math.random() * 60, 250, 700, () => c.remove());
+  }, k * 90);
+  clearTimeout(window._dry); window._dry = setTimeout(() => { watered = false; updateAir(); }, 25000);
+});
+function label(txt, color, bg) {
+  const g = document.createElementNS(SVGNS, "g");
+  const c = document.createElementNS(SVGNS, "circle"); c.setAttribute("r", "16"); c.setAttribute("fill", bg); c.setAttribute("stroke", color); c.setAttribute("stroke-width", "2");
+  const t = document.createElementNS(SVGNS, "text"); t.textContent = txt; t.setAttribute("text-anchor", "middle"); t.setAttribute("y", "4"); t.setAttribute("font-size", "12"); t.setAttribute("font-weight", "700"); t.setAttribute("fill", color); t.setAttribute("direction", "ltr");
+  g.append(c, t); return g;
+}
+function flyTo(el, x0, y0, x1, y1, ms, done) {
+  parts.appendChild(el);
+  const t0 = performance.now(), wob = Math.random() * 20 - 10;
+  (function step(now) {
+    const p = Math.min(1, (now - t0) / ms), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+    const x = x0 + (x1 - x0) * e, y = y0 + (y1 - y0) * e + Math.sin(p * Math.PI * 2) * wob;
+    if (el.tagName === "circle") { el.setAttribute("cx", x); el.setAttribute("cy", y); }
+    else el.setAttribute("transform", `translate(${x} ${y})`);
+    if (p < 1) requestAnimationFrame(step); else done && done();
+  })(t0);
+}
+function airTick() {
+  if (!$("hawa").classList.contains("on")) return;
+  // الدخان يخرج دائمًا من السيارة
+  const co = label("CO₂", "#555", "#d9dde3");
+  if (sunOn && watered) {
+    const [lx, ly] = leafPts[Math.floor(Math.random() * leafPts.length)];
+    flyTo(co, 60, 205, lx, ly, 1800, () => {
+      co.remove(); co2++; $("co2n").textContent = co2;
+      const ox = label("O₂", "#1f7ae0", "#d6ecff");
+      flyTo(ox, lx, ly, 360 + Math.random() * 20, 190 + Math.random() * 20, 1800, () => { ox.remove(); o2++; $("o2n").textContent = o2; });
+    });
+  } else {
+    flyTo(co, 60, 205, 90 + Math.random() * 60, 40 + Math.random() * 60, 2600, () => co.remove());
+  }
+}
+setInterval(airTick, 900);
+updateAir();
+
+/* ---------- 3. النموّ ---------- */
+const STAGES = [
+  ["🌰", "البذرة", "هذه بذرة صغيرة في التربة. داخلها نبتة صغيرة نائمة ومخزون من الغذاء. اسقِها لتستيقظ! 💧"],
+  ["💦", "الإنبات", "شربت البذرة الماء فانتفخت وتشقّقت قشرتها. بدأ الإنبات!"],
+  ["🫚", "الجذر", "خرج الجذر أوّلًا ونزل إلى الأسفل، ليثبّت النبتة ويمتصّ الماء والأملاح من التربة."],
+  ["🌱", "الساق والورقتان الأوليان", "صعدت الساق نحو الضوء، وظهرت الورقتان الأوليان."],
+  ["🌿", "الأوراق", "طالت الساق وظهرت أوراق خضراء كثيرة. الأوراق تصنع غذاء النبتة بضوء الشمس."],
+  ["🌸", "الزهرة", "تفتّحت الزهرة! النحلة تزورها وتنقل حبوب الطلع من زهرة إلى أخرى."],
+  ["🍅", "الثمرة", "ذبلت الزهرة وتحوّلت إلى ثمرة."],
+  ["🔁", "بذور جديدة", "داخل الثمرة بذور جديدة! نزرعها في التربة فتبدأ الحكاية من جديد."]
+];
+let stage = 0;
+STAGES.forEach(([e, n], k) => {
+  const d = document.createElement("button"); d.className = "dot"; d.textContent = e;
+  d.setAttribute("aria-label", n); d.title = n;
+  d.addEventListener("click", () => { stage = k; drawStage(); });
+  $("steps").append(d);
+});
+function sc(id, s) { $(id).style.transform = typeof s === "string" ? s : `scale(${s})`; }
+function drawStage() {
+  const s = stage;
+  sc("gSeed", s === 0 ? 1 : s < 4 ? 1.25 : 0);
+  $("gCrack").style.opacity = s >= 1 && s < 4 ? 1 : 0;
+  sc("gRoots", s >= 2 ? (s >= 4 ? 1 : .6) : 0);
+  sc("gStem", `scaleY(${s < 3 ? 0 : s === 3 ? .3 : s === 4 ? .62 : 1})`);
+  sc("gCoty", s >= 3 ? 1 : 0);
+  sc("gLeaves", s >= 4 ? 1 : 0);
+  sc("gLeaves2", s >= 5 ? 1 : 0);
+  sc("gFlower", s === 5 ? 1 : 0);
+  $("gBee").style.opacity = s === 5 ? 1 : 0;
+  sc("gFruit", s >= 6 ? 1 : 0);
+  $("gFruitSeeds").style.opacity = s === 7 ? 1 : 0;
+  document.querySelectorAll(".ns").forEach(n => {
+    n.style.opacity = s === 7 ? 1 : 0;
+    n.style.transform = s === 7 ? "translateY(0)" : "translateY(-140px)";
+  });
+  document.querySelectorAll(".dot").forEach((d, k) => { d.classList.toggle("now", k === s); d.classList.toggle("done", k < s); });
+  $("stageName").textContent = `${s + 1}. ${STAGES[s][1]} ${STAGES[s][0]}`;
+  $("stageTxt").textContent = STAGES[s][2];
+  $("growBtn").textContent = s === 7 ? "🌰 نزرع من جديد" : (s === 0 ? "💧 اسقِ البذرة" : "💧 اسقِ النبتة");
+  $("backBtn").disabled = s === 0;
+}
+function rain() {
+  $("can").style.opacity = 1;
+  for (let k = 0; k < 10; k++) setTimeout(() => {
+    const c = document.createElementNS(SVGNS, "circle");
+    c.setAttribute("r", "3.5"); c.setAttribute("fill", "#4aa3ff");
+    const x = 95 + Math.random() * 90; $("drops").appendChild(c);
+    const t0 = performance.now();
+    (function f(now) {
+      const p = Math.min(1, (now - t0) / 650);
+      c.setAttribute("cx", x); c.setAttribute("cy", 75 + p * 160);
+      if (p < 1) requestAnimationFrame(f); else c.remove();
+    })(t0);
+  }, k * 70);
+  setTimeout(() => $("can").style.opacity = 0, 1000);
+}
+$("growBtn").addEventListener("click", () => {
+  if (stage === 7) { stage = 0; drawStage(); beep(true); return; }
+  rain(); beep(true);
+  setTimeout(() => { stage++; drawStage(); if (stage === 7) confetti(16); }, 550);
+});
+$("backBtn").addEventListener("click", () => { if (stage > 0) { stage--; drawStage(); } });
+drawStage();
+
+/* ---------- 4. لعبة الحماية ---------- */
+const ACTS = [
+  ["🚿", "أسقي النبتة بانتظام", true],
+  ["✏️", "أكتب اسمي على جذع الشجرة", false],
+  ["🌳", "أغرس شجرة في ساحة المدرسة", true],
+  ["🔥", "أشعل النار في الغابة", false],
+  ["🗑️", "أرمي الفضلات في سلّة المهملات", true],
+  ["💐", "أقطف كلّ الأزهار من الحديقة", false],
+  ["☀️", "أضع النبتة في مكان فيه ضوء", true],
+  ["🥤", "أرمي قوارير البلاستيك في الحديقة", false],
+  ["🚶", "أمشي في الممرّ ولا أدوس العشب", true],
+  ["🪓", "أقطع الأشجار ولا أغرس غيرها", false],
+  ["🐛", "أُبعد الحشرات الضارّة عن النبتة", true],
+  ["🦶", "أدوس على النباتات الصغيرة", false]
+];
+const WHY = {
+  true: "صحيح! 💚 هذا التصرّف يحمي النبتة.",
+  false: "صحيح! 💔 هذا التصرّف يضرّ النبتة، لا نفعله."
+};
+let order = [], si = 0, sok = 0, locked = false;
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function sortStart() {
+  order = shuffle(ACTS.map((_, k) => k)); si = 0; sok = 0; locked = false;
+  $("gotGood").textContent = ""; $("gotBad").textContent = ""; $("sortFb").textContent = ""; $("sortAgain").hidden = true;
+  showAct();
+}
+function showAct() {
+  const a = ACTS[order[si]];
+  $("sortE").textContent = a[0]; $("sortT").textContent = a[1];
+  $("sortCount").textContent = `${si + 1} / ${ACTS.length}`; $("sortScore").textContent = `✔️ ${sok}`;
+  $("sortCard").style.animation = "none"; void $("sortCard").offsetWidth; $("sortCard").style.animation = "pop .35s both";
+}
+function sortPick(good) {
+  if (locked || si >= ACTS.length) return;
+  const a = ACTS[order[si]];
+  if (a[2] === good) {
+    locked = true; sok++; beep(true);
+    $("sortFb").className = "feedback ok"; $("sortFb").textContent = WHY[a[2]];
+    const s = document.createElement("span"); s.textContent = a[0]; s.title = a[1];
+    $(good ? "gotGood" : "gotBad").append(s);
+    setTimeout(() => {
+      si++; locked = false;
+      if (si >= ACTS.length) {
+        $("sortCount").textContent = `${ACTS.length} / ${ACTS.length}`; $("sortScore").textContent = `✔️ ${sok}`;
+        $("sortE").textContent = "🏆"; $("sortT").textContent = "أحسنت! أنت صديق النباتات 🌳";
+        $("sortFb").textContent = ""; $("sortAgain").hidden = false; confetti();
+      } else { $("sortFb").textContent = ""; showAct(); }
+    }, 1100);
+  } else {
+    beep(false);
+    $("sortFb").className = "feedback no";
+    $("sortFb").textContent = "حاول مرّة أخرى 🤔 فكّر: هل هذا ينفع النبتة أم يؤذيها؟";
+    const c = $("sortCard"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake");
+  }
+}
+$("binGood").addEventListener("click", () => sortPick(true));
+$("binBad").addEventListener("click", () => sortPick(false));
+$("sortRestart").addEventListener("click", sortStart);
+sortStart();
+
+/* ---------- 5. الاختبار ---------- */
+const QUIZ = [
+  ["ماذا تأخذ النبتة من الهواء لتصنع غذاءها؟", ["ثاني أكسيد الكربون 💨", "الأكسجين 🫧", "الدخان الأسود"], 0],
+  ["ماذا تُطلق النبتة في الهواء ونتنفّسه نحن؟", ["الغبار", "الأكسجين 🫧", "ثاني أكسيد الكربون"], 1],
+  ["ماذا تحتاج النبتة لتصنع غذاءها؟", ["الظلام فقط 🌑", "الحلوى 🍬", "الماء والهواء وضوء الشمس ☀️"], 2],
+  ["أيّ جزء من النبتة يمتصّ الماء من التربة؟", ["الجذر", "الزهرة", "الثمرة"], 0],
+  ["عند الإنبات، ماذا يخرج أوّلًا من البذرة؟", ["الزهرة", "الجذر", "الثمرة"], 1],
+  ["أين نجد البذور الجديدة؟", ["في الجذر", "في الساق", "داخل الثمرة"], 2],
+  ["ما الترتيب الصحيح لنموّ النبتة؟", ["زهرة ← بذرة ← جذر ← ثمرة", "بذرة ← جذر ← ساق وأوراق ← زهرة ← ثمرة", "ثمرة ← ساق ← بذرة ← زهرة"], 1],
+  ["أيّ تصرّف يحمي النباتات؟", ["أغرس شجرة وأسقيها 🌳", "أكتب على جذع الشجرة", "أقطف كلّ الأزهار"], 0],
+  ["لماذا نغرس الأشجار في المدن؟", ["لأنّها تصدر ضجيجًا", "لتنظّف الهواء وتعطينا الظلّ", "لتلوّث الهواء"], 1],
+  ["أيّ فائدة تعطينا إيّاها النباتات؟", ["البلاستيك", "الغذاء والدواء والخشب", "البنزين للسيّارات"], 1]
+];
+let qi = 0, qscore = 0, qTry = 0;
+const quiz = $("quiz");
+function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+function showQ() {
+  quiz.textContent = "";
+  const [q, opts, ok] = QUIZ[qi];
+  qTry = 0;
+  const head = el("div", "qhead"); head.append(el("span", null, `السؤال ${qi + 1} من ${QUIZ.length}`), el("span", null, `⭐ ${qscore}`));
+  const bar = el("div", "bar"); const bi = el("i"); bi.style.width = (qi / QUIZ.length * 100) + "%"; bar.append(bi);
+  const fb = el("p", "feedback");
+  const box = el("div", "opts");
+  opts.forEach((o, k) => {
+    const b = el("button", "opt", o);
+    b.addEventListener("click", () => {
+      if (b.disabled) return;
+      if (k === ok) {
+        if (qTry === 0) qscore++;
+        b.classList.add("right"); box.querySelectorAll(".opt").forEach(x => x.disabled = true);
+        fb.className = "feedback ok"; fb.textContent = qTry === 0 ? "أحسنت! ⭐ +1" : "صحيح! 👍"; beep(true);
+        setTimeout(() => { qi++; qi < QUIZ.length ? showQ() : showEnd(); }, 1200);
+      } else {
+        qTry++; b.classList.add("wrong"); b.disabled = true; beep(false);
+        fb.className = "feedback no"; fb.textContent = "ليس هذا… حاول مرّة أخرى 🌱";
+      }
+    });
+    box.append(b);
+  });
+  quiz.append(head, bar, el("p", "q", q), box, fb);
+}
+function showEnd() {
+  quiz.textContent = "";
+  const n = qscore >= 9 ? 3 : qscore >= 6 ? 2 : qscore >= 3 ? 1 : 0;
+  const stars = el("div", "big-stars");
+  for (let k = 0; k < 3; k++) { const s = el("span", k < n ? "" : "dim", "⭐"); s.style.animationDelay = k * 0.25 + "s"; stars.append(s); }
+  const msg = n === 3 ? "ممتاز! أنت بطل النباتات 🏆🌳" : n === 2 ? "أحسنت! 👏 راجع قليلًا وستصبح بطلًا" : n === 1 ? "بداية جيّدة! 🌱 راجع الدرس وأعد المحاولة" : "لا بأس! 🌰 راجع الدرس ثمّ حاول من جديد";
+  const again = el("button", "btn alt", "🔁 أعد الاختبار");
+  again.addEventListener("click", () => { qi = 0; qscore = 0; showQ(); });
+  const row = el("div", "row"); row.append(again);
+  quiz.append(stars, el("p", "q", `أجبت جيّدًا من أوّل مرّة على ${qscore} من ${QUIZ.length} أسئلة`), el("p", "stage-txt", msg), row);
+  if (n >= 2) confetti();
+}
+showQ();
+</script>
+</body>
+</html>
