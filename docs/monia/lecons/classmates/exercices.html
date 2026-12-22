@@ -8,10 +8,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="interactif.css">
+<style>
+.ex h2{direction:ltr}.ex h2 .en{font-family:"Baloo Bhaijaan 2","Segoe UI",Tajawal,sans-serif}
+.ex h2 .res{margin-inline-start:auto}
+p.ask{text-align:left;color:var(--ink);font-size:20px;font-weight:700;margin:6px 0 0}
+.help{margin:0 0 14px;color:var(--soft);font-size:16px}
+</style>
 </head>
 <body>
 <header>
-  <h1>زملائي في القسم – <bdi class="en" lang="en">My Classmates</bdi></h1>
+  <h1><bdi class="en" lang="en">My Classmates – Exercises</bdi></h1>
+  <p class="en" lang="en">Read the questions and answer. Listen with 🔊</p>
   <p>أجيب فيظهر التصحيح فورًا. الجواب الصحيح من أوّل محاولة = نقطة ⭐</p>
   <p>اللغة الإنجليزية · السنة الرابعة ابتدائي</p>
   <span class="tch">إعداد الأستاذة: منية الدريدي (<bdi>Dridi Monia</bdi>)</span>
@@ -25,14 +32,15 @@
 <footer>إعداد الأستاذة: منية الدريدي (<bdi>Dridi Monia</bdi>) · اللغة الإنجليزية · السنة الرابعة ابتدائي</footer>
 <script src="interactif.js"></script>
 <script>
+/* [consigne, question, aide en arabe] */
 const TITLES = [
-  ["أختار الصورة المناسبة 🖼️", "أقرأ الكلمة وأستمع إليها 🔊، ثمّ أضغط على صورتها."],
-  ["أربط الصورة بالكلمة 🔗", "أضغط على صورة، ثمّ على الكلمة التي تناسبها."],
-  ["أكمل الحرف الناقص 🔤", "أنظر إلى الصورة وأختار الحرف الناقص."],
-  ["‏He أم She؟ 👦👧", "أستعمل He للولد و She للبنت."],
-  ["أختار الجملة الصحيحة ✅", "أنظر إلى الصورة أو أقرأ السؤال، ثمّ أختار الجملة المناسبة."],
-  ["أكمل الجملة بالكلمة المناسبة 🧩", "أضغط على كلمة ثمّ على الفراغ (أو أسحبها إليه)."],
-  ["أرتّب الكلمات لأكوّن جملة 🧱", "أضغط على الكلمات بالترتيب. للتراجع، أضغط على الكلمة في السطر."],
+  ["Choose the correct picture.", "Read and listen to the word. Which picture is it?", "أختار الصورة المناسبة للكلمة.", "🖼️"],
+  ["Match the picture with the word.", "Click on a picture, then click on its word.", "أربط الصورة بالكلمة.", "🔗"],
+  ["Complete the word.", "Look at the picture. Which letter is missing?", "أكمل الكلمة بالحرف الناقص.", "🔤"],
+  ["Choose He or She.", "Look at the picture. Is it a boy or a girl?", "أستعمل He للولد و She للبنت.", "👦👧"],
+  ["Choose the correct answer.", "Read the question and look at the picture. What is the answer?", "أقرأ السؤال وأختار الجواب المناسب.", "✅"],
+  ["Complete the sentence.", "Click on a word, then click on the blank. Which word is missing?", "أكمل الجملة بالكلمة المناسبة.", "🧩"],
+  ["Put the words in order.", "Click on the words. Can you make a sentence?", "أرتّب الكلمات لأكوّن جملة. للتراجع، أضغط على الكلمة في السطر.", "🧱"],
 ];
 const L1 = [["book", ["bag", "ruler"]], ["girl", ["boy", "desk"]], ["pencil", ["ruler", "eraser"]], ["teacher", ["book", "boy"]], ["bag", ["desk", "book"]], ["eraser", ["pencil", "ruler"]]];
 const L2 = ["boy", "girl", "teacher", "desk", "book", "ruler"];
@@ -40,10 +48,10 @@ const L3 = [["bag", 1, "aou"], ["desk", 1, "eia"], ["pencil", 0, "pbt"], ["ruler
 const L4 = [["Sami", "boy", "He"], ["Sara", "girl", "She"], ["Mariem", "girl", "She"], ["Adam", "boy", "He"]];
 const L5 = [
   { q: "What's your name?", o: ["My name is Sami.", "I have a bag.", "She is a girl."] },
-  { p: "pencil", o: ["I have a pencil.", "I have a ruler.", "I have a book."] },
-  { p: "girl", o: ["She is a girl.", "He is a boy.", "I have a bag."] },
-  { p: "friend", o: ["This is my friend.", "This is my desk.", "This is my ruler."] },
-  { p: "eraser", o: ["I have an eraser.", "I have a pencil.", "I have a bag."] },
+  { q: "What do you have?", p: "pencil", o: ["I have a pencil.", "I have a ruler.", "I have a book."] },
+  { q: "Who is she?", p: "girl", o: ["She is a girl.", "He is a boy.", "I have a bag."] },
+  { q: "Who is this?", p: "friend", o: ["This is my friend.", "This is my desk.", "This is my ruler."] },
+  { q: "What do you have?", p: "eraser", o: ["I have an eraser.", "I have a pencil.", "I have a bag."] },
 ];
 const L6 = [
   ["My", "name", "is Sami.", "name", "اسم"],
@@ -56,13 +64,13 @@ const L6 = [
 const L7 = [["What's your name?", "ما اسمك؟"], ["My name is Sara.", "اسمي سارة."], ["This is my friend.", "هذا صديقي."], ["He is a boy.", "هو ولد."], ["I have a pencil.", "عندي قلم رصاص."]];
 
 /* ---------- score : 1 point si juste du premier coup ---------- */
-const PRAISE = ["أحسنت! Well done!", "ممتاز! Great!", "رائع! Good job!"];
+const PRAISE = ["Well done! أحسنت!", "Great! ممتاز!", "Good job! رائع!"];
 const EX = [];
 function section(i, max, build) {
   const s = el("section", "ex"); s.id = "e" + (i + 1);
-  const h = el("h2"); h.append(el("span", "n", i + 1), el("span", null, TITLES[i][0]), el("bdi", "res"));
-  const body = el("div"), fb = el("div", "fb"), again = el("button", "again", "أعيد التمرين ↺"); fb.setAttribute("role", "status");
-  s.append(h, el("p", "ask", TITLES[i][1]), body, fb, again); $("#main").append(s);
+  const h = el("h2"); h.append(el("span", "n", i + 1), en(TITLES[i][0]), el("span", null, TITLES[i][3]), sayBtn(`${TITLES[i][0]} ${TITLES[i][1]}`), el("bdi", "res"));
+  const body = el("div"), fb = el("div", "fb"), again = el("button", "again", "Try again ↺"); fb.setAttribute("role", "status");
+  s.append(h, en(TITLES[i][1], "p", "ask"), el("p", "help", TITLES[i][2]), body, fb, again); $("#main").append(s);
   const x = { max, got: 0, solved: 0, s, fb };
   x.start = () => { x.got = x.solved = 0; body.innerHTML = ""; fb.textContent = ""; fb.className = "fb"; build(body, x); refresh(x); };
   x.right = first => {
@@ -137,7 +145,7 @@ section(3, L4.length, (b, x) => { const g = grid(b); shuffle(L4).forEach(([n, w,
 }); });
 
 section(4, L5.length, (b, x) => { const g = grid(b); L5.forEach(it =>
-  choice(g, x, [it.p ? pic(it.p) : qt(sayBtn(it.q), en(it.q))], it.o, it.o[0], () => speak(it.o[0]))); });
+  choice(g, x, [...(it.p ? [pic(it.p)] : []), qt(sayBtn(it.q), en(it.q))], it.o, it.o[0], () => speak(it.o[0]))); });
 
 section(5, L6.length, (b, x) => {
   const bank = el("div", "bank"); b.append(bank); let sel = null;
