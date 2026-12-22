@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>زملائي في القسم (My Classmates) – السنة الرابعة – الأستاذة منية الدريدي</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎒</text></svg>">
+<link rel="stylesheet" href="../../style.css">
+<style>
+.lhero{background:linear-gradient(180deg,#e6e0ff,var(--sky2));padding:34px 0 24px;position:relative;overflow:hidden}
+.crumbs{font-weight:700;color:var(--soft)}
+.crumbs a{text-decoration:none;color:var(--violet)}
+.lhero h1{font-size:clamp(40px,7vw,72px);margin:6px 0 4px;line-height:1.1}
+.lhero h1 .x{display:inline-block;animation:wobble 2.5s ease-in-out infinite}
+.lhero p{margin:0;font-size:20px}
+.tags{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.tags span{color:#fff;font-weight:800;padding:2px 14px;border-radius:999px;font-size:16px}
+.nums{position:absolute;inset:0;pointer-events:none}
+.nums span{position:absolute;font-weight:800;font-size:40px;opacity:.45;animation:float 5s ease-in-out infinite}
+.tabs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:24px 0}
+.tab{border:0;cursor:pointer;font-weight:800;font-size:21px;padding:12px 26px;border-radius:999px;background:#fff;color:var(--ink);box-shadow:0 6px 0 #d4e6f3;transition:transform .15s}
+.tab:hover{transform:translateY(-3px)}
+.tab[aria-selected=true]{background:var(--coral);color:#fff;box-shadow:0 6px 0 #c94848}
+.panel{display:none;padding-bottom:60px}
+.panel.on{display:block;animation:pop .4s both}
+.viewer{background:#fff;border-radius:var(--r);padding:16px;box-shadow:0 10px 30px rgba(43,35,80,.08)}
+.viewer img{width:100%;border-radius:14px;aspect-ratio:16/9;object-fit:contain;background:#f3f1ff}
+.ctrl{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:14px}
+.round{width:58px;height:58px;border-radius:50%;border:0;background:var(--violet);color:#fff;font-size:28px;cursor:pointer;box-shadow:0 5px 0 #5537d6}
+.round:disabled{opacity:.35;cursor:default}
+.count{font-weight:800;font-size:22px;min-width:90px;text-align:center}
+.dl{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.frame{width:100%;height:min(1200px,85vh);border:0;border-radius:var(--r);background:#fff;box-shadow:0 10px 30px rgba(43,35,80,.08)}
+.full{text-align:center;margin:0 0 14px}
+.full a{font-weight:800;color:var(--violet)}
+.exh{text-align:center;font-size:28px;margin:10px 0 12px}
+#ex .exh:nth-of-type(2){margin-top:34px}
+.voc{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px}
+.voc button{border:0;cursor:pointer;background:#fff;color:var(--ink);border-radius:var(--r);padding:14px 10px;box-shadow:0 6px 0 #d4e6f3;font:inherit;transition:transform .15s}
+.voc button:hover{transform:translateY(-3px)}
+.voc button.say{outline:4px solid var(--violet)}
+.voc img{width:120px;height:120px}
+.voc b{display:block;font-size:26px;color:#1d4ed8}
+.voc .pr{display:block;color:#b83b0b;font-size:17px}
+.voc .ar{display:block;font-weight:800}
+.hint{text-align:center;margin:0 0 14px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="logo" href="../../"><span class="bubble">م</span> قسم الأستاذة منية</a>
+    <nav class="menu" aria-label="القائمة">
+      <a href="../../#about">من أنا؟</a>
+      <a href="../../#subjects">المواد</a>
+      <a href="../../#lessons">الدروس</a>
+    </nav>
+  </div>
+</header>
+
+<div class="lhero">
+  <div class="nums" aria-hidden="true">
+    <span style="top:15%;left:8%" dir="ltr">Hi!</span>
+    <span style="top:60%;left:22%;animation-delay:-2s">👦</span>
+    <span style="top:72%;left:42%;animation-delay:-1s">👧</span>
+    <span style="top:70%;left:5%;animation-delay:-3s">✏️</span>
+  </div>
+  <div class="wrap" style="position:relative">
+    <div class="crumbs"><a href="../../">الرئيسية</a> › <a href="../../#lessons">الإنجليزية</a> › السنة الرابعة</div>
+    <h1>زملائي <span dir="ltr" lang="en">My Classmates</span> <span class="x">🎒</span></h1>
+    <p>أتعلّم أسماء زملائي وأدواتي بالإنجليزية، أسأل زميلي عن اسمه، وأقدّم صديقي. أستمع، أكرّر، وألعب!</p>
+    <div class="tags"><span style="background:#7c5cff">🇬🇧 الإنجليزية</span><span style="background:#3a86ff">السنة الرابعة</span></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-p="cours">📘 الدرس</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="sim">🎮 المحاكي</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="ex">✏️ التمارين</button>
+  </div>
+
+  <section class="panel on" id="cours" role="tabpanel">
+    <div class="viewer">
+      <img id="slide" src="diapos/d-01.jpg" alt="الشريحة 1 من الدرس">
+      <div class="ctrl">
+        <button class="round" id="next" aria-label="الشريحة السابقة">→</button>
+        <span class="count" id="count">1 / 21</span>
+        <button class="round" id="prev" aria-label="الشريحة التالية">←</button>
+      </div>
+    </div>
+    <div class="dl">
+      <a class="btn" href="cours-classmates.pptx" download>⬇️ تحميل الدرس (PowerPoint)</a>
+      <a class="btn alt" href="cours-classmates.pdf" target="_blank" rel="noopener">📄 الدرس بصيغة PDF</a>
+    </div>
+    <h2 class="exh" style="margin-top:34px">🔊 الكلمات الجديدة</h2>
+    <p class="hint">اضغط على الصورة، استمع إلى الكلمة، ثم أعِدها بصوت عالٍ.</p>
+    <div class="voc" id="voc"></div>
+  </section>
+
+  <section class="panel" id="sim" role="tabpanel">
+    <p class="full"><a href="simulateur.html" target="_blank" rel="noopener">فتح المحاكي في صفحة كاملة ↗</a></p>
+    <iframe class="frame" data-src="simulateur.html" title="محاكي: زملائي My Classmates"></iframe>
+  </section>
+
+  <section class="panel" id="ex" role="tabpanel">
+    <h2 class="exh">🎯 تمارين تفاعلية</h2>
+    <p class="full"><a href="exercices.html" target="_blank" rel="noopener">فتح التمارين التفاعلية في صفحة كاملة ↗</a></p>
+    <iframe class="frame" data-src="exercices.html" title="تمارين تفاعلية: زملائي My Classmates"></iframe>
+    <h2 class="exh">📝 تمارين تطبيقية للطباعة</h2>
+    <div class="dl" style="margin:0 0 16px"><a class="btn" href="exercices-eleve.pdf" target="_blank" rel="noopener">📄 ورقة التلميذ (PDF)</a><a class="btn alt" href="exercices-corrige.pdf" target="_blank" rel="noopener">✅ الإصلاح (PDF)</a></div>
+  </section>
+</main>
+
+<footer>
+  <p>إعداد الأستاذة: منية الدريدي (Dridi Monia)</p>
+  <p class="stars">★ ★ ★</p>
+  <p><b>قسم الأستاذة منية الدريدي</b></p>
+  <p>المدرسة الابتدائية 4 مكرّر التضامن – أريانة – تونس</p>
+</footer>
+
+<script>
+const N = 21; let i = 1;
+const img = document.getElementById("slide"), count = document.getElementById("count");
+const prev = document.getElementById("prev"), next = document.getElementById("next");
+for (let k = 2; k <= N; k++) { const p = new Image(); p.src = `diapos/d-${String(k).padStart(2,"0")}.jpg`; }
+function show() {
+  img.src = `diapos/d-${String(i).padStart(2,"0")}.jpg`; img.alt = `الشريحة ${i} من الدرس`;
+  count.textContent = `${i} / ${N}`; prev.disabled = i === N; next.disabled = i === 1;
+}
+// في الاتجاه من اليمين إلى اليسار: السهم → يرجع، والسهم ← يتقدّم
+prev.addEventListener("click", () => { if (i < N) { i++; show(); } });
+next.addEventListener("click", () => { if (i > 1) { i--; show(); } });
+document.addEventListener("keydown", e => {
+  if (!document.getElementById("cours").classList.contains("on")) return;
+  if (e.key === "ArrowLeft" && i < N) { i++; show(); }
+  if (e.key === "ArrowRight" && i > 1) { i--; show(); }
+});
+show();
+
+const VOC = [["classmate", "كْلاسْمِيتْ", "زميل / زميلة في القسم"], ["friend", "فْرِنْدْ", "صديق / صديقة"], ["boy", "بُويْ", "ولد"], ["girl", "قِيرْلْ", "بنت"], ["teacher", "تِيتْشَرْ", "معلّم / معلّمة"], ["student", "سْتْيُودِنْتْ", "تلميذ / تلميذة"], ["name", "نِيمْ", "اسم"], ["desk", "دِسْكْ", "طاولة"], ["book", "بُوكْ", "كتاب"], ["pencil", "بِنْسِلْ", "قلم رصاص"], ["bag", "باقْ", "محفظة"], ["ruler", "رُولَرْ", "مسطرة"], ["eraser", "إِرِيزَرْ", "ممحاة"]];
+const synth = window.speechSynthesis;
+for (const [en, pr, ar] of VOC) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.innerHTML = `<img src="images/${en}.svg" alt="" loading="lazy"><b dir="ltr" lang="en">${en}</b><span class="pr">[${pr}]</span><span class="ar">${ar}</span>`;
+  b.addEventListener("click", () => {
+    document.querySelectorAll(".voc .say").forEach(x => x.classList.remove("say"));
+    b.classList.add("say");
+    if (!synth) return;
+    synth.cancel();
+    const u = new SpeechSynthesisUtterance(en);
+    u.lang = "en-GB"; u.rate = .75;
+    const v = synth.getVoices().find(v => v.lang.startsWith("en"));
+    if (v) u.voice = v;
+    synth.speak(u);
+  });
+  document.getElementById("voc").appendChild(b);
+}
+
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === t));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("on", p.id === t.dataset.p));
+  const f = document.querySelector(`#${t.dataset.p} iframe`);
+  if (f && !f.src) f.src = f.dataset.src;
+  history.replaceState(null, "", "#" + t.dataset.p);
+}));
+const start = location.hash.slice(1);
+if (["sim","ex"].includes(start)) document.querySelector(`.tab[data-p=${start}]`).click();
+</script>
+</body>
+</html>

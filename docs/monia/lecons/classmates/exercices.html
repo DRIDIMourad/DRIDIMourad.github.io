@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Classmates – زملائي في القسم: تمارين تفاعلية</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎒</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="interactif.css">
+</head>
+<body>
+<header>
+  <h1>زملائي في القسم – <bdi class="en" lang="en">My Classmates</bdi></h1>
+  <p>أجيب فيظهر التصحيح فورًا. الجواب الصحيح من أوّل محاولة = نقطة ⭐</p>
+  <p>اللغة الإنجليزية · السنة الرابعة ابتدائي</p>
+  <span class="tch">إعداد الأستاذة: منية الدريدي (<bdi>Dridi Monia</bdi>)</span>
+</header>
+<div class="score"><div>
+  <b>نتيجتي: <bdi dir="ltr"><span id="tot">0</span> / <span id="max">0</span></bdi></b>
+  <div class="prog" aria-hidden="true"><i id="bar"></i></div>
+  <span class="stars" id="stars" aria-hidden="true"><span>★</span><span>★</span><span>★</span></span>
+</div></div>
+<main id="main"></main>
+<footer>إعداد الأستاذة: منية الدريدي (<bdi>Dridi Monia</bdi>) · اللغة الإنجليزية · السنة الرابعة ابتدائي</footer>
+<script src="interactif.js"></script>
+<script>
+const TITLES = [
+  ["أختار الصورة المناسبة 🖼️", "أقرأ الكلمة وأستمع إليها 🔊، ثمّ أضغط على صورتها."],
+  ["أربط الصورة بالكلمة 🔗", "أضغط على صورة، ثمّ على الكلمة التي تناسبها."],
+  ["أكمل الحرف الناقص 🔤", "أنظر إلى الصورة وأختار الحرف الناقص."],
+  ["‏He أم She؟ 👦👧", "أستعمل He للولد و She للبنت."],
+  ["أختار الجملة الصحيحة ✅", "أنظر إلى الصورة أو أقرأ السؤال، ثمّ أختار الجملة المناسبة."],
+  ["أكمل الجملة بالكلمة المناسبة 🧩", "أضغط على كلمة ثمّ على الفراغ (أو أسحبها إليه)."],
+  ["أرتّب الكلمات لأكوّن جملة 🧱", "أضغط على الكلمات بالترتيب. للتراجع، أضغط على الكلمة في السطر."],
+];
+const L1 = [["book", ["bag", "ruler"]], ["girl", ["boy", "desk"]], ["pencil", ["ruler", "eraser"]], ["teacher", ["book", "boy"]], ["bag", ["desk", "book"]], ["eraser", ["pencil", "ruler"]]];
+const L2 = ["boy", "girl", "teacher", "desk", "book", "ruler"];
+const L3 = [["bag", 1, "aou"], ["desk", 1, "eia"], ["pencil", 0, "pbt"], ["ruler", 0, "rlw"], ["book", 3, "kgt"], ["eraser", 2, "aio"]];
+const L4 = [["Sami", "boy", "He"], ["Sara", "girl", "She"], ["Mariem", "girl", "She"], ["Adam", "boy", "He"]];
+const L5 = [
+  { q: "What's your name?", o: ["My name is Sami.", "I have a bag.", "She is a girl."] },
+  { p: "pencil", o: ["I have a pencil.", "I have a ruler.", "I have a book."] },
+  { p: "girl", o: ["She is a girl.", "He is a boy.", "I have a bag."] },
+  { p: "friend", o: ["This is my friend.", "This is my desk.", "This is my ruler."] },
+  { p: "eraser", o: ["I have an eraser.", "I have a pencil.", "I have a bag."] },
+];
+const L6 = [
+  ["My", "name", "is Sami.", "name", "اسم"],
+  ["This is my", "friend", ", Sara.", "friend", "صديقتي"],
+  ["He is a", "boy", ".", "boy", "ولد"],
+  ["She is a", "girl", ".", "girl", "بنت"],
+  ["I have a", "ruler", ".", "ruler", "مسطرة"],
+  ["I have an", "eraser", ".", "eraser", "ممحاة"],
+];
+const L7 = [["What's your name?", "ما اسمك؟"], ["My name is Sara.", "اسمي سارة."], ["This is my friend.", "هذا صديقي."], ["He is a boy.", "هو ولد."], ["I have a pencil.", "عندي قلم رصاص."]];
+
+/* ---------- score : 1 point si juste du premier coup ---------- */
+const PRAISE = ["أحسنت! Well done!", "ممتاز! Great!", "رائع! Good job!"];
+const EX = [];
+function section(i, max, build) {
+  const s = el("section", "ex"); s.id = "e" + (i + 1);
+  const h = el("h2"); h.append(el("span", "n", i + 1), el("span", null, TITLES[i][0]), el("bdi", "res"));
+  const body = el("div"), fb = el("div", "fb"), again = el("button", "again", "أعيد التمرين ↺"); fb.setAttribute("role", "status");
+  s.append(h, el("p", "ask", TITLES[i][1]), body, fb, again); $("#main").append(s);
+  const x = { max, got: 0, solved: 0, s, fb };
+  x.start = () => { x.got = x.solved = 0; body.innerHTML = ""; fb.textContent = ""; fb.className = "fb"; build(body, x); refresh(x); };
+  x.right = first => {
+    x.solved++; if (first) x.got++;
+    fb.className = "fb ok";
+    fb.textContent = x.solved === max ? (x.got === max ? "🎉 ممتاز! كلّ الأجوبة صحيحة من أوّل محاولة. Excellent!" : `👏 أنهيت التمرين: ${x.got} من ${max} من أوّل محاولة.`) : "✔ " + PRAISE[Math.random() * 3 | 0];
+    refresh(x);
+  };
+  x.wrong = msg => { fb.className = "fb ko"; fb.textContent = msg || "✘ ليس هذا الجواب. أحاول مرّة أخرى! Try again!"; };
+  again.onclick = x.start;
+  EX.push(x);
+}
+function refresh(x) {
+  const res = $(".res", x.s); res.dir = "ltr"; res.textContent = x.solved ? `${x.got} / ${x.max}` : "";
+  x.s.classList.toggle("done", x.solved === x.max);
+  const T = EX.reduce((a, e) => a + e.got, 0), M = EX.reduce((a, e) => a + e.max, 0), r = T / M, n = r >= .9 ? 3 : r >= .6 ? 2 : r >= .3 ? 1 : 0;
+  $("#tot").textContent = T; $("#max").textContent = M; $("#bar").style.width = 100 * r + "%";
+  $$("#stars span").forEach((s, i) => s.classList.toggle("on", i < n));
+  $("#final")?.remove();
+  if (EX.length === 7 && EX.every(e => e.solved === e.max)) {
+    const f = el("div", "final"); f.id = "final";
+    f.append(el("div", "big", "⭐".repeat(n) + "☆".repeat(3 - n)), el("h2", null, n === 3 ? "Well done! أحسنت! 🏆" : n === 2 ? "Good job! عمل جيّد! 👏" : "أعيد التمارين لأتحسّن 💪"), el("p", null, `مجموعي: ${T} من ${M}`));
+    const b = el("button", "btn", "أعيد كلّ التمارين ↺"); b.onclick = () => { EX.forEach(e => e.start()); scrollTo({ top: 0 }); };
+    f.append(b); $("#main").append(f);
+  }
+}
+/* choix multiple commun aux exercices 1, 3, 4, 5 */
+function choice(box, x, head, opts, answer, onRight, asPic) {
+  const q = el("div", "q"), o = el("div", "opts"); let first = true;
+  shuffle(opts).forEach(v => {
+    const b = asPic ? el("button", "opt p") : en(v, "button", "opt"); b.type = "button";
+    if (asPic) { b.append(pic(v)); b.setAttribute("aria-label", "صورة: " + WORDS[v][0]); }
+    b.onclick = () => {
+      if (v === answer) { b.classList.add("ok-b"); $$(".opt", o).forEach(k => k.disabled = true); onRight && onRight(); x.right(first); }
+      else { first = false; b.disabled = true; b.classList.add("ko-b"); shake(q); x.wrong(); }
+    };
+    o.append(b);
+  });
+  q.append(...head, o); box.append(q);
+}
+const grid = b => { const g = el("div", "items"); b.append(g); return g; };
+const qt = (...n) => { const d = el("div", "qt en"); d.append(...n); return d; };
+
+section(0, L1.length, (b, x) => { const g = grid(b); shuffle(L1).forEach(([w, d]) => choice(g, x, [qt(sayBtn(w), en(w))], [w, ...d], w, () => speak(w), true)); });
+
+section(1, L2.length, (b, x) => {
+  const m = el("div", "match"), L = el("div", "col"), R = el("div", "col"); let sel = null; const missed = new Set();
+  const mk = (w, side) => {
+    const c = side === "L" ? el("button", "card") : en(w, "button", "card"); c.type = "button"; c.dataset.w = w; c.dataset.side = side;
+    if (side === "L") { c.append(pic(w, "s")); c.setAttribute("aria-label", "صورة: " + WORDS[w][0]); }
+    c.onclick = () => {
+      if (side === "R") speak(w);
+      if (!sel || sel.dataset.side === side) { sel?.classList.remove("sel"); sel = c; c.classList.add("sel"); return; }
+      const a = sel, pw = side === "L" ? w : a.dataset.w; a.classList.remove("sel"); sel = null;
+      if (a.dataset.w === w) { [a, c].forEach(k => { k.classList.add("ok-b"); k.disabled = true; }); if (side === "L") speak(w); x.right(!missed.has(w)); }
+      else { missed.add(pw); [a, c].forEach(k => { k.classList.add("ko-b"); shake(k); setTimeout(() => k.classList.remove("ko-b"), 700); }); x.wrong(); }
+    };
+    return c;
+  };
+  shuffle(L2).forEach(w => L.append(mk(w, "L"))); shuffle(L2).forEach(w => R.append(mk(w, "R")));
+  m.append(L, R); b.append(m);
+});
+
+section(2, L3.length, (b, x) => { const g = grid(b); shuffle(L3).forEach(([w, i, o]) => {
+  const bl = en("\u00a0", "span", "blank"), t = en(""); t.style.fontSize = "30px"; t.style.letterSpacing = "2px"; t.append(w.slice(0, i), bl, w.slice(i + 1));
+  choice(g, x, [pic(w), qt(sayBtn(w), t)], [...o], w[i], () => { bl.textContent = w[i]; speak(w); });
+}); });
+
+section(3, L4.length, (b, x) => { const g = grid(b); shuffle(L4).forEach(([n, w, a]) => {
+  const bl = en("\u00a0", "span", "blank"), t = en(""); t.append(`This is ${n}. `, bl, ` is a ${w}.`);
+  choice(g, x, [pic(w), qt(t)], ["He", "She"], a, () => { bl.textContent = a; speak(`This is ${n}. ${a} is a ${w}.`); });
+}); });
+
+section(4, L5.length, (b, x) => { const g = grid(b); L5.forEach(it =>
+  choice(g, x, [it.p ? pic(it.p) : qt(sayBtn(it.q), en(it.q))], it.o, it.o[0], () => speak(it.o[0]))); });
+
+section(5, L6.length, (b, x) => {
+  const bank = el("div", "bank"); b.append(bank); let sel = null;
+  shuffle(L6.map(s => s[1])).forEach(w => {
+    const c = en(w, "button", "chip"); c.type = "button"; c.draggable = true;
+    const take = () => { $$(".chip.sel", bank).forEach(k => k.classList.remove("sel")); sel = c; c.classList.add("sel"); };
+    c.onclick = () => { take(); speak(w); }; c.ondragstart = e => { e.dataTransfer.setData("text/plain", w); take(); };
+    bank.append(c);
+  });
+  L6.forEach(([pre, a, post, p, ar]) => {
+    const row = el("div", "sent"), slot = en("\u00a0", "span", "slot"); let first = true, done = false;
+    slot.tabIndex = 0; slot.setAttribute("role", "button"); slot.setAttribute("aria-label", "فراغ: " + ar);
+    slot.onclick = () => {
+      if (done) return;
+      if (!sel) { x.wrong("أختار كلمة من الإطار أوّلًا، ثمّ أضغط على الفراغ."); return; }
+      if (sel.textContent === a) {
+        done = true; slot.textContent = a; slot.classList.add("ok-b"); slot.removeAttribute("aria-label"); slot.removeAttribute("role"); slot.tabIndex = -1;
+        sel.classList.add("used"); sel.classList.remove("sel"); sel = null; speak(`${pre} ${a}${/^\w/.test(post) ? " " : ""}${post}`); x.right(first);
+      } else { first = false; sel.classList.remove("sel"); sel = null; slot.classList.add("ko-b"); shake(slot); setTimeout(() => slot.classList.remove("ko-b"), 700); x.wrong(); }
+    };
+    slot.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); slot.onclick(); } };
+    slot.ondragover = e => e.preventDefault(); slot.ondrop = e => { e.preventDefault(); slot.onclick(); };
+    row.append(pic(p, "s"), en(pre), slot, en(post), el("span", "hint", `(${ar})`)); b.append(row);
+  });
+});
+
+section(6, L7.length, (b, x) => L7.forEach(([s, ar]) => {
+  const d = el("div", "ord"), h = el("div", "lineh"), line = el("div", "line"), pool = el("div", "pool"), hint = el("div", "hint");
+  const words = s.replace(/([.?])$/, " $1").split(" "); let tries = 0, sh;
+  do sh = shuffle(words); while (sh.join() === words.join());
+  h.append(el("b", null, ar));
+  sh.forEach(w => { const k = en(w, "button", "w"); k.type = "button"; k.onclick = () => {
+    (k.parentNode === pool ? line : pool).append(k); line.classList.remove("ko-b");
+    if (pool.children.length) return;
+    if ($$(".w", line).map(e => e.textContent).join() === words.join()) {
+      line.classList.add("ok-b"); $$(".w", line).forEach(e => e.disabled = true); h.prepend(sayBtn(s)); hint.textContent = ""; speak(s); x.right(tries === 0);
+    } else {
+      tries++; line.classList.add("ko-b"); shake(line); x.wrong("✘ الترتيب غير صحيح. أضغط على كلمة لأرجعها، وأحاول مرّة أخرى.");
+      hint.textContent = "مساعدة: "; hint.append(tries < 2 ? "الجملة تبدأ بـ " : "الجملة هي ", en(tries < 2 ? words[0] : s));
+    }
+  }; pool.append(k); });
+  d.append(h, line, pool, hint); b.append(d);
+}));
+EX.forEach(e => e.start());
+</script>
+</body>
+</html>
