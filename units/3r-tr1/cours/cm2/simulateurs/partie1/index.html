@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CM2 · Partie 1 : la mémoire centrale</title>
+<style>
+:root{
+  --fond:#ffffff; --surface-2:#f6f5f2; --text-primary:#1a1a1a; --text-secondary:#5b6b73;
+  --border:#dcdcd8; --border-strong:#bfbfb9;
+  --or:#c2410c; --or-vif:#f97316;
+  --bg-accent:#fde9dc; --text-accent:#b53a09; --border-accent:#f97316;
+  --fill-primary:#0b0b0c; --on-primary:#ffffff;
+  --bg-neutral:#e9f1f4; --bg-success:#e2f3e8; --text-success:#1d6b40; --border-success:#2e7d4f;
+  --bg-danger:#fde4e1; --text-danger:#b42318; --border-danger:#d9534f;
+  --bg-warning:#fff1cf; --text-warning:#7a4a00; --border-warning:#d99a00;
+  --code-bg:#f6f5f2; --hl:#ffe08a;
+  --font-mono:"IBM Plex Mono",Consolas,"Courier New",monospace; --radius:8px;
+  --n-coral-f:#fde9dc; --n-coral-s:#c2410c; --n-purple-f:#ece9fb; --n-purple-s:#5b50c8; --n-teal-f:#dff3ec; --n-teal-s:#1d8a68;
+  color-scheme:light;
+}
+html.sombre{
+  --fond:#1e2129; --surface-2:#262a34; --text-primary:#e8e8ea; --text-secondary:#a3acb3;
+  --border:#3a3f4b; --border-strong:#4f5566;
+  --or:#fb923c; --or-vif:#f97316;
+  --bg-accent:#43281a; --text-accent:#fdba74; --border-accent:#f97316;
+  --fill-primary:#f2f2f2; --on-primary:#111111;
+  --bg-neutral:#1d3440; --bg-success:#18352a; --text-success:#8fe0b0; --border-success:#4fb37c;
+  --bg-danger:#42201d; --text-danger:#f8a196; --border-danger:#e0665a;
+  --bg-warning:#3d3014; --text-warning:#f5cd78; --border-warning:#c79a2c;
+  --code-bg:#262a34; --hl:#6b5212;
+  --n-coral-f:#43281a; --n-coral-s:#fb923c; --n-purple-f:#2c2950; --n-purple-s:#a59ff0; --n-teal-f:#173a30; --n-teal-s:#5fd3a8;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--text-primary);font:15px/1.5 "IBM Plex Sans","Segoe UI",Arial,sans-serif}
+.app{padding:14px;max-width:1100px;margin:0 auto}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+h2.titre{font-size:19px;margin:0 0 4px}
+.chapeau{color:var(--text-secondary);margin:0 0 12px;font-size:14px}
+b,strong{font-weight:600}
+button{font:inherit;font-size:14px;line-height:1.3;padding:5px 12px;border:1px solid var(--border-strong);border-radius:6px;background:var(--fond);color:var(--text-primary);cursor:pointer}
+button:hover{border-color:var(--border-accent)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--border-accent);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+button.act{background:var(--or);border-color:var(--or);color:#fff}
+html.sombre button.act{color:#1a0d05}
+html.sombre button.act.sec{color:var(--or)}
+button.act.sec{background:var(--fond);color:var(--or)}
+input[type=text],input[type=number],select,textarea{font:inherit;padding:5px 8px;border:1px solid var(--border-strong);border-radius:6px;background:var(--fond);color:var(--text-primary);max-width:100%}
+input[type=range]{accent-color:var(--or-vif);max-width:100%}
+input[type=checkbox]{accent-color:var(--or-vif)}
+details summary{cursor:pointer}
+.onglets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.onglets button{border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary);border-radius:999px;padding:6px 13px;font-size:13.5px}
+.onglets button .n{display:inline-block;min-width:20px;height:20px;line-height:20px;border-radius:50%;background:var(--border);text-align:center;font-size:12px;font-weight:700;margin-right:6px;padding:0 3px}
+.onglets button[aria-selected="true"]{background:var(--fill-primary);color:var(--on-primary);border-color:var(--fill-primary)}
+.onglets button[aria-selected="true"] .n{background:var(--or-vif);color:#fff}
+.panneau{display:none}
+.panneau.actif{display:block}
+.carte{background:var(--surface-2);border-radius:10px;padding:14px;margin-bottom:12px}
+.seq{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 0}
+.seq .etat{font-size:13px;color:var(--text-secondary)}
+.seq-dots{display:inline-flex;gap:4px;vertical-align:middle}
+.seq-dots i{width:9px;height:9px;border-radius:50%;background:var(--border-strong);display:inline-block;transition:background .25s}
+.seq-dots i.on{background:var(--or-vif)}
+.astuce{border-left:3px solid var(--or-vif);background:var(--bg-accent);color:var(--text-primary);padding:8px 12px;border-radius:0 8px 8px 0;font-size:14px;margin:10px 0;line-height:1.55}
+.cle{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:12px}
+.cle>div{background:var(--fond);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.55}
+.cle>div b{display:block;color:var(--or);margin-bottom:2px}
+code,.mono{font-family:var(--font-mono)}
+code{font-size:.92em;background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:0 4px}
+.carte code{background:var(--fond)}
+/* SVG */
+svg text{font-family:"IBM Plex Sans","Segoe UI",Arial,sans-serif}
+svg .ts{font-size:12px;fill:var(--text-secondary)}
+svg .th{font-size:14px;font-weight:600;fill:var(--text-primary)}
+svg .arr{stroke:var(--text-secondary);stroke-width:1.5;fill:none}
+svg .node rect{transition:stroke-width .2s}
+svg .node:hover rect,svg .node:focus rect{stroke-width:2.5}
+svg .c-coral rect{fill:var(--n-coral-f);stroke:var(--n-coral-s)}
+svg .c-purple rect{fill:var(--n-purple-f);stroke:var(--n-purple-s)}
+svg .c-teal rect{fill:var(--n-teal-f);stroke:var(--n-teal-s)}
+svg .c-gray rect{fill:var(--surface-2);stroke:var(--border-strong)}
+/* quiz commun */
+.qz-q{margin-bottom:14px}
+.qz-q .enonce{font-size:15px;margin-bottom:6px}
+.qz-q .opts{display:flex;gap:6px;flex-wrap:wrap}
+.qz-q .opts button.bon{background:var(--bg-success);border-color:var(--border-success);color:var(--text-success)}
+.qz-q .opts button.faux{background:var(--bg-danger);border-color:var(--border-danger);color:var(--text-danger)}
+.qz-q .fb{font-size:13.5px;margin-top:6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.m2-sub{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.m2-sub button{font-size:13px;padding:4px 10px}
+.m2-sub button[aria-pressed="true"]{background:var(--bg-accent);color:var(--text-accent);border-color:var(--border-accent)}
+.m2-cel{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:13px;border:1px solid var(--border-strong);border-radius:6px;background:var(--fond);color:var(--text-primary);transition:background .25s,border-color .25s,opacity .25s}
+.m2-sel{background:var(--bg-accent);color:var(--text-accent);border-color:var(--border-accent)}
+.m2-hot{background:var(--bg-warning);border-color:var(--border-warning)}
+.m2-lbl{font-size:13px;color:var(--text-secondary)}
+.m2-msg{font-size:14px;padding:10px 12px;border-radius:var(--radius);margin-top:12px;line-height:1.6}
+.m2-ok{background:var(--bg-success);color:var(--text-success)}
+.m2-ko{background:var(--bg-danger);color:var(--text-danger)}
+.m2-neu{background:var(--bg-neutral);color:var(--text-primary)}
+.m2-adr{font-family:var(--font-mono);font-size:11px;color:var(--text-secondary)}
+.m2-adr.al{color:var(--or);font-weight:700}
+.m2-tok{transition:transform .9s ease-in-out,opacity .3s}
+.pop{animation:m2pop .45s ease-out}
+@keyframes m2pop{0%{transform:scale(1.3);opacity:.3}100%{transform:scale(1);opacity:1}}
+.m2-ctrl{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;margin-bottom:10px}
+.m2-mot{display:inline-flex;flex-direction:column;margin:0 6px 6px 0;border:1px solid var(--border);border-radius:10px;padding:5px;transition:background .3s,border-color .3s}
+.m2-mot.lu{border-color:var(--border-warning);background:var(--bg-warning)}
+.m2-mot.err{border-color:var(--border-danger);background:var(--bg-danger)}
+.ex-q{font-size:16px;margin:6px 0 10px;line-height:1.6}
+.ex-q .mono{font-weight:700;color:var(--or)}
+.ex-score{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.ex-score>div{background:var(--fond);border:1px solid var(--border);border-radius:8px;padding:6px 12px;min-width:110px}
+.ex-score .t{font-size:12px;color:var(--text-secondary)}
+.ex-score .v{font:700 19px var(--font-mono);color:var(--or)}
+.ex-cases{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}
+#m2-svg g.node{cursor:pointer;outline:none}
+
+</style>
+</head>
+<body>
+<div class="app">
+<h1 class="sr-only">CM2, partie 1 : la mémoire centrale. Module interactif : architecture et bus, cases, mots et adresses, alignement, boutisme, exercices et quiz.</h1>
+<div class="onglets" role="tablist" aria-label="Étapes de la partie 1">
+  <button role="tab" data-p="archi" aria-selected="true"><span class="n"></span>Architecture et bus</button>
+  <button role="tab" data-p="cases"><span class="n"></span>Case, mot, adresse</button>
+  <button role="tab" data-p="alignement"><span class="n"></span>Alignement</button>
+  <button role="tab" data-p="boutisme"><span class="n"></span>Boutisme</button>
+  <button role="tab" data-p="entrainement"><span class="n">★</span>S'entraîner</button>
+  <button role="tab" data-p="quiz"><span class="n"></span>Quiz</button>
+</div>
+
+<section class="panneau actif" id="p-archi">
+  <h2 class="titre">Trois blocs, reliés par trois bus</h2>
+  <p class="chapeau">Un bus est une « route » de fils électriques. Chaque bus transporte un seul type d'information. Cliquez sur un bloc, puis animez une lecture ou une écriture, en automatique ou étape par étape.</p>
+  <div class="carte">
+    <svg id="m2-svg" width="100%" viewBox="0 0 680 280" role="img" aria-labelledby="m2-svgt m2-svgd"><title id="m2-svgt">Architecture d'un calculateur</title><desc id="m2-svgd">Processeur, mémoire et entrées-sorties reliés par le bus de commande, le bus d'adresses et le bus de données.</desc>
+      <defs><marker id="m2-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+      <line x1="60" y1="48" x2="620" y2="48" stroke="#D85A30" stroke-width="2.5"/>
+      <line x1="60" y1="78" x2="620" y2="78" stroke="#7F77DD" stroke-width="2.5"/>
+      <line x1="60" y1="234" x2="620" y2="234" stroke="#1D9E75" stroke-width="2.5"/>
+      <text class="ts" x="60" y="22">Bus de commande : lire ou écrire ?</text>
+      <text class="ts" x="420" y="22">Bus d'adresses : quelle case ?</text>
+      <text class="ts" x="60" y="262">Bus de données : la valeur qui voyage</text>
+      <g class="node c-coral" id="m2-bcpu" tabindex="0" role="button" aria-label="Processeur"><rect x="70" y="104" width="150" height="90" rx="8" stroke-width="1"/><text class="th" x="145" y="137" text-anchor="middle" dominant-baseline="central">Processeur</text><text class="ts" x="145" y="158" text-anchor="middle" dominant-baseline="central">exécute</text></g>
+      <g class="node c-purple" id="m2-bmem" tabindex="0" role="button" aria-label="Mémoire"><rect x="265" y="104" width="150" height="90" rx="8" stroke-width="1"/><text class="th" x="340" y="130" text-anchor="middle" dominant-baseline="central">Mémoire (RAM)</text><text class="ts" x="340" y="150" text-anchor="middle" dominant-baseline="central">stocke</text><text id="m2-memv" x="340" y="174" text-anchor="middle" dominant-baseline="central" style="font:12px var(--font-mono);fill:var(--text-primary)">case 0x1C : 0x2A</text></g>
+      <g class="node c-teal" id="m2-bio" tabindex="0" role="button" aria-label="Entrées et sorties"><rect x="460" y="104" width="150" height="90" rx="8" stroke-width="1"/><text class="th" x="535" y="137" text-anchor="middle" dominant-baseline="central">Entrées / sorties</text><text class="ts" x="535" y="158" text-anchor="middle" dominant-baseline="central">communique</text></g>
+      <line x1="145" y1="80" x2="145" y2="102" class="arr" marker-end="url(#m2-arrow)"/><line x1="340" y1="80" x2="340" y2="102" class="arr" marker-end="url(#m2-arrow)"/><line x1="535" y1="80" x2="535" y2="102" class="arr" marker-end="url(#m2-arrow)"/>
+      <line x1="145" y1="196" x2="145" y2="232" class="arr" marker-start="url(#m2-arrow)" marker-end="url(#m2-arrow)"/><line x1="340" y1="196" x2="340" y2="232" class="arr" marker-start="url(#m2-arrow)" marker-end="url(#m2-arrow)"/><line x1="535" y1="196" x2="535" y2="232" class="arr" marker-start="url(#m2-arrow)" marker-end="url(#m2-arrow)"/>
+      <g class="m2-tok" id="m2-tc" style="opacity:0"><rect x="106" y="38" width="78" height="20" rx="10" fill="#D85A30"/><text x="145" y="48" text-anchor="middle" dominant-baseline="central" style="font-size:12px;fill:#fff" id="m2-tct">lire</text></g>
+      <g class="m2-tok" id="m2-ta" style="opacity:0"><rect x="111" y="68" width="68" height="20" rx="10" fill="#7F77DD"/><text x="145" y="78" text-anchor="middle" dominant-baseline="central" style="font-size:12px;fill:#fff">0x1C</text></g>
+      <g class="m2-tok" id="m2-td" style="opacity:0"><rect x="306" y="224" width="68" height="20" rx="10" fill="#1D9E75"/><text x="340" y="234" text-anchor="middle" dominant-baseline="central" style="font-size:12px;fill:#fff" id="m2-tdt">0x2A</text></g>
+    </svg>
+    <div class="m2-ctrl" style="margin:8px 0 0"><label class="m2-lbl" for="m2-op">Opération</label><select id="m2-op"><option value="l">lecture de la case 0x1C</option><option value="e">écriture de 0x2A dans la case 0x1C</option></select></div>
+    <div id="m2-seq0"></div>
+    <div class="m2-msg m2-neu" id="m2-m0" aria-live="polite">Cliquez sur un bloc pour savoir à quoi il sert, ou lancez l'animation.</div>
+  </div>
+  <div class="cle">
+    <div><b>Bus d'adresses</b>Le numéro de la case visée. Il va toujours du processeur vers la mémoire.</div>
+    <div><b>Bus de commande</b>L'ordre : « lire » ou « écrire ».</div>
+    <div><b>Bus de données</b>La valeur elle-même. Elle va dans les deux sens : vers le processeur (lecture) ou vers la mémoire (écriture).</div>
+  </div>
+</section>
+
+<section class="panneau" id="p-cases">
+  <h2 class="titre">Case, mot et adresse : trois tailles à ne pas confondre</h2>
+  <p class="chapeau">Quatre petites étapes, puis un résumé. Avancez dans l'ordre a → d.</p>
+  <div class="m2-sub" id="m2-subs">
+    <button type="button" data-u="0" aria-pressed="true">a · La case</button>
+    <button type="button" data-u="1" aria-pressed="false">b · Une donnée sur plusieurs cases</button>
+    <button type="button" data-u="2" aria-pressed="false">c · Le mot</button>
+    <button type="button" data-u="3" aria-pressed="false">d · Les bits de l'adresse</button>
+    <button type="button" data-u="4" aria-pressed="false">Résumé</button>
+  </div>
+  <div class="carte m2-sp" id="m2-sp0">
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+      <div style="text-align:center"><div class="m2-lbl">adresse</div><div style="font-family:var(--font-mono);font-size:18px;font-weight:600;color:var(--text-accent)">0x1C</div></div>
+      <div style="font-size:20px;color:var(--text-secondary)">→</div>
+      <div style="border:1px solid var(--border-strong);border-radius:12px;padding:10px 12px;background:var(--fond)"><div class="m2-lbl" style="margin-bottom:6px">contenu : 8 bits = 1 octet (cliquez sur les bits)</div><div id="m2-bits8" style="display:flex;gap:4px;flex-wrap:wrap"></div></div>
+      <div style="text-align:center"><div class="m2-lbl">valeur</div><div id="m2-v8" style="font-family:var(--font-mono);font-size:18px;font-weight:600"></div></div>
+    </div>
+    <div class="m2-msg m2-neu">Une case mémoire, c'est comme une boîte aux lettres : elle a un <b>numéro</b> (son adresse) et elle contient <b>exactement 1 octet</b> (8 bits, de 0x00 à 0xFF). Toutes les cases ont la même taille. On ne peut pas mettre 2 octets dans une case.</div>
+  </div>
+  <div class="carte m2-sp" id="m2-sp1">
+    <div class="m2-ctrl">
+      <label class="m2-lbl" for="m2-ty">Type</label><select id="m2-ty"><option value="1">char (1 octet)</option><option value="2">short (2 octets)</option><option value="4" selected>int (4 octets)</option><option value="8">long long (8 octets)</option></select>
+      <label class="m2-lbl" for="m2-ta2">Adresse</label><select id="m2-ta2"><option value="0">0x00</option><option value="4" selected>0x04</option><option value="8">0x08</option></select>
+    </div>
+    <div id="m2-val" style="font-family:var(--font-mono);font-size:15px;margin-bottom:10px"></div>
+    <div id="m2-rue" style="display:flex;gap:4px;flex-wrap:wrap"></div>
+    <div id="m2-seq1"></div>
+    <div class="m2-msg m2-neu" id="m2-m1b" aria-live="polite"></div>
+  </div>
+  <div class="carte m2-sp" id="m2-sp2">
+    <div class="m2-ctrl">
+      <label class="m2-lbl" for="m2-ws">Processeur</label><select id="m2-ws"><option value="2">16 bits : mot de 2 octets</option><option value="4" selected>32 bits : mot de 4 octets</option><option value="8">64 bits : mot de 8 octets</option></select>
+    </div>
+    <div id="m2-mots"></div>
+    <div id="m2-seq2"></div>
+    <div class="m2-msg m2-neu" id="m2-m1c" aria-live="polite"></div>
+  </div>
+  <div class="carte m2-sp" id="m2-sp3">
+    <div class="m2-ctrl">
+      <label class="m2-lbl" for="m2-nb">Adresse sur</label><input type="range" id="m2-nb" min="1" max="8" step="1" value="3" style="width:160px"><span id="m2-nbv" style="font-size:14px;font-weight:600">3 bits</span>
+      <button type="button" class="act" id="m2-cpt">▶ Compter les adresses</button>
+    </div>
+    <div id="m2-adrs" style="display:flex;gap:4px;flex-wrap:wrap"></div>
+    <div class="m2-msg m2-neu" id="m2-m1d"></div>
+  </div>
+  <div class="carte m2-sp" id="m2-sp4">
+    <div class="cle" style="margin-top:0">
+      <div><b>La case</b><span style="font-size:18px;font-weight:600">toujours 1 octet</span><br><span class="m2-lbl">Fixe, sur toutes les machines.</span></div>
+      <div><b>Le mot</b><span style="font-size:18px;font-weight:600">2, 4 ou 8 octets</span><br><span class="m2-lbl">Fixé par le processeur : ce qu'il lit en un accès.</span></div>
+      <div><b>L'adresse</b><span style="font-size:18px;font-weight:600">n bits → 2ⁿ cases</span><br><span class="m2-lbl">Fixée par le bus d'adresses : combien de cases on peut numéroter.</span></div>
+    </div>
+    <div class="m2-msg m2-neu">Une donnée (char, short, int…) occupe une ou plusieurs cases qui se suivent. Son adresse est celle de sa <b>première</b> case.</div>
+  </div>
+</section>
+
+<section class="panneau" id="p-alignement">
+  <h2 class="titre">L'alignement : adresse % taille = 0</h2>
+  <p class="chapeau">Le processeur lit la mémoire mot par mot (ici des mots de 4 octets). Une donnée bien placée se lit en un accès ; mal placée, elle peut être « à cheval » sur deux mots. Les adresses en <b style="color:var(--or)">orange</b> sont celles où la donnée choisie est alignée.</p>
+  <div class="carte">
+    <div class="m2-ctrl">
+      <label class="m2-lbl" for="m2-tl">Donnée</label><select id="m2-tl"><option value="1">char (1 octet)</option><option value="2">short (2 octets)</option><option value="4" selected>int (4 octets)</option><option value="8">long long (8 octets)</option></select>
+      <label class="m2-lbl" for="m2-ad">Adresse</label><input type="range" id="m2-ad" min="0" max="15" step="1" value="6" style="width:150px"><span id="m2-adv" style="font-size:14px;font-weight:600;font-family:var(--font-mono)"></span>
+      <label class="m2-lbl" for="m2-proc">Processeur</label><select id="m2-proc"><option value="x86">x86 : tolère (plus lent)</option><option value="strict">strict (ex. Motorola 68000) : interdit</option></select>
+    </div>
+    <div class="m2-lbl" style="margin-bottom:6px">Mémoire découpée en mots de 4 octets (processeur 32 bits)</div>
+    <div id="m2-g2"></div>
+    <div id="m2-seq3"></div>
+    <div class="m2-msg" id="m2-m2" aria-live="polite"></div>
+  </div>
+  <div class="astuce">Règle : une donnée de t octets doit commencer à une adresse multiple de t (adresse % t = 0). Exemple : un int (4 octets) à 0x08 est aligné (8 % 4 = 0) ; à 0x06, il ne l'est pas (6 % 4 = 2).</div>
+</section>
+
+<section class="panneau" id="p-boutisme">
+  <h2 class="titre">Le boutisme : dans quel ordre ranger les octets ?</h2>
+  <p class="chapeau">Un int occupe 4 cases. Faut-il ranger d'abord le « petit bout » (poids faible) ou le « gros bout » (poids fort) ? Le x86 range le petit bout en premier : il est <b>little-endian</b>.</p>
+  <div class="carte">
+    <div class="m2-ctrl" style="margin-bottom:6px">
+      <label class="m2-lbl" for="m2-hx">Valeur (int, 4 octets)</label><span style="font-family:var(--font-mono)">0x</span><input type="text" id="m2-hx" value="0A0B0C0D" maxlength="10" style="width:120px;font-family:var(--font-mono)" spellcheck="false">
+    </div>
+    <div id="m2-hxe" style="font-size:13px;color:var(--text-danger);min-height:18px"></div>
+    <div id="m2-dec" style="display:flex;gap:6px;align-items:center;margin-bottom:12px;flex-wrap:wrap"></div>
+    <div id="m2-g3"></div>
+    <div id="m2-seq4"></div>
+    <div class="m2-msg m2-neu" id="m2-m3" aria-live="polite"></div>
+  </div>
+  <div class="carte">
+    <b>Ce que vous verrez dans gdb (partie 3)</b>
+    <div id="m2-gdb" class="mono" style="font-size:13px;margin-top:6px;line-height:1.7;overflow-x:auto"></div>
+  </div>
+</section>
+
+<section class="panneau" id="p-entrainement">
+  <h2 class="titre">S'entraîner : exercices tirés au hasard</h2>
+  <p class="chapeau">Alignement, nombre d'accès, little-endian, cases occupées, bits d'adresse. Répondez, vérifiez, puis lisez la correction. Les préfixes 0x sont facultatifs.</p>
+  <div class="carte">
+    <div class="m2-ctrl">
+      <label class="m2-lbl" for="ex-theme">Thème</label><select id="ex-theme">
+        <option value="tout">Tous les thèmes</option>
+        <option value="al">Aligné ou pas ?</option>
+        <option value="acc">Nombre d'accès (32 bits)</option>
+        <option value="le">Little-endian : quel octet à quelle adresse ?</option>
+        <option value="lire">Little-endian : relire un int</option>
+        <option value="occ">Cases occupées</option>
+        <option value="bits">Bits d'adresse</option>
+      </select>
+      <button type="button" class="act sec" id="ex-nouveau">Nouvel exercice</button>
+    </div>
+    <div class="ex-score"><div><div class="t">Réussis</div><div class="v" id="ex-ok">0 / 0</div></div><div><div class="t">Série en cours</div><div class="v" id="ex-serie">0</div></div></div>
+    <div class="ex-q" id="ex-q"></div>
+    <div id="ex-vis"></div>
+    <div class="m2-ctrl" id="ex-zone"></div>
+    <div id="ex-retour" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="panneau" id="p-quiz">
+  <h2 class="titre">Quiz de la partie 1</h2>
+  <p class="chapeau">Une réponse par question. L'explication s'affiche tout de suite.</p>
+  <div class="carte"><div id="m2-quiz"></div><div class="m2-msg m2-neu" id="m2-sc"></div></div>
+</section>
+
+</div>
+<script>
+(function () {
+  var PAGE_ID = "cm2-p1";
+  "use strict";
+  function E(id) { return document.getElementById(id); }
+  function all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  var timers = [];
+  function later(f, ms) { timers.push(setTimeout(f, ms)); }
+  function stopAll() { timers.forEach(clearTimeout); timers = []; SEQS.forEach(function (s) { s.pause(); }); }
+  function pop(el, cls) { if (!el) return; cls = cls || 'pop'; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+
+  /* ---- hauteur pour la page parente ---- */
+  function signaleHauteur() {
+    var h = Math.ceil(document.body.getBoundingClientRect().height + parseFloat(getComputedStyle(document.body).marginTop) + parseFloat(getComputedStyle(document.body).marginBottom)); if (!h || h < 20) return;
+    try { parent.postMessage({ type: 'anim-height', id: PAGE_ID, h: h }, '*'); } catch (e) {}
+  }
+  try { new ResizeObserver(signaleHauteur).observe(document.body); } catch (e) { setInterval(signaleHauteur, 800); }
+  window.addEventListener('load', signaleHauteur);
+
+  /* ---- thème : suit le site (ou le système si la page est seule) ---- */
+  function appliqueTheme() {
+    var sombre = false;
+    try {
+      if (parent !== window && parent.document.body) sombre = parent.document.body.getAttribute('data-md-color-scheme') === 'slate';
+      else sombre = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    } catch (e) { sombre = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); }
+    document.documentElement.classList.toggle('sombre', sombre);
+  }
+  appliqueTheme();
+  try {
+    if (parent !== window) new MutationObserver(appliqueTheme).observe(parent.document.body, { attributes: true, attributeFilter: ['data-md-color-scheme'] });
+    else window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', appliqueTheme);
+  } catch (e) {}
+
+  /* ---- séquences animées : automatique ou pas à pas ---- */
+  var SEQS = [];
+  /* box : conteneur des boutons ; build() renvoie [{f: fonction, d: durée en ms}] */
+  function Seq(box, build, opts) {
+    opts = opts || {};
+    var steps = [], i = 0, tm = null, self = this;
+    box.classList.add('seq');
+    box.innerHTML = '<button type="button" class="act" data-r="auto">' + (opts.auto || '▶ Animer') + '</button>' +
+      '<button type="button" class="act sec" data-r="pas">Étape suivante ▸</button>' +
+      '<button type="button" data-r="raz" title="Recommencer">↺ Recommencer</button>' +
+      '<span class="etat"><span class="seq-dots"></span> <span class="txt"></span></span>';
+    var bA = box.querySelector('[data-r=auto]'), bP = box.querySelector('[data-r=pas]'), bR = box.querySelector('[data-r=raz]');
+    var dots = box.querySelector('.seq-dots'), txt = box.querySelector('.txt');
+    function etat() {
+      dots.innerHTML = steps.map(function (s, k) { return '<i class="' + (k < i ? 'on' : '') + '"></i>'; }).join('');
+      txt.textContent = steps.length ? (i === 0 ? 'prêt' : 'étape ' + i + ' / ' + steps.length) : '';
+      bP.disabled = steps.length > 0 && i >= steps.length && !tm;
+      bA.textContent = tm ? '⏸ Pause' : (opts.auto || '▶ Animer');
+    }
+    function prepare() { steps = build() || []; i = 0; if (opts.init) opts.init(); }
+    function un() { if (i < steps.length) { steps[i].f(); i++; } etat(); signaleHauteur(); }
+    this.pause = function () { if (tm) { clearTimeout(tm); tm = null; } etat(); };
+    this.reset = function () { self.pause(); prepare(); etat(); };
+    function boucle() {
+      if (i >= steps.length) { tm = null; etat(); return; }
+      var d = steps[i].d || 1200; un();
+      tm = setTimeout(boucle, d);
+      etat();
+    }
+    bA.addEventListener('click', function () {
+      if (tm) { self.pause(); return; }
+      SEQS.forEach(function (s) { if (s !== self) s.pause(); });
+      if (!steps.length || i >= steps.length) prepare();
+      tm = setTimeout(boucle, 30); etat();
+    });
+    bP.addEventListener('click', function () { self.pause(); if (!steps.length || i >= steps.length) { prepare(); } un(); });
+    bR.addEventListener('click', function () { self.reset(); });
+    this.box = box;
+    SEQS.push(this);
+    prepare(); etat();
+  }
+
+  /* ---- onglets accessibles (flèches, Début/Fin) + ouverture par #hash ---- */
+  var onglets = all('.onglets [role=tab]');
+  onglets.forEach(function (b, k) { var n = b.querySelector('.n'); if (n && !n.textContent) n.textContent = k + 1; b.setAttribute('aria-controls', 'p-' + b.dataset.p); b.id = 't-' + b.dataset.p; });
+  all('.panneau').forEach(function (p) { p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', 't-' + p.id.slice(2)); });
+  var surOuverture = [];
+  function ouvrir(b, focus, noHash) {
+    stopAll();
+    onglets.forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); x.tabIndex = x === b ? 0 : -1; });
+    all('.panneau').forEach(function (p) { p.classList.toggle('actif', p.id === 'p-' + b.dataset.p); });
+    if (!noHash) { try { history.replaceState(null, '', '#' + b.dataset.p); } catch (e) {} }
+    if (focus) b.focus();
+    surOuverture.forEach(function (f) { f(b.dataset.p); });
+    signaleHauteur();
+  }
+  onglets.forEach(function (b, k) {
+    b.addEventListener('click', function () { ouvrir(b); });
+    b.addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0, cible = null;
+      if (d) cible = onglets[(k + d + onglets.length) % onglets.length];
+      if (e.key === 'Home') cible = onglets[0];
+      if (e.key === 'End') cible = onglets[onglets.length - 1];
+      if (cible) { e.preventDefault(); ouvrir(cible, true); }
+    });
+  });
+  function ouvrirHash() {
+    var h = location.hash.slice(1), c = onglets.filter(function (b) { return b.dataset.p === h; })[0];
+    ouvrir(c || onglets[0], false, !c);
+  }
+  window.addEventListener('hashchange', ouvrirHash);
+
+  /* ---- quiz commun ---- */
+  function Quiz(zone, scoreEl, Q, nomPartie) {
+    var rep = {};
+    function score() {
+      var n = 0, k = 0; for (var x in rep) { k++; if (rep[x]) n++; }
+      scoreEl.textContent = k ? ('Score : ' + n + ' / ' + k + (k === Q.length ? (n === Q.length ? ' — ' + nomPartie + ' est acquise.' : ' — relisez les explications en rouge, puis réessayez.') : '')) : 'Répondez aux ' + Q.length + ' questions.';
+    }
+    zone.innerHTML = Q.map(function (q, i) {
+      return '<div class="qz-q"><div class="enonce">' + (i + 1) + '. ' + esc(q[0]) + '</div><div class="opts">' +
+        q[1].map(function (o, j) { return '<button type="button" data-q="' + i + '" data-o="' + j + '">' + esc(o) + '</button>'; }).join('') +
+        '</div><div class="fb" id="' + zone.id + '-f' + i + '" aria-live="polite"></div></div>';
+    }).join('');
+    all('button', zone).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var i = +b.dataset.q, o = +b.dataset.o, q = Q[i], bon = o === q[2], f = E(zone.id + '-f' + i);
+        all('button[data-q="' + i + '"]', zone).forEach(function (x) { x.classList.remove('bon', 'faux'); });
+        b.classList.add(bon ? 'bon' : 'faux');
+        rep[i] = bon; f.style.color = bon ? 'var(--text-success)' : 'var(--text-danger)';
+        f.textContent = (bon ? 'Juste. ' : 'Pas tout à fait. ') + q[3]; score(); signaleHauteur();
+      });
+    });
+    score();
+  }
+
+
+  function hex(n, w) { var s = n.toString(16).toUpperCase(); while (s.length < w) s = '0' + s; return '0x' + s; }
+  function pad(s, w) { s = String(s); while (s.length < w) s = '0' + s; return s; }
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+  function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+
+  /* ================= 1. ARCHITECTURE ================= */
+  var D = {
+    'm2-bcpu': 'Processeur : il lit les instructions du programme dans la mémoire et les exécute, une par une. C’est lui qui décide quelle case lire ou écrire.',
+    'm2-bmem': 'Mémoire centrale (RAM) : une longue suite de cases numérotées. On peut y lire et y écrire. Elle est volatile : tout est perdu quand on coupe le courant.',
+    'm2-bio': 'Entrées / sorties : clavier, écran, réseau, disque… pour communiquer avec l’extérieur.'
+  };
+  Object.keys(D).forEach(function (k) {
+    function info() { E('m2-m0').textContent = D[k]; }
+    E(k).addEventListener('click', info);
+    E(k).addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); info(); } });
+  });
+  function tok(id, dx, on) { var t = E(id); t.style.opacity = on ? 1 : 0; t.style.transform = 'translateX(' + dx + 'px)'; }
+  function memv(t, hot) { var m = E('m2-memv'); m.textContent = t; m.style.fill = hot ? 'var(--or)' : 'var(--text-primary)'; m.style.fontWeight = hot ? '700' : '400'; }
+  function initBus() {
+    var ecr = E('m2-op').value === 'e';
+    tok('m2-tc', 0, false); tok('m2-ta', 0, false); tok('m2-td', ecr ? -195 : 0, false);
+    E('m2-tct').textContent = ecr ? 'écrire' : 'lire';
+    memv(ecr ? 'case 0x1C : 0x07' : 'case 0x1C : 0x2A', false);
+  }
+  var seqBus = new Seq(E('m2-seq0'), function () {
+    var ecr = E('m2-op').value === 'e', m = E('m2-m0');
+    var s = [
+      { d: 1700, f: function () { tok('m2-ta', 0, true); later(function () { tok('m2-ta', 195, true); }, 350); m.textContent = '1. Le processeur met l’adresse 0x1C sur le bus d’adresses : « je m’intéresse à la case 0x1C ».'; } },
+      { d: 1700, f: function () { tok('m2-tc', 0, true); later(function () { tok('m2-tc', 195, true); }, 350); m.textContent = '2. Il envoie l’ordre « ' + (ecr ? 'écrire' : 'lire') + ' » sur le bus de commande.'; } }
+    ];
+    if (ecr) {
+      s.push({ d: 1700, f: function () { tok('m2-td', -195, true); later(function () { tok('m2-td', 0, true); }, 350); m.textContent = '3. Il met la valeur 0x2A sur le bus de données, vers la mémoire.'; } });
+      s.push({ d: 1500, f: function () { memv('case 0x1C : 0x2A', true); m.textContent = '4. La mémoire range 0x2A dans la case 0x1C. L’ancienne valeur (0x07) est écrasée : écriture terminée.'; } });
+    } else {
+      s.push({ d: 1700, f: function () { memv('case 0x1C : 0x2A', true); tok('m2-td', 0, true); later(function () { tok('m2-td', -195, true); }, 350); m.textContent = '3. La mémoire place le contenu de la case 0x1C (0x2A) sur le bus de données, vers le processeur.'; } });
+      s.push({ d: 1500, f: function () { m.textContent = '4. Le processeur récupère 0x2A. Lecture terminée : la case garde sa valeur (lire ne modifie rien).'; } });
+    }
+    return s;
+  }, { init: initBus, auto: '▶ Animer' });
+  E('m2-op').addEventListener('change', function () { seqBus.reset(); E('m2-m0').textContent = E('m2-op').value === 'e' ? 'Écriture : la case 0x1C contient 0x07 au départ. Lancez l’animation.' : 'Lecture : la case 0x1C contient 0x2A. Lancez l’animation.'; });
+
+  /* ================= 2. CASES / MOTS / ADRESSES ================= */
+  function sub(u) {
+    stopAll();
+    all('.m2-sp').forEach(function (p, i) { p.style.display = i === u ? 'block' : 'none'; });
+    all('#m2-subs button').forEach(function (b, i) { b.setAttribute('aria-pressed', i === u ? 'true' : 'false'); });
+    signaleHauteur();
+  }
+  all('#m2-subs button').forEach(function (b) { b.addEventListener('click', function () { sub(+b.dataset.u); }); });
+
+  var octet = 0x2A;
+  function rendOctet() {
+    var z = E('m2-bits8'), h = '';
+    for (var i = 7; i >= 0; i--) { var b = (octet >> i) & 1; h += '<button type="button" data-bit="' + i + '" aria-label="bit ' + i + ' = ' + b + '" class="m2-cel' + (b ? ' m2-sel' : '') + '" style="width:34px;height:40px;padding:0;font-size:16px">' + b + '</button>'; }
+    z.innerHTML = h;
+    E('m2-v8').textContent = hex(octet, 2) + ' = ' + octet;
+    all('#m2-bits8 button').forEach(function (b) { b.addEventListener('click', function () { octet ^= 1 << +b.dataset.bit; rendOctet(); E('m2-bits8').querySelector('[data-bit="' + b.dataset.bit + '"]').focus(); }); });
+  }
+
+  var VALS = { 1: ['41'], 2: ['12', '34'], 4: ['0A', '0B', '0C', '0D'], 8: ['11', '22', '33', '44', '55', '66', '77', '88'] };
+  function rendRue(nb) {
+    var t = +E('m2-ty').value, a = +E('m2-ta2').value, h = '', V = VALS[t];
+    E('m2-val').textContent = 'Valeur : 0x' + V.join('') + ' (' + t + ' octet' + (t > 1 ? 's' : '') + ')';
+    for (var x = 0; x < 16; x++) {
+      var k = x - a, dedans = k >= 0 && k < t, rempli = dedans && k < nb, oct = dedans ? V[t - 1 - k] : '··';
+      h += '<div class="m2-cel' + (rempli ? ' m2-sel' : '') + '" id="m2-r' + x + '" style="width:50px;height:50px"><span class="m2-adr">' + hex(x, 2) + '</span><span style="font-size:14px">' + (rempli ? oct : '··') + '</span></div>';
+    }
+    E('m2-rue').innerHTML = h;
+  }
+  function msgRue() {
+    var t = +E('m2-ty').value, a = +E('m2-ta2').value;
+    E('m2-m1b').textContent = t === 1
+      ? 'Un char fait 1 octet : il tient dans une seule case, l’adresse ' + hex(a, 2) + '.'
+      : 'Cette donnée fait ' + t + ' octets, mais une case ne contient qu’un octet. Elle occupe donc ' + t + ' cases qui se suivent, de ' + hex(a, 2) + ' à ' + hex(a + t - 1, 2) + '. L’adresse de la donnée est celle de sa première case : ' + hex(a, 2) + '. (Sur x86, l’octet de poids faible est rangé en premier : c’est le boutisme, onglet 4.)';
+  }
+  var seqRue = new Seq(E('m2-seq1'), function () {
+    var t = +E('m2-ty').value, a = +E('m2-ta2').value, V = VALS[t], s = [];
+    for (var k = 1; k <= t; k++) (function (k) {
+      s.push({ d: 800, f: function () { rendRue(k); pop(E('m2-r' + (a + k - 1))); E('m2-m1b').textContent = 'Octet ' + k + ' / ' + t + ' : 0x' + V[t - k] + ' va dans la case ' + hex(a + k - 1, 2) + '.' + (k === t ? ' ' : ''); if (k === t) later(msgRue, 700); } });
+    })(k);
+    return s;
+  }, { auto: '▶ Ranger la donnée', init: function () { rendRue(0); E('m2-m1b').textContent = 'On va ranger la valeur octet par octet, une case à la fois.'; } });
+  function chRue() { stopAll(); seqRue.reset(); rendRue(99); msgRue(); }
+  E('m2-ty').addEventListener('change', chRue);
+  E('m2-ta2').addEventListener('change', chRue);
+
+  function rendMots(cur) {
+    var w = +E('m2-ws').value, h = '<div style="display:flex;gap:10px;flex-wrap:wrap">', nm = 16 / w;
+    for (var m = 0; m < nm; m++) {
+      h += '<div class="m2-mot' + (m === cur ? ' lu' : '') + '"><div style="font-size:12px;color:var(--text-secondary);margin-bottom:4px">mot ' + m + ' · adresse ' + hex(m * w, 2) + '</div><div style="display:flex;gap:3px">';
+      for (var c = 0; c < w; c++) { var a = m * w + c; h += '<div class="m2-cel' + (m === cur ? ' m2-sel' : '') + '" id="m2-w' + a + '" style="width:38px;height:38px"><span class="m2-adr">' + hex(a, 2) + '</span></div>'; }
+      h += '</div></div>';
+    }
+    E('m2-mots').innerHTML = h + '</div>';
+  }
+  function msgMots() {
+    var w = +E('m2-ws').value;
+    E('m2-m1c').textContent = 'Les cases font toujours un octet. Un processeur ' + (w * 8) + ' bits les regroupe par ' + w + ' : c’est un mot. Il lit ou écrit un mot entier en un seul accès, au lieu de ' + w + ' accès case par case. Les mots commencent aux adresses multiples de ' + w + ' (' + [0, 1, 2].map(function (i) { return hex(i * w, 2); }).join(', ') + '…). Changer de processeur change la taille du mot, pas celle des cases.';
+  }
+  var seqMot = new Seq(E('m2-seq2'), function () {
+    var w = +E('m2-ws').value;
+    return [
+      { d: 1400, f: function () { rendMots(-1); E('m2-m1c').textContent = '1. Le processeur envoie une seule adresse, celle du mot 1 : ' + hex(w, 2) + '.'; } },
+      { d: 1400, f: function () { rendMots(1); for (var c = 0; c < w; c++) pop(E('m2-w' + (w + c))); E('m2-m1c').textContent = '2. Il reçoit d’un coup les ' + w + ' cases du mot 1 (' + hex(w, 2) + ' à ' + hex(2 * w - 1, 2) + '), soit ' + (w * 8) + ' bits, en un seul accès mémoire.'; } }
+    ];
+  }, { auto: '▶ Lire le mot 1', init: function () { rendMots(-1); msgMots(); } });
+  E('m2-ws').addEventListener('change', function () { seqMot.reset(); });
+
+  function rendAdrs(lim) {
+    var n = +E('m2-nb').value, tot = Math.pow(2, n), h = '', vis = Math.min(tot, 64);
+    E('m2-nbv').textContent = n + ' bit' + (n > 1 ? 's' : '');
+    for (var i = 0; i < vis; i++) {
+      var on = lim === undefined || i <= lim;
+      h += '<div class="m2-cel' + (lim !== undefined && i === lim ? ' m2-hot' : '') + '" style="width:' + (n > 5 ? 62 : 52) + 'px;height:46px;opacity:' + (on ? 1 : .25) + '"><span style="font-size:12px">' + pad(i.toString(2), n) + '</span><span class="m2-adr">case ' + i + '</span></div>';
+    }
+    E('m2-adrs').innerHTML = h + (tot > vis ? '<div style="align-self:center;font-size:13px;color:var(--text-secondary)">… jusqu’à ' + pad((tot - 1).toString(2), n) + '</div>' : '');
+    E('m2-m1d').textContent = 'L’adresse est un numéro écrit en binaire. Avec ' + n + ' bit' + (n > 1 ? 's' : '') + ', on peut écrire ' + fmt(tot) + ' numéros différents (de ' + pad('0', n) + ' à ' + pad((tot - 1).toString(2), n) + '), donc numéroter 2^' + n + ' = ' + fmt(tot) + ' cases. Chaque bit en plus double le nombre de cases. Les cases font toujours 1 octet. Sur une vraie machine 32 bits : 2^32 = 4 294 967 296 cases, soit 4 Gio.';
+  }
+  E('m2-nb').addEventListener('input', function () { stopAll(); rendAdrs(); });
+  E('m2-cpt').addEventListener('click', function () {
+    stopAll(); var n = +E('m2-nb').value, tot = Math.min(Math.pow(2, n), 64), pas = Math.max(80, Math.min(400, 3200 / tot));
+    for (var i = 0; i < tot; i++) (function (i) { later(function () { rendAdrs(i); }, i * pas); })(i);
+    later(function () { rendAdrs(); }, tot * pas + 300);
+  });
+
+  /* ================= 3. ALIGNEMENT ================= */
+  function g2(lus, err) {
+    var t = +E('m2-tl').value, a = +E('m2-ad').value, h = '';
+    E('m2-adv').textContent = a + ' (' + hex(a, 2) + ')';
+    for (var r = 0; r < 6; r++) {
+      var lu = lus && lus.indexOf(r) >= 0;
+      h += '<div class="m2-mot' + (lu ? (err ? ' err' : ' lu') : '') + '"><div style="font-size:11px;color:var(--text-secondary);margin-bottom:3px">mot ' + r + '</div><div style="display:flex;gap:3px">';
+      for (var c = 0; c < 4; c++) { var x = r * 4 + c, on = x >= a && x < a + t; h += '<div class="m2-cel' + (on ? ' m2-sel' : '') + '" style="width:34px;height:34px"><span class="m2-adr' + (x % t === 0 ? ' al' : '') + '">' + x + '</span></div>'; }
+      h += '</div></div>';
+    }
+    E('m2-g2').innerHTML = h;
+  }
+  function msgAl() {
+    var t = +E('m2-tl').value, a = +E('m2-ad').value, m1 = Math.floor(a / 4), m2 = Math.floor((a + t - 1) / 4), ok = a % t === 0, m = E('m2-m2'), strict = E('m2-proc').value === 'strict';
+    m.className = 'm2-msg ' + (ok ? 'm2-ok' : 'm2-ko');
+    m.textContent = ok ? ('Aligné : ' + a + ' % ' + t + ' = 0. ' + (t <= 4 ? 'La donnée tient dans un seul mot : un seul accès mémoire.' : 'La donnée occupe exactement 2 mots entiers : 2 accès, le minimum pour 8 octets.'))
+      : ('Non aligné : ' + a + ' % ' + t + ' = ' + (a % t) + ' ≠ 0. ' + (m2 > m1 ? 'La donnée est à cheval sur le mot ' + m1 + ' et le mot ' + m2 + '. ' : '') + (strict ? 'Sur un processeur strict, cet accès est interdit : le programme s’arrête avec une erreur.' : (m2 > m1 ? 'Le x86 lit les deux mots puis recolle les morceaux : plus lent.' : 'Ici elle tient dans un mot, mais la règle n’est pas respectée.')) + ' Lancez l’animation.');
+  }
+  function chAl() { stopAll(); seqAl.reset(); g2(); msgAl(); }
+  var seqAl = new Seq(E('m2-seq3'), function () {
+    var t = +E('m2-tl').value, a = +E('m2-ad').value, m1 = Math.floor(a / 4), m2 = Math.floor((a + t - 1) / 4), acc = [], s = [], m = E('m2-m2');
+    var strict = E('m2-proc').value === 'strict', ok = a % t === 0;
+    if (strict && !ok) {
+      s.push({ d: 1400, f: function () { g2(); m.className = 'm2-msg m2-neu'; m.textContent = '1. Le processeur vérifie l’adresse : ' + a + ' % ' + t + ' = ' + (a % t) + '.'; } });
+      s.push({ d: 1400, f: function () { g2([m1], true); m.className = 'm2-msg m2-ko'; m.textContent = '2. Ce n’est pas 0 : accès refusé. Le processeur déclenche une exception (erreur d’adresse) et le programme s’arrête. Il faut placer la donnée à une adresse multiple de ' + t + '.'; } });
+      return s;
+    }
+    for (var r = m1; r <= m2; r++) acc.push(r);
+    acc.forEach(function (r, i) { s.push({ d: 1200, f: function () { g2(acc.slice(0, i + 1)); m.className = 'm2-msg m2-neu'; m.textContent = 'Accès ' + (i + 1) + ' : le processeur lit le mot ' + r + ' (cases ' + (r * 4) + ' à ' + (r * 4 + 3) + ').'; } }); });
+    s.push({ d: 1200, f: function () { g2(acc); var mini = Math.ceil(t / 4); m.className = 'm2-msg ' + (acc.length > mini ? 'm2-ko' : 'm2-ok'); m.textContent = (acc.length > 1 && t <= 4 ? 'Il recolle les morceaux des deux mots. ' : '') + 'Total : ' + acc.length + ' accès mémoire. ' + (acc.length === mini ? 'C’est le minimum : la donnée est bien placée.' : 'Avec une adresse alignée, il en faudrait ' + mini + '.'); } });
+    return s;
+  }, { auto: '▶ Lire la donnée', init: function () { g2(); msgAl(); } });
+  E('m2-tl').addEventListener('change', chAl);
+  E('m2-ad').addEventListener('input', chAl);
+  E('m2-proc').addEventListener('change', chAl);
+
+  /* ================= 4. BOUTISME ================= */
+  function lireHx() {
+    var v = E('m2-hx').value.trim().replace(/^0x/i, '');
+    if (!/^[0-9a-fA-F]{1,8}$/.test(v)) { E('m2-hxe').textContent = 'Entrez de 1 à 8 chiffres hexadécimaux.'; return null; }
+    E('m2-hxe').textContent = ''; v = v.toUpperCase(); while (v.length < 8) v = '0' + v;
+    return [v.substr(0, 2), v.substr(2, 2), v.substr(4, 2), v.substr(6, 2)];
+  }
+  function g3(nb) {
+    var B = lireHx(); if (!B) return;
+    var poids = ['poids fort', '', '', 'poids faible'], h = '';
+    for (var i = 0; i < 4; i++) h += '<div style="text-align:center"><div class="m2-cel' + (i === 3 ? ' m2-hot' : '') + '" style="width:54px;height:38px;font-size:16px">' + B[i] + '</div><div class="m2-adr" style="height:14px">' + poids[i] + '</div></div>';
+    E('m2-dec').innerHTML = '<span class="m2-lbl" style="margin-right:6px">la valeur, découpée en 4 octets :</span>' + h;
+    function col(t, ord, id) {
+      var c = '<div style="flex:1;min-width:220px"><div style="font-size:14px;font-weight:600;margin-bottom:6px">' + t + '</div>';
+      for (var i = 0; i < 4; i++) {
+        var vu = nb === undefined || i < nb;
+        c += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span class="m2-adr" style="width:44px">' + hex(256 + i, 3) + '</span><div class="m2-cel' + (vu && ord[i] === B[3] ? ' m2-hot' : '') + '" id="' + id + i + '" style="width:62px;height:32px">' + (vu ? ord[i] : '··') + '</div><span style="font-size:12px;color:var(--text-secondary)">' + (i === 0 ? '← plus petite adresse' : '') + '</span></div>';
+      }
+      return c + '</div>';
+    }
+    E('m2-g3').innerHTML = '<div style="display:flex;gap:24px;flex-wrap:wrap">' + col('Little-endian (x86)', [B[3], B[2], B[1], B[0]], 'm2-le') + col('Big-endian (réseau, Motorola)', B, 'm2-be') + '</div>';
+    E('m2-gdb').innerHTML = '(gdb) x/4xb &amp;n &nbsp;→ <b>0x' + B[3].toLowerCase() + ' 0x' + B[2].toLowerCase() + ' 0x' + B[1].toLowerCase() + ' 0x' + B[0].toLowerCase() + '</b> &nbsp;<span class="m2-lbl">octet par octet : semble « à l’envers »</span><br>(gdb) x/xw &amp;n &nbsp;&nbsp;→ <b>0x' + B.join('').toLowerCase() + '</b> &nbsp;<span class="m2-lbl">en mot : gdb remet les octets dans l’ordre</span>';
+    if (nb === undefined) E('m2-m3').textContent = 'Little-endian : le « petit bout » (poids faible, ' + B[3] + ') va à la plus petite adresse. Big-endian : le « gros bout » (' + B[0] + ') d’abord, dans l’ordre où on écrit le nombre. Le contenu est le même, seul l’ordre des octets change.';
+  }
+  E('m2-hx').addEventListener('input', function () { stopAll(); seqBo.reset(); g3(); });
+  var seqBo = new Seq(E('m2-seq4'), function () {
+    var B = lireHx(); if (!B) return [];
+    var s = [];
+    for (var k = 1; k <= 4; k++) (function (k) {
+      s.push({ d: 1100, f: function () { g3(k); pop(E('m2-le' + (k - 1))); pop(E('m2-be' + (k - 1))); E('m2-m3').textContent = 'Case ' + hex(256 + k - 1, 3) + ' : little-endian y met ' + B[4 - k] + ' (' + (k === 1 ? 'le poids faible' : k === 4 ? 'le poids fort' : 'octet suivant') + '), big-endian y met ' + B[k - 1] + '.'; } });
+    })(k);
+    s.push({ d: 1000, f: function () { g3(); } });
+    return s;
+  }, { auto: '▶ Ranger octet par octet', init: function () { if (lireHx()) { g3(0); E('m2-m3').textContent = 'On range les 4 octets, un par case, à partir de l’adresse 0x100.'; } } });
+
+  /* ================= 5. EXERCICES ================= */
+  var TYPES = [['short', 2], ['int', 4], ['long long', 8]];
+  var exo = null, nbOk = 0, nbTot = 0, serie = 0;
+  function hb(n) { return pad(n.toString(16).toUpperCase(), 2); }
+  function cases(list) { return '<div class="ex-cases">' + list.map(function (c) { return '<div class="m2-cel' + (c[2] ? ' m2-sel' : '') + '" style="width:50px;height:46px"><span class="m2-adr">' + c[0] + '</span><span>' + c[1] + '</span></div>'; }).join('') + '</div>'; }
+  function genere(th) {
+    if (th === 'tout') th = ['al', 'acc', 'le', 'lire', 'occ', 'bits'][rnd(0, 5)];
+    var T = TYPES[rnd(0, 2)], t = T[1], e = { th: th };
+    if (th === 'al') {
+      var a = rnd(0, 7) * 2 + (Math.random() < .3 ? 1 : 0); if (Math.random() < .4) a = rnd(0, 7) * t;
+      e.q = 'Un <span class="mono">' + T[0] + '</span> (' + t + ' octets) est rangé à l’adresse <span class="mono">' + hex(a, 2) + '</span>. Est-il aligné ?';
+      e.choix = ['Oui', 'Non']; e.rep = a % t === 0 ? 0 : 1;
+      e.corr = hex(a, 2) + ' = ' + a + ' en décimal. ' + a + ' % ' + t + ' = ' + (a % t) + (a % t === 0 ? ' : c’est un multiple de ' + t + ', la donnée est alignée.' : ' ≠ 0 : ce n’est pas un multiple de ' + t + ', la donnée n’est pas alignée.');
+    } else if (th === 'acc') {
+      var a2 = rnd(0, 13), t2 = [2, 4, 8][rnd(0, 2)], m1 = Math.floor(a2 / 4), m2 = Math.floor((a2 + t2 - 1) / 4);
+      e.q = 'Processeur 32 bits (mots de 4 octets). Combien d’accès mémoire pour lire une donnée de <span class="mono">' + t2 + ' octets</span> à l’adresse <span class="mono">' + a2 + '</span> ?';
+      e.rep = String(m2 - m1 + 1); e.num = true;
+      e.corr = 'Elle occupe les cases ' + a2 + ' à ' + (a2 + t2 - 1) + '. Première case dans le mot ' + a2 + ' ÷ 4 = ' + m1 + ', dernière dans le mot ' + (a2 + t2 - 1) + ' ÷ 4 = ' + m2 + ' (divisions entières). Mots ' + m1 + ' à ' + m2 + ' : ' + (m2 - m1 + 1) + ' accès.';
+      var l = []; for (var x = m1 * 4; x <= m2 * 4 + 3; x++) l.push([x, x >= a2 && x < a2 + t2 ? '■' : '', x >= a2 && x < a2 + t2]); e.vis = l;
+    } else if (th === 'le' || th === 'lire') {
+      var B = [rnd(1, 255), rnd(0, 255), rnd(0, 255), rnd(0, 255)], base = 0x100 + rnd(0, 15) * 4;
+      var val = '0x' + B.map(hb).join('');
+      if (th === 'le') {
+        var k = rnd(0, 3);
+        e.q = 'Sur x86, l’int <span class="mono">' + val + '</span> est rangé à l’adresse <span class="mono">' + hex(base, 3) + '</span>. Quel octet se trouve à l’adresse <span class="mono">' + hex(base + k, 3) + '</span> ?';
+        e.rep = hb(B[3 - k]); e.hex = true;
+        e.corr = 'Little-endian : le poids faible en premier. Les cases ' + hex(base, 3) + ' à ' + hex(base + 3, 3) + ' contiennent ' + [3, 2, 1, 0].map(function (i) { return hb(B[i]); }).join(' ') + '. À ' + hex(base + k, 3) + ' (case n°' + k + ') : 0x' + hb(B[3 - k]) + '.';
+        e.visApres = [0, 1, 2, 3].map(function (i) { return [hex(base + i, 3), hb(B[3 - i]), i === k]; });
+      } else {
+        e.q = 'Sur x86, les cases <span class="mono">' + hex(base, 3) + '</span> à <span class="mono">' + hex(base + 3, 3) + '</span> contiennent les octets ci-dessous. Quelle valeur (en hexa) a l’int rangé à <span class="mono">' + hex(base, 3) + '</span> ?';
+        e.vis = [0, 1, 2, 3].map(function (i) { return [hex(base + i, 3), hb(B[3 - i]), false]; });
+        e.rep = B.map(hb).join(''); e.hex = true;
+        e.corr = 'Le premier octet (adresse la plus petite) est le poids faible. On relit donc de la dernière case vers la première : ' + [0, 1, 2, 3].map(function (i) { return hb(B[i]); }).join(' ') + ' → ' + val + '.';
+      }
+    } else if (th === 'occ') {
+      var a3 = rnd(0, 6) * t;
+      e.q = 'Un <span class="mono">' + T[0] + '</span> (' + t + ' octets) est rangé à l’adresse <span class="mono">' + hex(a3, 2) + '</span>. Quelle est l’adresse de sa <b>dernière</b> case ?';
+      e.rep = hb(a3 + t - 1); e.hex = true;
+      e.corr = t + ' octets = ' + t + ' cases qui se suivent : de ' + hex(a3, 2) + ' à ' + hex(a3, 2) + ' + ' + t + ' − 1 = ' + hex(a3 + t - 1, 2) + '.';
+    } else {
+      if (Math.random() < .5) { var n = rnd(4, 20); e.q = 'Une adresse est codée sur <span class="mono">' + n + ' bits</span>. Combien de cases peut-on numéroter ?'; e.rep = String(Math.pow(2, n)); e.num = true; e.corr = '2^' + n + ' = ' + fmt(Math.pow(2, n)) + ' numéros différents, donc ' + fmt(Math.pow(2, n)) + ' cases (de 1 octet chacune).'; }
+      else { var n2 = rnd(4, 16); e.q = 'Il faut numéroter <span class="mono">' + fmt(Math.pow(2, n2)) + '</span> cases. Combien de bits d’adresse faut-il au minimum ?'; e.rep = String(n2); e.num = true; e.corr = fmt(Math.pow(2, n2)) + ' = 2^' + n2 + ' : il faut ' + n2 + ' bits.'; }
+    }
+    return e;
+  }
+  function norm(s, e) { s = String(s).trim().replace(/\s/g, ''); if (e.hex) { s = s.replace(/^0x/i, '').toUpperCase().replace(/^0+(?=.)/, ''); return s; } return s.replace(/^0+(?=.)/, ''); }
+  function nouvel() {
+    exo = genere(E('ex-theme').value); exo.fini = false;
+    E('ex-q').innerHTML = exo.q;
+    E('ex-vis').innerHTML = exo.vis && exo.th === 'lire' ? cases(exo.vis) : '';
+    E('ex-retour').innerHTML = '';
+    if (exo.choix) E('ex-zone').innerHTML = exo.choix.map(function (c, i) { return '<button type="button" data-c="' + i + '">' + c + '</button>'; }).join('') + '<button type="button" class="act sec" id="ex-sol">Voir la correction</button>';
+    else E('ex-zone').innerHTML = '<label class="m2-lbl" for="ex-rep">Votre réponse</label><input type="text" id="ex-rep" size="14" spellcheck="false" autocomplete="off" style="font-family:var(--font-mono)"><button type="button" class="act" id="ex-verif">Vérifier</button><button type="button" class="act sec" id="ex-sol">Voir la correction</button>';
+    all('#ex-zone [data-c]').forEach(function (b) { b.addEventListener('click', function () { verifie(+b.dataset.c); }); });
+    if (E('ex-verif')) { E('ex-verif').addEventListener('click', function () { verifie(E('ex-rep').value); }); E('ex-rep').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') verifie(E('ex-rep').value); }); }
+    E('ex-sol').addEventListener('click', function () { corrige(null); });
+    signaleHauteur();
+  }
+  function corrige(bon) {
+    var vis = exo.visApres ? cases(exo.visApres) : (exo.vis && exo.th !== 'lire' ? cases(exo.vis) : '');
+    var rep = exo.choix ? exo.choix[exo.rep] : (exo.hex ? '0x' + exo.rep : fmt(exo.rep));
+    E('ex-retour').innerHTML = '<div class="m2-msg ' + (bon === true ? 'm2-ok' : bon === false ? 'm2-ko' : 'm2-neu') + '">' + (bon === true ? '<b>Juste !</b> ' : bon === false ? '<b>Pas tout à fait.</b> La réponse est <b class="mono">' + esc(rep) + '</b>. ' : 'Réponse : <b class="mono">' + esc(rep) + '</b>. ') + esc(exo.corr) + vis + '</div>';
+    signaleHauteur();
+  }
+  function verifie(v) {
+    if (!exo || exo.fini) return;
+    var bon = exo.choix ? v === exo.rep : norm(v, exo) === norm(exo.rep, exo);
+    if (!exo.choix && !String(v).trim()) return;
+    exo.fini = true; nbTot++; if (bon) { nbOk++; serie++; } else serie = 0;
+    E('ex-ok').textContent = nbOk + ' / ' + nbTot; E('ex-serie').textContent = serie;
+    corrige(bon);
+  }
+  E('ex-nouveau').addEventListener('click', nouvel);
+  E('ex-theme').addEventListener('change', nouvel);
+
+  /* ================= 6. QUIZ ================= */
+  Quiz(E('m2-quiz'), E('m2-sc'), [
+    ['Combien d’octets contient une case mémoire ?', ['1', '4', 'Ça dépend du processeur'], 0, 'Une case contient toujours exactement 1 octet. C’est le mot qui dépend du processeur.'],
+    ['Un int (4 octets) est rangé à l’adresse 0x20. Quelles cases occupe-t-il ?', ['Seulement 0x20', '0x20 à 0x23', '0x20 à 0x24'], 1, '4 octets = 4 cases qui se suivent : 0x20, 0x21, 0x22 et 0x23.'],
+    ['Une adresse sur 10 bits permet de numéroter :', ['10 cases', '100 cases', '1 024 cases'], 2, '2^10 = 1 024 numéros différents, donc 1 024 cases.'],
+    ['Sur un processeur 64 bits, un mot fait :', ['8 octets', '64 octets', '1 octet'], 0, '64 bits = 8 octets, lus en un seul accès.'],
+    ['Quel bus transporte le numéro de la case visée ?', ['le bus de données', 'le bus d’adresses', 'le bus de commande'], 1, 'Le bus d’adresses dit « quelle case » ; le bus de données transporte la valeur.'],
+    ['Un int (4 octets) à l’adresse 0x0A est-il aligné ?', ['Oui', 'Non'], 1, '0x0A = 10 et 10 % 4 = 2 ≠ 0 : il n’est pas aligné.'],
+    ['Un short (2 octets) à l’adresse 0x06 est-il aligné ?', ['Oui', 'Non'], 0, '6 % 2 = 0 : un short doit seulement commencer à une adresse paire.'],
+    ['Processeur 32 bits : combien d’accès pour lire un int à l’adresse 6 ?', ['1', '2', '4'], 1, 'Cases 6 à 9 : à cheval sur le mot 1 (4 à 7) et le mot 2 (8 à 11). Deux accès.'],
+    ['Sur x86, 0x12345678 rangé à l’adresse 0x200 : quel octet est à 0x200 ?', ['0x12', '0x78', '0x34'], 1, 'x86 est little-endian : l’octet de poids faible (0x78) est à la plus petite adresse.'],
+    ['Sur x86, les cases 0x10 à 0x13 contiennent 44 33 22 11. Quel int est rangé à 0x10 ?', ['0x44332211', '0x11223344', '0x11'], 1, 'Le premier octet est le poids faible : on relit à l’envers, 0x11223344.'],
+    ['Que devient le contenu de la RAM quand on coupe le courant ?', ['Il est conservé', 'Il est perdu'], 1, 'La RAM est volatile.']
+  ], 'la partie 1');
+
+  /* ================= démarrage ================= */
+  rendOctet(); rendRue(99); msgRue(); rendAdrs(); sub(0);
+  surOuverture.push(function () { seqBus.reset(); seqRue.reset(); rendRue(99); msgRue(); seqMot.reset(); seqAl.reset(); seqBo.reset(); g3(); });
+  initBus(); g2(); msgAl(); g3(); nouvel();
+
+  ouvrirHash();
+  setInterval(function () { var b = document.body.getBoundingClientRect().height; if (b && b !== window.__hPrev) { window.__hPrev = b; signaleHauteur(); } }, 700);
+})();
+</script>
+</body>
+</html>

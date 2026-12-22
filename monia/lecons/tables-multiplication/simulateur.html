@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نتعلّم الضرب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#17132b);--ink:light-dark(#2a2140,#f6f2ff);--soft:light-dark(#fff3dc,#231d3d);
+--top:light-dark(#ff7a1a,#b8510a);--blue:light-dark(#2f6df6,#7aa4ff);--pink:light-dark(#e8336b,#ff7aa2);
+--ok:light-dark(#1d9a55,#5fd696);--line:light-dark(#f1dfc0,#3a3160);--card:light-dark(#fff,#1f1a38);--dot:light-dark(#e9e1f5,#34295a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.6 "Baloo Bhaijaan 2",Tahoma,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--top);color:#fff;padding-top:22px;padding-bottom:0}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0;font-weight:800}
+header p{margin:4px 0 16px;font-size:18px;opacity:.95}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:0}
+nav button{flex:none;border:0;background:rgba(255,255,255,.22);color:#fff;font:700 18px/1 inherit;font-family:inherit;padding:14px 18px;border-radius:16px 16px 0 0;cursor:pointer;min-height:48px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+button{font-family:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+main{padding-top:24px;padding-bottom:48px}
+section[hidden]{display:none}
+.split{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:760px){.split{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--soft);border-radius:22px;padding:18px}
+.panel h2{margin:0 0 6px;font-size:26px;line-height:1.2}
+.panel p{margin:0 0 12px}
+.step{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}
+.step span{font-weight:700}
+.step div{display:flex;align-items:center;gap:8px}
+.step b{font-size:32px;width:46px;text-align:center}
+.round{width:48px;height:48px;border-radius:50%;border:0;background:var(--blue);color:#fff;font-size:28px;line-height:1;cursor:pointer;font-weight:800}
+.round:disabled{opacity:.35;cursor:default}
+.btn{border:0;background:var(--pink);color:#fff;border-radius:14px;padding:10px 18px;min-height:48px;font-size:19px;font-weight:700;cursor:pointer}
+.btn.alt{background:var(--blue)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stage{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:18px;min-height:320px}
+.eq{direction:ltr;unicode-bidi:isolate;display:inline-block;font-weight:800;white-space:nowrap}
+.say{font-size:20px;margin:0 0 6px}
+.big{font-size:clamp(30px,5vw,46px);line-height:1.2;margin:6px 0;text-align:center}
+.add{font-size:clamp(18px,3vw,24px);text-align:center;color:var(--blue);margin:0;overflow-wrap:anywhere;white-space:normal}
+.res{color:var(--pink)}
+/* groups */
+.baskets{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-bottom:14px}
+.basket{position:relative;background:light-dark(#f6e3c4,#3b2f22);border:4px solid #b9773a;border-radius:14px 14px 40px 40px;padding:10px 8px 14px;display:flex;flex-wrap:wrap;gap:2px;justify-content:center;width:118px;min-height:96px;align-content:flex-start}
+.basket i{position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);background:#b9773a;color:#fff;font-style:normal;font-weight:800;border-radius:12px;padding:0 10px;font-size:16px}
+.apple{width:32px;height:32px;position:relative;transition:transform .2s}
+.apple svg{width:100%;height:100%;display:block}
+.apple.on{transform:scale(1.25)}
+.apple em{position:absolute;inset:auto 0 -6px 0;text-align:center;font-style:normal;font-size:13px;font-weight:800;color:#fff;background:var(--blue);border-radius:8px;line-height:1.3;width:max-content;margin:auto;padding:0 4px;direction:ltr}
+/* grid */
+.dots{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;max-width:460px;margin:0 auto 12px;direction:ltr}
+.dots button{aspect-ratio:1;border-radius:50%;border:0;background:var(--dot);cursor:pointer;padding:0;transition:background .15s,transform .15s}
+.dots button.f{background:var(--blue)}
+.dots button.f.c{background:var(--pink)}
+.hintrow{font-size:15px;text-align:center;opacity:.8;margin:0 0 6px}
+/* number line */
+#nl{width:100%;height:190px;display:block;direction:ltr}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-width:48px;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;font-weight:800;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.chain{direction:ltr;text-align:center;font-weight:800;font-size:22px;color:var(--blue);min-height:36px;overflow-wrap:anywhere}
+/* table */
+.tlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:480px){.tlist{grid-template-columns:minmax(0,1fr)}}
+.tlist button{display:flex;justify-content:space-between;align-items:center;gap:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:8px 14px;min-height:52px;font-size:24px;cursor:pointer;direction:ltr}
+.tlist button b{min-width:56px;text-align:center;border-radius:10px;background:var(--dot);color:transparent}
+.tlist button.open b{background:var(--pink);color:#fff}
+.tip{background:var(--card);border-radius:16px;padding:12px 14px;border-inline-start:6px solid var(--top);margin-top:12px}
+.scroll{overflow-x:auto}
+table.py{border-collapse:separate;border-spacing:3px;margin:0 auto;font-weight:700}
+.py td,.py th{width:42px;height:40px;text-align:center;border-radius:8px;background:var(--card);font-size:17px;cursor:pointer}
+.py th{background:var(--top);color:#fff}
+.py td.hl{background:light-dark(#dfe8ff,#2c3a6e)}
+.py td.me{background:var(--pink);color:#fff}
+.py td.sq{box-shadow:inset 0 0 0 2px var(--top)}
+/* quiz */
+.q{font-size:clamp(44px,9vw,72px);text-align:center;line-height:1.1;margin:10px 0 16px}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:520px;margin:0 auto}
+.choices button{min-height:72px;font-size:34px;font-weight:800;border-radius:18px;border:3px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.choices button.good{background:var(--ok);border-color:var(--ok);color:#fff}
+.choices button.bad{background:var(--pink);border-color:var(--pink);color:#fff}
+.stars{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin-bottom:6px}
+.stars svg{width:30px;height:30px}
+.fb{text-align:center;font-size:22px;min-height:40px;margin:12px 0 4px;font-weight:700}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--pink)}
+.mini{display:grid;gap:3px;justify-content:center;margin:8px auto;direction:ltr}
+.mini span{width:14px;height:14px;border-radius:50%;background:var(--blue)}
+.center{text-align:center}
+.chk{display:flex;flex-wrap:wrap;gap:6px}
+footer{background:var(--top);color:#fff;padding-top:16px;padding-bottom:16px;font-size:15px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="ap" viewBox="0 0 40 40">
+  <path d="M20 13c-4-4-15-3-15 8 0 9 7 17 11 16 2-.6 6-.6 8 0 4 1 11-7 11-16 0-11-11-12-15-8z" fill="#e53935"/>
+  <path d="M27 14c5 2 6 9 3 15-2 4-5 7-7 7 3-4 6-12 4-22z" fill="#b71c1c" opacity=".55"/>
+  <ellipse cx="12" cy="20" rx="2.6" ry="5" fill="#fff" opacity=".45"/>
+  <path d="M20 13c0-4 1-7 3-9" stroke="#6b3e1d" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <path d="M22 8c3-4 8-4 10-2-3 3-7 4-10 2z" fill="#3aa845"/>
+ </symbol>
+ <symbol id="st" viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z"/></symbol>
+</svg>
+
+<header class="band">
+ <div class="wrap">
+  <h1>نتعلّم الضرب</h1>
+  <p>محاكي تفاعلي · السنة الثالثة ابتدائي · الثلاثي الثاني<br><b>إعداد: الأستاذة منية الدريدي</b></p>
+  <nav role="tablist" id="tabs">
+   <button role="tab" data-t="groups">المجموعات</button>
+   <button role="tab" data-t="grid">الشبكة</button>
+   <button role="tab" data-t="line">القفزات</button>
+   <button role="tab" data-t="table">جدول الضرب</button>
+   <button role="tab" data-t="quiz">تحدَّ نفسك</button>
+  </nav>
+ </div>
+</header>
+
+<main class="band"><div class="wrap">
+
+ <section id="groups" class="split">
+  <div class="panel">
+   <h2>الضرب جمعٌ متكرّر</h2>
+   <p>نضع نفس العدد من التفاح في كلّ سلّة. كم تفاحة عندنا في الجملة؟</p>
+   <div class="step"><span>عدد السلال</span><div><button class="round" data-k="g" data-d="-1" aria-label="أنقص">−</button><b id="gv"></b><button class="round" data-k="g" data-d="1" aria-label="أضف">+</button></div></div>
+   <div class="step"><span>التفاح في كلّ سلّة</span><div><button class="round" data-k="n" data-d="-1" aria-label="أنقص">−</button><b id="nv"></b><button class="round" data-k="n" data-d="1" aria-label="أضف">+</button></div></div>
+   <div class="row"><button class="btn" id="count">نعدّ معًا</button></div>
+  </div>
+  <div class="stage">
+   <div class="baskets" id="baskets"></div>
+   <p class="say center" id="gsay"></p>
+   <p class="add" id="gadd"></p>
+   <p class="big" id="geq"></p>
+  </div>
+ </section>
+
+ <section id="grid" class="split" hidden>
+  <div class="panel">
+   <h2>شبكة النقاط</h2>
+   <p>المس نقطة في الشبكة لتختار عدد الصفوف وعدد النقاط في كلّ صفّ.</p>
+   <div class="step"><span>الصفوف</span><div><button class="round" data-k="r" data-d="-1" aria-label="أنقص">−</button><b id="rv"></b><button class="round" data-k="r" data-d="1" aria-label="أضف">+</button></div></div>
+   <div class="step"><span>النقاط في كلّ صفّ</span><div><button class="round" data-k="c" data-d="-1" aria-label="أنقص">−</button><b id="cv"></b><button class="round" data-k="c" data-d="1" aria-label="أضف">+</button></div></div>
+   <div class="row"><button class="btn alt" id="rot">ندوّر الشبكة</button></div>
+   <div class="tip">إذا بدّلنا العددين لا تتغيّر النتيجة: <span class="eq">3 × 5 = 5 × 3</span></div>
+  </div>
+  <div class="stage">
+   <p class="hintrow">الصفّ الأخير بلون مختلف لنراه جيّدًا</p>
+   <div class="dots" id="dots"></div>
+   <p class="say center" id="rsay"></p>
+   <p class="add" id="radd"></p>
+   <p class="big" id="req"></p>
+  </div>
+ </section>
+
+ <section id="line" class="split" hidden>
+  <div class="panel">
+   <h2>القفزات على المستقيم العددي</h2>
+   <p>الضفدع يقفز دائمًا نفس المسافة. اختر طول القفزة ثمّ اقفز!</p>
+   <p><b>طول القفزة</b></p>
+   <div class="chips" id="jchips"></div>
+   <div class="row" style="margin-top:14px"><button class="btn" id="jump">قفزة!</button><button class="btn ghost" id="jreset">من جديد</button></div>
+  </div>
+  <div class="stage">
+   <svg id="nl" role="img" aria-label="المستقيم العددي"></svg>
+   <p class="say center" id="jsay"></p>
+   <p class="chain" id="jchain"></p>
+   <p class="big" id="jeq"></p>
+  </div>
+ </section>
+
+ <section id="table" hidden>
+  <div class="split">
+   <div class="panel">
+    <h2>جداول الضرب</h2>
+    <p>اختر جدولًا، ثمّ المس كلّ عمليّة لترى النتيجة. حاول أن تتذكّرها قبل أن تلمس!</p>
+    <div class="chips" id="tchips"></div>
+    <div class="row" style="margin-top:14px"><button class="btn alt" id="tall">أظهر الكلّ</button><button class="btn ghost" id="tnone">أخفِ الكلّ</button></div>
+    <div class="tip" id="ttip"></div>
+   </div>
+   <div class="stage">
+    <div class="tlist" id="tlist"></div>
+   </div>
+  </div>
+  <div class="panel" style="margin-top:24px">
+   <h2>جدول فيثاغورس</h2>
+   <p>المس أيّ خانة لترى العمليّة. الخانات المؤطّرة هي ضرب العدد في نفسه.</p>
+   <p class="big" id="pyeq"></p>
+   <div class="scroll"><table class="py" id="py"></table></div>
+  </div>
+ </section>
+
+ <section id="quiz" class="split" hidden>
+  <div class="panel">
+   <h2>تحدَّ نفسك</h2>
+   <p>اختر الجداول التي تريد أن تتدرّب عليها، ثمّ أجب عن 10 أسئلة.</p>
+   <div class="chips" id="qchips"></div>
+   <div class="row" style="margin-top:14px"><button class="btn" id="qstart">تحدٍّ جديد</button></div>
+  </div>
+  <div class="stage" id="qstage"></div>
+ </section>
+
+</div></main>
+
+<footer class="band"><div class="wrap">نتعلّم بالعدّ، بالرسم وباللعب · جداول الضرب من 1 إلى 10 · إعداد الأستاذة منية الدريدي</div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const S={tab:'groups',g:4,n:3,r:3,c:5,jt:3,jn:0,tt:3,open:[],qt:[2,3,4,5],quiz:null};
+const LIM={g:[1,10],n:[1,10],r:[1,10],c:[1,10]};
+const apple='<svg><use href="#ap"/></svg>';
+const star=on=>`<svg style="fill:${on?'#ffb400':'var(--dot)'}"><use href="#st"/></svg>`;
+const rep=(n,s)=>Array(n).fill(s).join(' + ');
+const TIPS={1:'كلّ عدد نضربه في 1 يبقى كما هو.',2:'الضرب في 2 هو المضاعف: نجمع العدد مع نفسه.',3:'نضيف 3 في كلّ مرّة: 3، 6، 9، 12...',4:'الضرب في 4 هو مضاعف الضرب في 2.',5:'نتائج جدول 5 تنتهي دائمًا بـ 0 أو 5.',6:'الضرب في 6 هو مضاعف الضرب في 3.',7:'نضيف 7 في كلّ مرّة، ونستعين بما نعرفه: 7 × 3 = 3 × 7.',8:'الضرب في 8 هو مضاعف الضرب في 4.',9:'رقم العشرات يزيد 1 ورقم الآحاد ينقص 1: 9، 18، 27، 36...',10:'نكتب صفرًا على يمين العدد: 4 × 10 = 40.'};
+let ac;
+function beep(ok){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=ok?660:220;o.type='triangle';g.gain.setValueAtTime(.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.35);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.35);if(ok){const o2=ac.createOscillator(),g2=ac.createGain();o2.frequency.value=880;o2.type='triangle';g2.gain.setValueAtTime(.12,ac.currentTime+.12);g2.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.5);o2.connect(g2).connect(ac.destination);o2.start(ac.currentTime+.12);o2.stop(ac.currentTime+.5)}}catch(e){}}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* tabs */
+function tab(t){S.tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['groups','grid','line','table','quiz'].forEach(id=>$(id).hidden=id!==t);if(t==='line')drawLine();}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)});
+
+/* steppers */
+document.addEventListener('click',e=>{const b=e.target.closest('.round');if(!b)return;const k=b.dataset.k,[lo,hi]=LIM[k];S[k]=Math.max(lo,Math.min(hi,S[k]+ +b.dataset.d));if(k==='g'||k==='n')groups();else grid()});
+function lim(k){document.querySelectorAll(`.round[data-k=${k}]`).forEach(b=>b.disabled=(b.dataset.d<0&&S[k]<=LIM[k][0])||(b.dataset.d>0&&S[k]>=LIM[k][1]))}
+
+/* groups */
+let timer;
+function groups(){clearInterval(timer);const{g,n}=S;$('gv').textContent=g;$('nv').textContent=n;lim('g');lim('n');
+ $('baskets').innerHTML=Array.from({length:g},(_,i)=>`<div class="basket">${Array(n).fill(`<span class="apple">${apple}</span>`).join('')}<i>${n}</i></div>`).join('');
+ $('gsay').textContent=`${g} ${g===1?'سلّة':g===2?'سلّتان':'سلال'}، في كلّ سلّة ${n} ${n===1?'تفاحة':n===2?'تفاحتان':'تفاحات'}`;
+ $('gadd').innerHTML=`<span class="eq" style="white-space:normal">${rep(g,n)} = ${g*n}</span>`;
+ $('geq').innerHTML=`<span class="eq">${g} × ${n} = <span class="res">${g*n}</span></span>`;}
+$('count').addEventListener('click',()=>{clearInterval(timer);const a=[...document.querySelectorAll('#baskets .apple')];a.forEach(x=>{x.classList.remove('on');x.querySelector('em')?.remove()});
+ if(reduce){a.forEach((x,i)=>x.insertAdjacentHTML('beforeend',`<em>${i+1}</em>`));return}
+ let i=0;timer=setInterval(()=>{if(i>0)a[i-1].classList.remove('on');if(i>=a.length){clearInterval(timer);beep(true);return}a[i].classList.add('on');a[i].insertAdjacentHTML('beforeend',`<em>${i+1}</em>`);i++},380)});
+
+/* grid */
+function grid(){const{r,c}=S;$('rv').textContent=r;$('cv').textContent=c;lim('r');lim('c');
+ let h='';for(let i=0;i<10;i++)for(let j=0;j<10;j++){const f=i<r&&j<c;h+=`<button data-i="${i}" data-j="${j}" class="${f?'f':''}${f&&i===r-1?' c':''}" aria-label="${i+1} × ${j+1}"></button>`}
+ $('dots').innerHTML=h;
+ $('rsay').textContent=`${r} ${r===1?'صفّ':r===2?'صفّان':'صفوف'}، في كلّ صفّ ${c} ${c===1?'نقطة':c===2?'نقطتان':'نقاط'}`;
+ $('radd').innerHTML=`<span class="eq" style="white-space:normal">${rep(r,c)} = ${r*c}</span>`;
+ $('req').innerHTML=`<span class="eq">${r} × ${c} = <span class="res">${r*c}</span></span>`;}
+$('dots').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.r=+b.dataset.i+1;S.c=+b.dataset.j+1;grid()});
+$('rot').addEventListener('click',()=>{[S.r,S.c]=[S.c,S.r];grid()});
+
+/* number line */
+function chips(id,cur,multi){return Array.from({length:10},(_,i)=>i+1).map(v=>`<button data-v="${v}" aria-pressed="${multi?cur.includes(v):cur===v}">${v}</button>`).join('')}
+function lineUI(){$('jchips').innerHTML=chips('j',S.jt);drawLine()}
+$('jchips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.jt=+b.dataset.v;S.jn=0;lineUI()});
+$('jump').addEventListener('click',()=>{if(S.jn<10){S.jn++;drawLine();beep(true)}});
+$('jreset').addEventListener('click',()=>{S.jn=0;drawLine()});
+function drawLine(){const svg=$('nl'),W=svg.clientWidth||600,t=S.jt,n=S.jn,max=t*10,pad=22,x=v=>pad+(W-2*pad)*v/max,y=130;
+ const cs=getComputedStyle(document.body),ink=cs.color;
+ let h=`<line x1="${pad-8}" y1="${y}" x2="${W-pad+8}" y2="${y}" stroke="currentColor" stroke-width="3"/>`;
+ const lab=W<500&&t<=2?2*t:t;
+ for(let v=0;v<=max;v++){const big=v%t===0;if(!big&&max>40)continue;h+=`<line x1="${x(v)}" x2="${x(v)}" y1="${y-(big?9:5)}" y2="${y+(big?9:5)}" stroke="currentColor" stroke-width="${big?2.5:1.2}"/>`;if(v%lab===0)h+=`<text x="${x(v)}" y="${y+30}" text-anchor="middle" font-size="${W<500?12:15}" font-weight="700" fill="${v<=n*t&&v>0?'var(--pink)':'currentColor'}">${v}</text>`}
+ for(let k=0;k<n;k++){const a=x(k*t),b=x((k+1)*t),m=(a+b)/2,hgt=Math.min(70,(b-a)*.9+18);h+=`<path d="M${a} ${y-4} Q${m} ${y-4-hgt*1.5} ${b} ${y-4}" fill="none" stroke="var(--blue)" stroke-width="3"/><text x="${m}" y="${y-hgt*.75-10}" text-anchor="middle" font-size="${W<500?11:14}" font-weight="800" fill="var(--blue)">+${t}</text>`}
+ const fx=x(n*t);h+=`<g transform="translate(${fx},${y-10})"><ellipse cx="0" cy="-8" rx="14" ry="10" fill="#3aa845"/><circle cx="-6" cy="-17" r="5" fill="#fff"/><circle cx="6" cy="-17" r="5" fill="#fff"/><circle cx="-6" cy="-17" r="2.2" fill="#222"/><circle cx="6" cy="-17" r="2.2" fill="#222"/><path d="M-6 -5 Q0 0 6 -5" stroke="#1f6e2c" stroke-width="2" fill="none"/></g>`;
+ svg.setAttribute('viewBox',`0 0 ${W} 190`);svg.style.color=ink;svg.innerHTML=h;
+ $('jsay').textContent=n?`قفز الضفدع ${n} ${n===1?'قفزة':n===2?'قفزتين':'قفزات'}، طول كلّ قفزة ${t}`:'المس «قفزة!» ليبدأ الضفدع.';
+ $('jchain').textContent=n?[0,...Array.from({length:n},(_,i)=>(i+1)*t)].join('  →  '):'';
+ $('jeq').innerHTML=n?`<span class="eq">${n} × ${t} = <span class="res">${n*t}</span></span>`:'';}
+const ro=new ResizeObserver(()=>{if(S.tab==='line')drawLine()});ro.observe($('nl'));
+
+/* tables */
+function tableUI(){const t=S.tt;$('tchips').innerHTML=chips('t',t);
+ $('tlist').innerHTML=Array.from({length:10},(_,i)=>i+1).map(i=>`<button data-i="${i}" class="${S.open.includes(i)?'open':''}"><span>${t} × ${i} =</span><b>${t*i}</b></button>`).join('');
+ $('ttip').innerHTML='<b>فكرة تساعدك:</b> '+TIPS[t];}
+$('tchips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tt=+b.dataset.v;S.open=[];tableUI();py(S.tt,null)});
+$('tlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;S.open=S.open.includes(i)?S.open.filter(x=>x!==i):[...S.open,i];b.classList.toggle('open');if(b.classList.contains('open'))beep(true)});
+$('tall').addEventListener('click',()=>{S.open=[1,2,3,4,5,6,7,8,9,10];tableUI()});
+$('tnone').addEventListener('click',()=>{S.open=[];tableUI()});
+function py(a,b){let h='<tr><th>×</th>'+Array.from({length:10},(_,j)=>`<th>${j+1}</th>`).join('')+'</tr>';
+ for(let i=1;i<=10;i++){h+=`<tr><th>${i}</th>`;for(let j=1;j<=10;j++){const me=i===a&&j===b,hl=b?(i===a||j===b):i===a;h+=`<td data-i="${i}" data-j="${j}" class="${me?'me':hl?'hl':''}${i===j?' sq':''}">${i*j}</td>`}h+='</tr>'}
+ $('py').innerHTML=h;$('pyeq').innerHTML=b?`<span class="eq">${a} × ${b} = <span class="res">${a*b}</span></span>`:`<span style="font-size:22px">جدول ${a} مُلَوَّن في الجدول</span>`;}
+$('py').addEventListener('click',e=>{const c=e.target.closest('td');if(c)py(+c.dataset.i,+c.dataset.j)});
+
+/* quiz */
+function qUI(){$('qchips').innerHTML=chips('q',S.qt,true)}
+$('qchips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.v;S.qt=S.qt.includes(v)?(S.qt.length>1?S.qt.filter(x=>x!==v):S.qt):[...S.qt,v].sort((a,b)=>a-b);qUI()});
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function newQ(){const a=rnd(S.qt),b=1+Math.floor(Math.random()*10),r=a*b,set=new Set([r]);
+ const cand=[a*(b+1),a*(b-1),(a+1)*b,(a-1)*b,r+1,r-1,r+2,r+10,r-10].filter(v=>v>0&&v!==r);
+ while(set.size<4&&cand.length){set.add(cand.splice(Math.floor(Math.random()*cand.length),1)[0])}
+ let k=1;while(set.size<4)set.add(r+ ++k);
+ return{a,b,ch:[...set].sort(()=>Math.random()-.5),pick:null}}
+function startQuiz(){S.quiz={i:0,score:0,res:[],q:newQ()};quiz()}
+$('qstart').addEventListener('click',startQuiz);
+function quiz(){const Q=S.quiz,st=$('qstage');
+ if(!Q){st.innerHTML='<p class="big">مستعدّ؟</p><p class="center">اضغط على «تحدٍّ جديد» لتبدأ.</p>';return}
+ const stars=`<div class="stars">${Array.from({length:10},(_,i)=>star(Q.res[i]===true)).join('')}</div>`;
+ if(Q.i>=10){const s=Q.score,msg=s===10?'رائع! أنت بطل جداول الضرب!':s>=8?'أحسنت! عمل ممتاز.':s>=5?'جيّد! واصل التدرّب وستتحسّن.':'لا بأس، نتدرّب معًا ونحاول من جديد.';
+  st.innerHTML=stars+`<p class="q"><span class="eq">${s} / 10</span></p><p class="big" style="font-size:30px">${msg}</p><div class="row" style="justify-content:center"><button class="btn" id="qagain">أعد التحدّي</button></div>`;
+  $('qagain').addEventListener('click',startQuiz);return}
+ const q=Q.q,r=q.a*q.b,done=q.pick!==null,ok=q.pick===r;
+ st.innerHTML=stars+`<p class="center" style="margin:0">السؤال ${Q.i+1} من 10</p><p class="q"><span class="eq">${q.a} × ${q.b} = <span class="res">${done?r:'؟'}</span></span></p>
+ <div class="choices">${q.ch.map(v=>`<button data-v="${v}" ${done?'disabled':''} class="${done&&v===r?'good':done&&v===q.pick?'bad':''}">${v}</button>`).join('')}</div>
+ <p class="fb ${done?(ok?'ok':'no'):''}">${done?(ok?'أحسنت! جواب صحيح':`الجواب الصحيح هو ${r}`):''}</p>
+ ${done&&!ok?`<p class="center" style="margin:0">${q.a} ${q.a===1?'صفّ':'صفوف'}، في كلّ صفّ ${q.b}:</p><div class="mini" style="grid-template-columns:repeat(${q.b},14px)">${'<span></span>'.repeat(r)}</div><p class="add"><span class="eq" style="white-space:normal">${rep(q.a,q.b)} = ${r}</span></p>`:''}
+ <div class="row" style="justify-content:center;margin-top:12px">${done?`<button class="btn alt" id="qnext">${Q.i<9?'السؤال التالي':'النتيجة'}</button>`:`<button class="btn ghost" id="qhelp">مساعدة</button>`}</div><div id="qh"></div>`;
+ st.querySelectorAll('.choices button').forEach(b=>b.addEventListener('click',()=>{q.pick=+b.dataset.v;const good=q.pick===r;Q.res[Q.i]=good;if(good)Q.score++;beep(good);quiz()}));
+ $('qnext')?.addEventListener('click',()=>{Q.i++;Q.q=Q.i<10?newQ():null;quiz()});
+ $('qhelp')?.addEventListener('click',()=>{$('qh').innerHTML=`<p class="center" style="margin:8px 0 0">عُدَّ النقاط: ${q.a} ${q.a===1?'صفّ':'صفوف'}، في كلّ صفّ ${q.b}</p><div class="mini" style="grid-template-columns:repeat(${q.b},14px)">${'<span></span>'.repeat(r)}</div>`});}
+
+/* boot */
+function start(d){Object.assign(S,d||{});tab(S.tab);groups();grid();lineUI();tableUI();py(S.tt,null);qUI();quiz();}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

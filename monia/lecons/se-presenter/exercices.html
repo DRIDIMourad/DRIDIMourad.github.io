@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أقدّم نفسي – Introducing myself: تمارين تفاعلية</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✏️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f0ff;--paper:#fff;--ink:#231d45;--soft:#6a6390;--violet:#6c4cf5;--coral:#ff5d5d;--ok:#17924f;--bad:#e0453a;--sun:#ffc93c;--line:#e2dcff;--cream:#faf8ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.7 Tajawal,"Segoe UI",Tahoma,"DejaVu Sans",sans-serif}
+h1,h2,.f{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif}
+bdi.en,.en{direction:ltr;unicode-bidi:isolate;font-weight:800;font-family:"Segoe UI",Tajawal,sans-serif}
+header{background:linear-gradient(135deg,#6c4cf5,#9b7bff);color:#fff;padding:26px 18px 22px;text-align:center}
+header h1{margin:0;font-size:clamp(30px,6vw,46px);line-height:1.15}
+header p{margin:6px 0 0;font-size:18px;opacity:.95}
+.tch{display:inline-block;margin-top:10px;background:rgba(255,255,255,.18);padding:3px 16px;border-radius:999px;font-weight:700}
+.score{position:sticky;top:0;z-index:9;background:#fff;box-shadow:0 4px 14px rgba(40,30,90,.1)}
+.score div{max-width:960px;margin:auto;padding:8px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.score b{font-size:20px}
+.stars{font-size:24px;letter-spacing:3px;color:#d8d2f0}.stars .on{color:var(--sun)}
+.prog{flex:1;min-width:60px;height:12px;background:var(--line);border-radius:9px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ok),#5be08f);transition:width .5s}
+main{max-width:960px;margin:auto;padding:22px 16px 30px}
+.ex{background:var(--paper);border-radius:22px;padding:18px 20px 20px;margin:0 0 22px;box-shadow:0 8px 24px rgba(40,30,90,.07);border:2px solid transparent}
+.ex.done{border-color:#bfeccf}
+.ex h2{margin:0;font-size:26px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;line-height:1.25}
+.n{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--coral);color:#fff;font-size:22px;flex:none}
+.ask{margin:4px 0 14px;color:var(--soft)}
+.res{font-weight:800;margin-inline-start:auto;font-size:18px}
+button{font:700 17px Tajawal,sans-serif;cursor:pointer;border:0;border-radius:14px}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.say{background:#ece7ff;color:var(--violet);width:44px;height:44px;border-radius:50%;font-size:20px;flex:none}
+.say:hover{background:#ddd4ff}
+.check{background:var(--violet);color:#fff;padding:10px 26px;box-shadow:0 5px 0 #4d31c9;margin-top:14px}
+.again{background:#ece7ff;color:var(--violet);padding:10px 20px;margin-top:14px;margin-inline-start:8px}
+.fb{margin-top:10px;font-weight:700;min-height:1.6em}
+.fb.ok{color:var(--ok)}.fb.ko{color:var(--bad)}
+.ok-b{border-color:var(--ok)!important;background:#e8f8ee!important}
+.ko-b{border-color:var(--bad)!important;background:#fdecea!important}
+.right-hint{display:block;font-size:15px;color:var(--ok);direction:ltr;unicode-bidi:isolate}
+/* QCM */
+.q{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px dashed var(--line)}
+.q:last-of-type{border-bottom:0}
+.q .qt{flex:1 1 220px;font-size:19px}
+.opts{display:flex;gap:8px;flex-wrap:wrap;flex:1 1 100%}
+.opt{background:var(--cream);border:2px solid var(--line);padding:8px 14px;color:var(--ink);font-size:18px;direction:ltr;unicode-bidi:isolate}
+.opt[aria-pressed=true]{border-color:var(--violet);background:#efe9ff}
+.opt.big{font-size:34px;padding:4px 16px;line-height:1.3}
+/* match */
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px 30px}
+.col{display:grid;gap:10px}
+.card{background:var(--cream);border:2px solid var(--line);padding:10px 12px;font-size:19px;text-align:center;color:var(--ink);min-height:54px}
+.card.sel{border-color:var(--violet);background:#efe9ff;transform:scale(1.03)}
+.card.paired{border-style:solid}
+.card .tagp{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;font-size:14px;margin-inline-end:6px;vertical-align:middle}
+/* chips */
+.bank{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:12px;border:2px dashed var(--line);border-radius:16px;margin-bottom:14px;min-height:64px}
+.chip{background:#fff3cf;border:2px solid #f2d27a;padding:6px 16px;color:var(--ink);font-size:19px;direction:ltr;cursor:grab;touch-action:none}
+.chip.sel{background:var(--sun);transform:scale(1.07)}
+.chip.used{visibility:hidden}
+.sent{direction:ltr;text-align:left;font-size:21px;padding:8px 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sent .em{font-size:26px}
+.slot{display:inline-flex;align-items:center;justify-content:center;min-width:110px;min-height:44px;border:2px dashed #b9aef0;border-radius:12px;padding:2px 10px;background:#fbfaff;color:var(--violet);font-weight:800;cursor:pointer;vertical-align:middle}
+.slot.over{background:#efe9ff;border-style:solid}
+/* order */
+.ord{padding:12px 0;border-bottom:1px dashed var(--line)}
+.ord:last-of-type{border-bottom:0}
+.line{direction:ltr;display:flex;gap:8px;flex-wrap:wrap;min-height:52px;padding:6px;border-radius:14px;background:#fbfaff;border:2px dashed #b9aef0;margin:8px 0}
+.pool{direction:ltr;display:flex;gap:8px;flex-wrap:wrap}
+.w{background:#fff3cf;border:2px solid #f2d27a;padding:6px 14px;font-size:19px;color:var(--ink)}
+.line .w{background:#efe9ff;border-color:#c9bcff}
+/* dialogue */
+.dlg{display:grid;gap:10px}
+.bub{max-width:88%;padding:10px 14px;border-radius:18px;direction:ltr;text-align:left;font-size:19px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bub.s{background:#e3f1ff;justify-self:end;border-end-end-radius:4px}
+.bub.r{background:#ffe6ef;justify-self:start;border-end-start-radius:4px}
+select{font:700 18px Tajawal,sans-serif;padding:4px 8px;border-radius:10px;border:2px solid #b9aef0;background:#fff;color:var(--violet);direction:ltr}
+/* final */
+.final{background:linear-gradient(135deg,#fff7d6,#ffe9f0);border-radius:22px;padding:24px;text-align:center;display:none}
+.final.on{display:block;animation:pop .5s both}
+.final .big{font-size:56px;letter-spacing:6px}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+footer{text-align:center;color:var(--soft);padding:10px 16px 30px;font-size:16px}
+@media (max-width:620px){.match{gap:10px 12px}.card{font-size:16px;padding:8px}.sent,.bub{font-size:18px}.slot{min-width:84px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.ex h2{direction:ltr}
+p.ask{text-align:left;color:var(--ink);font-size:20px;margin:6px 0 0}
+.help{margin:0 0 14px;color:var(--soft);font-size:16px}
+.fb{unicode-bidi:plaintext}
+.q,.ord{direction:ltr}
+</style>
+</head>
+<body>
+<header>
+  <h1><bdi class="en" lang="en">Introducing myself – Exercises</bdi> ✏️</h1>
+  <p class="en" lang="en">Read the questions and answer. Click on 🔊 to listen.</p>
+  <p>أجيب، أضغط على <bdi class="en">Check</bdi>، وأجمع النجوم!</p>
+  <p>اللغة الإنجليزية · السنة الرابعة ابتدائي</p>
+  <span class="tch">إعداد الأستاذة: منية الدريدي (Dridi Monia)</span>
+</header>
+
+<div class="score"><div>
+  <b dir="ltr">My score: <span id="tot">0</span> / <span id="max">0</span></b>
+  <div class="prog" aria-hidden="true"><i id="bar"></i></div>
+  <span class="stars" id="stars" aria-label="النجوم"><span>★</span><span>★</span><span>★</span></span>
+</div></div>
+
+<main id="main">
+
+<!-- 1 listen -->
+<section class="ex" data-ex="1">
+  <h2 data-say="Listen and choose the picture. Click on the button and listen. Which picture is correct?"><span class="n">1</span> <span lang="en">Listen and choose the picture.</span> <span aria-hidden="true">🎧</span> <span class="res"></span></h2>
+  <p class="ask en" lang="en">Click on 🔊 and listen. Which picture is correct?</p>
+  <p class="help">أستمع وأختار الصورة المناسبة.</p>
+  <div id="ex1"></div>
+  <button class="check">Check ✔</button><button class="again">Try again ↺</button>
+  <div class="fb" role="status"></div>
+</section>
+
+<!-- 2 QCM -->
+<section class="ex" data-ex="2">
+  <h2 data-say="Choose the correct answer. Read the question. What is the answer?"><span class="n">2</span> <span lang="en">Choose the correct answer.</span> <span aria-hidden="true">✅</span> <span class="res"></span></h2>
+  <p class="ask en" lang="en">Read the question. What is the answer?</p>
+  <p class="help">أقرأ السؤال وأختار الجواب المناسب.</p>
+  <div id="ex2"></div>
+  <button class="check">Check ✔</button><button class="again">Try again ↺</button>
+  <div class="fb" role="status"></div>
+</section>
+
+<!-- 3 numbers match -->
+<section class="ex" data-ex="3">
+  <h2 data-say="Match the number with the word. Click on a number, then click on its word."><span class="n">3</span> <span lang="en">Match the number with the word.</span> <span aria-hidden="true">🔢</span> <span class="res"></span></h2>
+  <p class="ask en" lang="en">Click on a number, then click on its word.</p>
+  <p class="help">أربط العدد بكلمته.</p>
+  <div class="match" id="ex3"><div class="col" dir="ltr"></div><div class="col" dir="ltr"></div></div>
+  <button class="check">Check ✔</button><button class="again">Try again ↺</button>
+  <div class="fb" role="status"></div>
+</section>
+
+<!-- 4 Q/A match -->
+<section class="ex" data-ex="4">
+  <h2 data-say="Match the question with the answer. Click on a question, then click on its answer."><span class="n">4</span> <span lang="en">Match the question with the answer.</span> <span aria-hidden="true">🔗</span> <span class="res"></span></h2>
+  <p class="ask en" lang="en">Click on a question, then click on its answer.</p>
+  <p class="help">أربط السؤال بجوابه.</p>
+  <div class="match" id="ex4"><div class="col" dir="ltr"></div><div class="col" dir="ltr"></div></div>
+  <button class="check">Check ✔</button><button class="again">Try again ↺</button>
+  <div class="fb" role="status"></div>
+</section>
+
+<!-- 5 fill -->
+<section class="ex" data-ex="5">
+  <h2 data-say="Complete the sentence. Which word is missing? Click on a word, then click on the blank."><span class="n">5</span> <span lang="en">Complete the sentence.</span> <span aria-hidden="true">🧩</span> <span class="res"></span></h2>
+  <p class="ask en" lang="en">Which word is missing? Click on a word, then click on the blank.</p>
+  <p class="help">أكمل الجملة بالكلمة المناسبة (يمكن سحبها إلى الفراغ).</p>
+  <div class="bank" id="bank5"></div>
+  <div id="ex5"></div>
+  <button class="check">Check ✔</button><button class="again">Try again ↺</button>
+  <div class="fb" role="status"></div>
+</section>
+
+<!-- 6 order -->
+<section class="ex" data-ex="6">
+  <h2 data-say="Put the words in order. Can you make a sentence? Click on the words in order."><span class="n">6</span> <span lang="en">Put the words in order.</span> <span aria-hidden="true">🧱</span> <span class="res"></span></h2>
+  <p class="ask en" lang="en">Can you make a sentence? Click on the words in order.</p>
+  <p class="help">أرتّب الكلمات لأكوّن جملة. للتراجع، أضغط على الكلمة في السطر.</p>
+  <div id="ex6"></div>
+  <button class="check">Check ✔</button><button class="again">Try again ↺</button>
+  <div class="fb" role="status"></div>
+</section>
+
+<!-- 7 dialogue -->
+<section class="ex" data-ex="7">
+  <h2 data-say="Complete the dialogue. What do Sami and Sara say? Choose the correct words."><span class="n">7</span> <span lang="en">Complete the dialogue.</span> <span aria-hidden="true">💬</span> <span class="res"></span></h2>
+  <p class="ask en" lang="en">What do Sami and Sara say? Choose the correct words.</p>
+  <p class="help">أكمل الحوار بين سامي وسارة، ثمّ أستمع إليه.</p>
+  <div class="dlg" id="ex7"></div>
+  <button class="check">Check ✔</button><button class="again">Try again ↺</button>
+  <div class="fb" role="status"></div>
+</section>
+
+<div class="final" id="final">
+  <div class="big" id="fstars">⭐⭐⭐</div>
+  <h2 id="ftitle">Well done! أحسنت!</h2>
+  <p id="ftext"></p>
+  <button class="check" id="resetAll">Start again ↺</button>
+</div>
+</main>
+
+<footer>إعداد الأستاذة: منية الدريدي (Dridi Monia) · اللغة الإنجليزية · السنة الرابعة</footer>
+
+<script>
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const el = (t, cls, html) => { const e = document.createElement(t); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+let voice = null;
+function pickVoice() { const v = speechSynthesis.getVoices(); voice = v.find(x => /en[-_]GB/i.test(x.lang)) || v.find(x => /^en/i.test(x.lang)) || null; }
+if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(t) {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t); u.lang = voice ? voice.lang : "en-GB"; if (voice) u.voice = voice; u.rate = .8;
+  speechSynthesis.speak(u);
+}
+const sayBtn = t => { const b = el("button", "say", "🔊"); b.type = "button"; b.setAttribute("aria-label", "استمع: " + t); b.onclick = () => speak(t); return b; };
+
+$$("h2[data-say]").forEach(h => $(".res", h).before(sayBtn(h.dataset.say)));
+
+const scores = {}, maxes = {};
+function setScore(id, got, max) {
+  scores[id] = got; maxes[id] = max;
+  const sec = $(`[data-ex="${id}"]`);
+  $(".res", sec).textContent = `${got} / ${max}`;
+  sec.classList.toggle("done", got === max);
+  const fb = $(".fb", sec);
+  if (got === max) { fb.className = "fb ok"; fb.textContent = "🎉 Excellent! All correct! ممتاز!"; }
+  else { fb.className = "fb ko"; fb.textContent = `👍 ${got} / ${max}. Look at the green answers and try again! الأجوبة الصحيحة بالأخضر.`; }
+  updateTotal();
+}
+function updateTotal() {
+  const T = Object.values(scores).reduce((a, b) => a + b, 0);
+  const M = EX.reduce((a, e) => a + e.max, 0);
+  $("#tot").textContent = T; $("#max").textContent = M;
+  $("#bar").style.width = (100 * T / M) + "%";
+  const r = T / M, n = r >= .9 ? 3 : r >= .6 ? 2 : r >= .3 ? 1 : 0;
+  $$("#stars span").forEach((s, i) => s.classList.toggle("on", i < n));
+  if (Object.keys(scores).length === EX.length) {
+    $("#final").classList.add("on");
+    $("#fstars").textContent = "⭐".repeat(n) + "☆".repeat(3 - n);
+    $("#ftitle").textContent = n === 3 ? "Well done! أحسنت! 🏆" : n === 2 ? "Good job! عمل جيّد! 👏" : "Try again! حاول من جديد 💪";
+    $("#ftext").textContent = `My score: ${T} / ${M}`;
+    if (n === 3) speak("Well done!");
+  }
+}
+function clearScore(id) {
+  delete scores[id];
+  const sec = $(`[data-ex="${id}"]`);
+  $(".res", sec).textContent = ""; $(".fb", sec).textContent = ""; sec.classList.remove("done");
+  $("#final").classList.remove("on"); updateTotal();
+}
+
+/* ---------- 1 listen & choose picture ---------- */
+const L1 = [
+  { t: "I'm a girl.", o: ["👧", "👦", "🏠"], a: 0 },
+  { t: "I'm a boy.", o: ["🎂", "👦", "👧"], a: 1 },
+  { t: "I'm ten years old.", o: ["9", "12", "10"], a: 2 },
+  { t: "I live in Tunis.", o: ["🏠 Tunis", "🏠 Sfax", "🏠 Sousse"], a: 0 },
+  { t: "Goodbye!", o: ["👋 مع السلامة", "🌞 صباح الخير", "🤝 تشرّفنا"], a: 0 },
+  { t: "I'm seven years old.", o: ["11", "7", "6"], a: 1 },
+];
+/* ---------- 2 QCM ---------- */
+const L2 = [
+  { q: "What's your name?", o: ["My name is Sara.", "I'm 9 years old.", "I live in Sfax."], a: 0 },
+  { q: "How old are you?", o: ["I'm a boy.", "I'm 10 years old.", "Goodbye!"], a: 1 },
+  { q: "Are you a boy or a girl?", o: ["I'm from Tunisia.", "I'm a girl.", "Hello!"], a: 1 },
+  { q: "Where do you live?", o: ["I live in Nabeul.", "My name is Sami.", "I'm a pupil."], a: 0 },
+  { q: "Where are you from?", o: ["I'm 9 years old.", "Nice to meet you!", "I'm from Tunisia."], a: 2 },
+  { q: "Nice to meet you!", o: ["Nice to meet you too!", "How old are you?", "I'm a girl."], a: 0 },
+];
+/* ---------- 3 numbers ---------- */
+const L3 = [[3, "three"], [8, "eight"], [12, "twelve"], [5, "five"], [9, "nine"], [11, "eleven"]];
+/* ---------- 4 Q/A ---------- */
+const L4 = [
+  ["What's your name?", "My name is Sami."],
+  ["How old are you?", "I'm 9 years old."],
+  ["Are you a boy or a girl?", "I'm a boy."],
+  ["Where do you live?", "I live in Sousse."],
+  ["Where are you from?", "I'm from Tunisia."],
+];
+/* ---------- 5 fill ---------- */
+const L5 = [
+  { em: "👋", pre: "Hello! My", a: "name", post: "is Yassine." },
+  { em: "🎂", pre: "I'm 10 years", a: "old", post: "." },
+  { em: "👦", pre: "I'm a", a: "boy", post: "." },
+  { em: "🏠", pre: "I", a: "live", post: "in Bizerte." },
+  { em: "🇹🇳", pre: "I'm", a: "from", post: "Tunisia." },
+  { em: "🤝", pre: "Nice to", a: "meet", post: "you!" },
+];
+/* ---------- 6 order ---------- */
+const L6 = ["My name is Sara.", "I'm 9 years old.", "I live in Kairouan.", "I'm a pupil.", "Where do you live?"];
+/* ---------- 7 dialogue ---------- */
+const L7 = [
+  { w: "s", who: "👦 Sami:", parts: ["", { a: "Hello", o: ["Hello", "Goodbye", "Ten"] }, "! I'm Sami. What's your ", { a: "name", o: ["age", "name", "live"] }, "?"] },
+  { w: "r", who: "👧 Sara:", parts: ["Hi! My name is Sara."] },
+  { w: "s", who: "👦 Sami:", parts: ["How ", { a: "old", o: ["old", "name", "boy"] }, " are you?"] },
+  { w: "r", who: "👧 Sara:", parts: ["I'm 9 ", { a: "years", o: ["years", "girl", "from"] }, " old. And you?"] },
+  { w: "s", who: "👦 Sami:", parts: ["I'm 10. I ", { a: "live", o: ["am", "live", "name"] }, " in Sousse."] },
+  { w: "r", who: "👧 Sara:", parts: ["I live in Sfax. I'm ", { a: "Tunisian", o: ["Tunisia", "Tunisian", "Tunis"] }, "."] },
+  { w: "s", who: "👦 Sami:", parts: ["Nice to meet you, Sara!"] },
+  { w: "r", who: "👧 Sara:", parts: ["Nice to meet you ", { a: "too", o: ["too", "two", "ten"] }, "! ", { a: "Bye", o: ["Hi", "Bye", "Boy"] }, "!"] },
+];
+
+/* ---------- builders ---------- */
+function buildChoice(box, items, kind) {
+  box.innerHTML = "";
+  items.forEach((it, qi) => {
+    const q = el("div", "q");
+    if (kind === "listen") { q.append(sayBtn(it.t)); q.append(el("span", "qt", `<bdi class="en" lang="en">Sentence ${qi + 1}. Which one?</bdi>`)); }
+    else { q.append(sayBtn(it.q)); q.append(el("span", "qt", `<bdi class="en">${it.q}</bdi>`)); }
+    const opts = el("div", "opts");
+    shuffle(it.o.map((o, i) => [o, i])).forEach(([o, i]) => {
+      const b = el("button", "opt" + (kind === "listen" && /^\p{Extended_Pictographic}$/u.test(o) ? " big" : ""), o);
+      b.type = "button"; b.dataset.i = i; b.setAttribute("aria-pressed", "false");
+      b.onclick = () => { $$(".opt", opts).forEach(x => { x.setAttribute("aria-pressed", x === b); x.classList.remove("ok-b", "ko-b"); }); if (kind !== "listen") speak(o); };
+      opts.append(b);
+    });
+    q.append(opts); box.append(q);
+  });
+}
+function checkChoice(box, items) {
+  let got = 0;
+  $$(".q", box).forEach((q, qi) => {
+    const sel = $(".opt[aria-pressed=true]", q), right = $(`.opt[data-i="${items[qi].a}"]`, q);
+    right.classList.add("ok-b");
+    if (sel && sel === right) got++; else if (sel) sel.classList.add("ko-b");
+  });
+  return got;
+}
+
+function buildMatch(box, pairs, lFmt, rFmt) {
+  const [L, R] = $$(".col", box); L.innerHTML = R.innerHTML = "";
+  box._pairs = {}; let sel = null;
+  const colors = ["#6c4cf5", "#ff5d5d", "#17924f", "#f08c00", "#1c7ed6", "#c2255c"];
+  const mk = (txt, side, k) => { const c = el("button", "card", txt); c.type = "button"; c.dataset.k = k; c.dataset.side = side; return c; };
+  pairs.forEach((p, k) => L.append(mk(lFmt(p), "L", k)));
+  shuffle(pairs.map((p, k) => [p, k])).forEach(([p, k]) => R.append(mk(rFmt(p), "R", k)));
+  function paint() {
+    $$(".card", box).forEach(c => { c.classList.remove("paired", "ok-b", "ko-b"); c.style.borderColor = ""; $(".tagp", c)?.remove(); });
+    Object.entries(box._pairs).forEach(([l, r], idx) => {
+      const col = colors[l % colors.length];
+      [$(`.card[data-side=L][data-k="${l}"]`, box), $(`.card[data-side=R][data-k="${r}"]`, box)].forEach(c => {
+        c.classList.add("paired"); c.style.borderColor = col;
+        const t = el("span", "tagp", String(+l + 1)); t.style.background = col; c.prepend(t);
+      });
+    });
+  }
+  box.onclick = e => {
+    const c = e.target.closest(".card"); if (!c) return;
+    const txt = c.textContent.replace(/^\d+/, "");
+    if (!/^\d+$/.test(txt.trim())) speak(txt);
+    if (!sel || sel.dataset.side === c.dataset.side) { $$(".card.sel", box).forEach(x => x.classList.remove("sel")); sel = c; c.classList.add("sel"); return; }
+    const l = sel.dataset.side === "L" ? sel : c, r = sel.dataset.side === "R" ? sel : c;
+    for (const k in box._pairs) if (box._pairs[k] === r.dataset.k) delete box._pairs[k];
+    box._pairs[l.dataset.k] = r.dataset.k;
+    sel.classList.remove("sel"); sel = null; paint();
+  };
+}
+function checkMatch(box, pairs, rFmt) {
+  let got = 0;
+  pairs.forEach((p, k) => {
+    const lc = $(`.card[data-side=L][data-k="${k}"]`, box), r = box._pairs[k];
+    $(".right-hint", lc)?.remove();
+    if (r == k) { got++; lc.classList.add("ok-b"); $(`.card[data-side=R][data-k="${k}"]`, box).classList.add("ok-b"); }
+    else { lc.classList.add("ko-b"); lc.append(el("span", "right-hint", "✔ " + rFmt(p))); }
+  });
+  return got;
+}
+
+function buildFill() {
+  const bank = $("#bank5"), box = $("#ex5"); bank.innerHTML = box.innerHTML = ""; let sel = null;
+  shuffle(L5.map(x => x.a)).forEach(w => {
+    const c = el("button", "chip", w); c.type = "button"; c.draggable = true; c.dataset.w = w;
+    c.onclick = () => { $$(".chip.sel").forEach(x => x.classList.remove("sel")); sel = c; c.classList.add("sel"); speak(w); };
+    c.ondragstart = e => { e.dataTransfer.setData("text/plain", w); sel = c; };
+    bank.append(c);
+  });
+  L5.forEach((s, i) => {
+    const row = el("div", "sent");
+    row.append(el("span", "em", s.em), sayBtn(`${s.pre} ${s.a} ${s.post}`.replace(" .", ".")), el("span", null, s.pre));
+    const slot = el("span", "slot", "&nbsp;"); slot.tabIndex = 0; slot.setAttribute("role", "button"); slot.dataset.i = i;
+    const put = c => {
+      if (!c) return;
+      if (slot.dataset.w) $(`.chip[data-w="${slot.dataset.w}"]`, bank).classList.remove("used");
+      slot.dataset.w = c.dataset.w; slot.textContent = c.dataset.w; c.classList.add("used"); c.classList.remove("sel"); sel = null;
+      slot.classList.remove("ok-b", "ko-b");
+    };
+    slot.onclick = () => {
+      if (sel) put(sel);
+      else if (slot.dataset.w) { $(`.chip[data-w="${slot.dataset.w}"]`, bank).classList.remove("used"); delete slot.dataset.w; slot.innerHTML = "&nbsp;"; slot.classList.remove("ok-b", "ko-b"); }
+    };
+    slot.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); slot.onclick(); } };
+    slot.ondragover = e => { e.preventDefault(); slot.classList.add("over"); };
+    slot.ondragleave = () => slot.classList.remove("over");
+    slot.ondrop = e => { e.preventDefault(); slot.classList.remove("over"); put($(`.chip[data-w="${e.dataTransfer.getData("text/plain")}"]`, bank)); };
+    row.append(slot, el("span", null, s.post)); box.append(row);
+  });
+}
+function checkFill() {
+  let got = 0;
+  $$("#ex5 .slot").forEach((s, i) => { $(".right-hint", s.parentNode)?.remove();
+    if (s.dataset.w === L5[i].a) { got++; s.classList.add("ok-b"); } else { s.classList.add("ko-b"); s.parentNode.append(el("span", "right-hint", "✔ " + L5[i].a)); } });
+  return got;
+}
+
+const tok = s => s.replace(/([.?!])$/, " $1").split(" ");
+function buildOrder() {
+  const box = $("#ex6"); box.innerHTML = "";
+  L6.forEach((s, i) => {
+    const d = el("div", "ord"); const line = el("div", "line"), pool = el("div", "pool");
+    let words = tok(s); let sh; do { sh = shuffle(words); } while (sh.join(" ") === words.join(" "));
+    sh.forEach(w => { const b = el("button", "w", w); b.type = "button";
+      b.onclick = () => { (b.parentNode === pool ? line : pool).append(b); d.classList.remove("ok-b", "ko-b"); line.classList.remove("ok-b", "ko-b"); $(".right-hint", d)?.remove(); };
+      pool.append(b); });
+    const head = el("div", "sent"); head.style.fontSize = "17px"; head.append(sayBtn(s), el("span", null, `Sentence ${i + 1}`));
+    d.append(head, line, pool); box.append(d);
+  });
+}
+function checkOrder() {
+  let got = 0;
+  $$("#ex6 .ord").forEach((d, i) => { const line = $(".line", d); $(".right-hint", d)?.remove();
+    const built = $$(".w", line).map(b => b.textContent).join(" ");
+    if (built === tok(L6[i]).join(" ")) { got++; line.classList.add("ok-b"); } else { line.classList.add("ko-b"); d.append(el("span", "right-hint", "✔ " + L6[i])); } });
+  return got;
+}
+
+function buildDlg() {
+  const box = $("#ex7"); box.innerHTML = "";
+  L7.forEach(l => {
+    const b = el("div", "bub " + l.w); b.append(el("b", null, l.who));
+    const sp = el("span");
+    l.parts.forEach(p => {
+      if (typeof p === "string") sp.append(document.createTextNode(p));
+      else { const s = el("select"); s.dataset.a = p.a; s.append(new Option("…", "")); shuffle(p.o).forEach(o => s.append(new Option(o, o))); s.onchange = () => s.classList.remove("ok-b", "ko-b"); sp.append(s); }
+    });
+    const full = l.parts.map(p => typeof p === "string" ? p : p.a).join("");
+    b.append(sp, sayBtn(full)); box.append(b);
+  });
+}
+function checkDlg() {
+  let got = 0;
+  $$("#ex7 select").forEach(s => { if (s.value === s.dataset.a) { got++; s.classList.add("ok-b"); } else { s.classList.add("ko-b"); s.value = ""; s.options[0].text = "✔ " + s.dataset.a; } });
+  return got;
+}
+
+/* ---------- registry ---------- */
+const numL = p => `<b style="font-size:24px">${p[0]}</b>`, numR = p => p[1];
+const EX = [
+  { id: 1, max: L1.length, build: () => buildChoice($("#ex1"), L1, "listen"), check: () => checkChoice($("#ex1"), L1) },
+  { id: 2, max: L2.length, build: () => buildChoice($("#ex2"), L2, "qcm"), check: () => checkChoice($("#ex2"), L2) },
+  { id: 3, max: L3.length, build: () => buildMatch($("#ex3"), L3, numL, numR), check: () => checkMatch($("#ex3"), L3, numR) },
+  { id: 4, max: L4.length, build: () => buildMatch($("#ex4"), L4, p => p[0], p => p[1]), check: () => checkMatch($("#ex4"), L4, p => p[1]) },
+  { id: 5, max: L5.length, build: buildFill, check: checkFill },
+  { id: 6, max: L6.length, build: buildOrder, check: checkOrder },
+  { id: 7, max: 0, build: buildDlg, check: checkDlg },
+];
+EX.forEach(e => {
+  e.build();
+  const sec = $(`[data-ex="${e.id}"]`);
+  $(".check", sec).onclick = () => setScore(e.id, e.check(), e.max);
+  $(".again", sec).onclick = () => { e.build(); clearScore(e.id); };
+});
+EX[6].max = $$("#ex7 select").length;
+$("#resetAll").onclick = () => { EX.forEach(e => { e.build(); clearScore(e.id); }); scrollTo({ top: 0, behavior: "smooth" }); };
+updateTotal();
+</script>
+</body>
+</html>

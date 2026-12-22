@@ -1,0 +1,333 @@
+/* ===== Page d'accueil spatiale (template overrides/home.html) =====
+   Fond blanc, quel que soit le mode clair/sombre ;
+   l'en-tête et le pied de page restent noirs comme sur le reste du site.
+   Volontairement sobre : décor fixe, aucune animation en boucle ;
+   seuls les survols réagissent (couleur, halo). */
+
+body:has(.accueil) {
+  /* Couleurs plus calmes que sur le reste du site : orange adouci, tons sable */
+  --orange: #d08a4e;
+  --orange-clair: #dba87a;
+  --orange-fonce: #9c5f33;
+  --encre: #2b2620;          /* texte principal, brun très foncé */
+  --texte-lien: #8a4f24;     /* orange brûlé lisible sur le blanc (contraste > 6:1) */
+  background: #ffffff;
+  --md-default-fg-color: rgba(43, 38, 32, .92);
+  --md-default-fg-color--light: rgba(43, 38, 32, .7);
+  --md-default-fg-color--lighter: rgba(43, 38, 32, .4);
+  --md-default-fg-color--lightest: rgba(43, 38, 32, .12);
+  --md-typeset-color: var(--encre);
+  --md-typeset-a-color: var(--texte-lien);
+  --md-default-bg-color: #ffffff;
+  --md-code-bg-color: #ece4d6;
+}
+html:has(.accueil) { scroll-behavior: smooth; }
+body:has(.accueil) .md-container,
+body:has(.accueil) .md-main { background: transparent; }
+
+/* En-tête et onglets identiques aux autres pages : on y rétablit l'orange vif du site
+   (l'accueil utilise des tons sable plus doux pour son contenu) */
+body:has(.accueil) .md-header,
+body:has(.accueil) .md-tabs {
+  --orange: #f97316; --orange-clair: #fb923c; --orange-fonce: #c2410c;
+  position: relative; z-index: 4;
+}
+body:has(.accueil) .md-header { position: sticky; }
+
+/* Le sprite d'icônes ne prend pas de place */
+.cosmos-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* ----- Ciel ----- */
+.cosmos { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.cosmos__ciel { display: none; }   /* pas d'étoiles sur fond clair */
+.cosmos__nebuleuse { display: none; }   /* fond blanc uni, sans halo */
+body:has(.accueil) .md-main,
+body:has(.accueil) .md-footer { position: relative; z-index: 1; }
+
+/* ----- Barre de navigation horizontale, en bas de la page ----- */
+.rail {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: .25rem;
+  margin: 0 auto 2.5rem; padding: .55rem .7rem;
+  border-radius: 1.6rem;
+  background: #ffffff;
+  border: 1px solid rgba(156, 95, 51, .3);
+  box-shadow: 0 6px 20px rgba(90, 60, 30, .08);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.md-typeset .rail__lien {
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: .15rem;
+  min-width: 4.6rem; padding: .45rem .5rem; border-radius: 1rem;
+  color: rgba(43, 38, 32, .75); text-align: center;
+  transition: color .2s ease, background-color .2s ease;
+}
+.rail__icone { display: inline-flex; transition: transform .25s ease, filter .25s ease; }
+.rail__icone svg { width: 1.3rem; height: 1.3rem; fill: currentColor; }
+.rail__texte { font-size: .55rem; font-weight: 600; line-height: 1.15; letter-spacing: .02em; }
+.md-typeset .rail__lien:hover, .md-typeset .rail__lien:focus-visible { color: var(--texte-lien); background: rgba(208, 138, 78, .14); }
+.rail__lien:hover .rail__icone { transform: translateY(-2px) scale(1.12); }
+.md-typeset .rail__lien--actif { color: #fff; background: var(--texte-lien); }
+.md-typeset .rail__lien--actif:hover { color: #fff; background: var(--orange-fonce); }
+.rail__trait { width: 1px; margin: .4rem .3rem; background: rgba(208, 138, 78, .35); }
+
+body:has(.accueil) .md-main .md-grid { max-width: 76rem; }   /* contenu plus large, en-tête inchangé */
+
+/* ----- Contenu ----- */
+.accueil { position: relative; }
+.accueil .md-content__inner { margin-top: 1rem; }
+.accueil .md-content__inner::before { display: none; }
+
+/* Une seule colonne : le texte occupe tout le premier écran,
+   le système solaire n'apparaît qu'en descendant. */
+.accueil__hero { display: flex; flex-direction: column; align-items: center; gap: 2rem; }
+.accueil__texte {
+  width: 100%; max-width: 46rem;
+  min-height: calc(100vh - 5rem); min-height: calc(100svh - 5rem);
+  display: flex; flex-direction: column; justify-content: center;
+}
+.accueil__kicker {
+  margin: 0; font-size: .7rem; font-weight: 700; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--texte-lien);
+}
+.md-typeset .accueil__nom {
+  margin: .3rem 0 .4rem; font-size: 2.8rem; line-height: 1.05; font-weight: 800; color: var(--encre);
+}
+.md-typeset .accueil__nom::after { width: 4rem; }
+.accueil__nom span { color: var(--orange-fonce); }
+.accueil__domaines {
+  margin: .5rem 0 .2rem; font-size: .78rem; font-weight: 500; letter-spacing: .02em;
+  color: rgba(43, 38, 32, .72);
+}
+.accueil__domaines span { color: var(--orange); padding: 0 .3rem; }
+.accueil__bio { font-size: .8rem; }
+.accueil__bio .admonition.info { border-color: var(--orange); }
+.accueil__bio .info > .admonition-title { background-color: rgba(208, 138, 78, .12); }
+.accueil__bio .info > .admonition-title::before { background-color: var(--orange); }
+.accueil__bio .admonition {
+  background: #ffffff; font-size: .75rem;
+  box-shadow: 0 6px 20px rgba(90, 60, 30, .08);
+}
+.accueil__actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.accueil__actions .md-button { margin: 0; }
+.md-typeset .accueil__actions .md-button--primary { background: var(--texte-lien); border-color: var(--texte-lien); color: #fff; }
+.md-typeset .accueil__actions .md-button:not(.md-button--primary) { color: var(--texte-lien); border-color: var(--texte-lien); }
+.md-typeset .accueil__actions .md-button:hover { background: var(--orange-fonce); border-color: var(--orange-fonce); color: #fff; }
+
+/* ----- Système solaire ----- */
+.systeme {
+  --s: min(34rem, 90vw);
+  --p: calc(var(--s) * .1);           /* diamètre d'une planète */
+  position: relative; width: var(--s); height: var(--s);
+}
+/* Au centre : un livre ouvert portant une carte électronique, fixe et sans éclat */
+.systeme__livre {
+  position: absolute; left: 50%; top: 50%;
+  width: calc(var(--s) * .24); height: auto;
+  transform: translate(-50%, -50%); overflow: visible;
+  filter: drop-shadow(0 6px 12px rgba(90, 60, 30, .18));
+}
+.systeme::before {              /* halo très discret derrière le livre */
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: calc(var(--s) * .34); height: calc(var(--s) * .34);
+  transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(circle, rgba(208, 138, 78, .10), transparent 70%);
+}
+.systeme__livre .couverture { fill: #ead9c2; stroke: var(--orange-fonce); stroke-width: 1.4; }
+.systeme__livre .page { fill: #ffffff; stroke: var(--orange-fonce); stroke-width: 1.4; stroke-linejoin: round; }
+.systeme__livre .lignes { fill: none; stroke: rgba(156, 95, 51, .45); stroke-width: 1.2; stroke-linecap: round; }
+.systeme__livre .dos { fill: none; stroke: var(--orange-fonce); stroke-width: 1.4; }
+.systeme__livre .carte { fill: #f3e6d3; stroke: var(--orange-fonce); stroke-width: 1.2; }
+.systeme__livre .puce { fill: none; stroke: var(--texte-lien); stroke-width: 1.2; }
+.systeme__livre .coeur { fill: var(--orange); }
+
+/* Photo classique, en haut à gauche à côté du nom */
+.accueil__entete { display: flex; align-items: center; gap: 1.3rem; }
+.md-typeset .accueil__photo {
+  flex: none; width: 7.5rem; height: 7.5rem; border-radius: 50%; object-fit: cover;
+  border: 3px solid var(--orange);
+  box-shadow: 0 0 0 5px rgba(208, 138, 78, .15), 0 8px 20px rgba(90, 60, 30, .15);
+}
+
+.orbite { position: absolute; inset: 0; pointer-events: none; }
+.orbite::before {               /* l'anneau de l'orbite */
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: calc(var(--r) * 2); height: calc(var(--r) * 2);
+  transform: translate(-50%, -50%); border-radius: 50%;
+  border: 1px dashed rgba(156, 95, 51, .35);
+}
+.orbite--1 { --r: calc(var(--s) * .235); }
+.orbite--2 { --r: calc(var(--s) * .345); }
+.orbite--3 { --r: calc(var(--s) * .45); }
+
+.planete {
+  position: absolute; left: 50%; top: 50%;
+  width: var(--p); height: var(--p); margin: calc(var(--p) / -2);
+  transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a)));
+  pointer-events: auto; color: var(--texte-lien);
+}
+.planete__corps {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 100%; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #f3e8d8 75%);
+  border: 1.5px solid rgba(156, 95, 51, .6);
+  box-shadow: 0 3px 10px rgba(90, 60, 30, .12);
+  transition: box-shadow .25s ease, border-color .25s ease, background .25s ease;
+}
+.md-typeset .planete .icone { width: 62%; height: 62%; transition: transform .25s ease; }
+.planete__nom {
+  position: absolute; top: calc(100% + .25rem); left: 50%; transform: translateX(-50%);
+  white-space: nowrap; font-size: .55rem; font-weight: 600; letter-spacing: .02em;
+  color: var(--encre); text-shadow: 0 0 3px #ffffff, 0 0 6px #ffffff;
+  transition: color .2s ease;
+}
+.planete:hover .planete__corps, .planete:focus-visible .planete__corps {
+  border-color: var(--texte-lien); background: radial-gradient(circle at 35% 30%, #fff8ee, #f0d9bd 75%);
+  box-shadow: 0 0 0 4px rgba(208, 138, 78, .25), 0 6px 16px rgba(90, 60, 30, .2);
+}
+.planete:hover .icone, .planete:focus-visible .icone { transform: scale(1.08); }
+.planete:hover .planete__nom, .planete:focus-visible .planete__nom { color: var(--texte-lien); }
+.planete:hover { z-index: 2; }
+
+/* ----- Deuxième bande : fond noir étoilé, pleine largeur, couleurs d'origine ----- */
+.bande-sombre {
+  --icone-fond: #0b0b10; --icone-trait: #fff;
+  position: relative; left: 50%; width: 100vw; margin: 2.5rem 0 0 -50vw;
+  display: flex; justify-content: center; padding: 3.5rem 1rem;
+  background-color: #05050a;
+  /* Étoiles dessinées en CSS ; une seconde couche (::before) scintille doucement */
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgba(255, 255, 255, .8), transparent 60%),
+    radial-gradient(1px 1px at 28% 72%, rgba(255, 255, 255, .6), transparent 60%),
+    radial-gradient(1.5px 1.5px at 41% 33%, rgba(255, 214, 170, .8), transparent 60%),
+    radial-gradient(1px 1px at 57% 86%, rgba(255, 255, 255, .7), transparent 60%),
+    radial-gradient(1px 1px at 69% 12%, rgba(190, 205, 255, .8), transparent 60%),
+    radial-gradient(1.5px 1.5px at 83% 58%, rgba(255, 255, 255, .7), transparent 60%),
+    radial-gradient(1px 1px at 93% 27%, rgba(251, 146, 60, .7), transparent 60%),
+    radial-gradient(1px 1px at 6% 91%, rgba(255, 255, 255, .6), transparent 60%),
+    radial-gradient(ellipse 45% 40% at 75% 30%, rgba(208, 138, 78, .14), transparent 70%),
+    radial-gradient(ellipse 40% 35% at 20% 80%, rgba(156, 95, 51, .12), transparent 70%);
+  background-size: 260px 260px, 310px 310px, 370px 370px, 230px 230px, 290px 290px, 410px 410px, 340px 340px, 280px 280px, 100% 100%, 100% 100%;
+}
+/* Animation de la bande sombre : orbites qui tournent lentement, étoiles qui scintillent.
+   Les noms restent droits (contre-rotation). Pause au survol, coupée si
+   l'utilisateur préfère réduire les animations. */
+.bande-sombre::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    radial-gradient(1.5px 1.5px at 20% 30%, #fff, transparent 60%),
+    radial-gradient(1px 1px at 47% 64%, rgba(255, 214, 170, .9), transparent 60%),
+    radial-gradient(1.5px 1.5px at 76% 22%, #fff, transparent 60%),
+    radial-gradient(1px 1px at 88% 78%, rgba(190, 205, 255, .9), transparent 60%),
+    radial-gradient(1px 1px at 9% 62%, #fff, transparent 60%);
+  background-size: 330px 330px, 270px 270px, 390px 390px, 300px 300px, 250px 250px;
+  animation: scintille 4s ease-in-out infinite alternate;
+}
+.bande-sombre > .systeme { z-index: 1; }
+.bande-sombre { overflow: hidden; }
+
+/* Étoiles filantes : un trait lumineux qui traverse la bande en diagonale,
+   rapidement, puis reste invisible plusieurs secondes (passages espacés). */
+.filante {
+  position: absolute; top: var(--y); left: var(--x); z-index: 0;
+  width: 9rem; height: 2px; border-radius: 2px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 214, 170, .55) 70%, #fff);
+  filter: drop-shadow(0 0 4px rgba(255, 214, 170, .8));
+  transform: rotate(var(--angle)) translateX(0); opacity: 0;
+  animation: filante var(--cycle) ease-in infinite; animation-delay: var(--retard);
+}
+.filante--1 { --x: 8%;  --y: 12%; --angle: 22deg; --cycle: 9s;  --retard: 1.5s; }
+.filante--2 { --x: 55%; --y: 6%;  --angle: 32deg; --cycle: 13s; --retard: 6s; }
+.filante--3 { --x: 25%; --y: 55%; --angle: 15deg; --cycle: 17s; --retard: 11s; }
+@keyframes filante {
+  0%   { opacity: 0; transform: rotate(var(--angle)) translateX(0) scaleX(.3); }
+  2%   { opacity: 1; }
+  9%   { opacity: 0; transform: rotate(var(--angle)) translateX(42vw) scaleX(1); }
+  100% { opacity: 0; transform: rotate(var(--angle)) translateX(42vw) scaleX(1); }
+}
+@keyframes scintille { from { opacity: .15; } to { opacity: 1; } }
+@keyframes tourne { to { transform: rotate(360deg); } }
+@keyframes contre { to { transform: rotate(-360deg); } }
+.bande-sombre .orbite { animation: tourne var(--duree) linear infinite; }
+.bande-sombre .planete__corps { animation: contre var(--duree) linear infinite; }
+/* Même vitesse angulaire pour les trois orbites : les planètes gardent leurs écarts
+   (décalées de 45°), donc leurs noms ne se chevauchent jamais. */
+.bande-sombre .orbite { --duree: 120s; }
+.bande-sombre .systeme:hover .orbite,
+.bande-sombre .systeme:hover .planete__corps,
+.bande-sombre .systeme:focus-within .orbite,
+.bande-sombre .systeme:focus-within .planete__corps { animation-play-state: paused; }
+
+.bande-sombre .orbite::before { border-color: rgba(208, 138, 78, .3); }
+.bande-sombre .planete { color: var(--orange-clair); }
+.bande-sombre .planete__corps {
+  background: radial-gradient(circle at 35% 30%, #2a2a33, #0b0b10 70%);
+  border-color: rgba(208, 138, 78, .7); box-shadow: none;
+}
+.bande-sombre .planete__nom { color: rgba(255, 255, 255, .82); text-shadow: 0 0 4px #000, 0 0 8px #000; }
+.bande-sombre .planete:hover .planete__corps, .bande-sombre .planete:focus-visible .planete__corps {
+  border-color: #fff; background: radial-gradient(circle at 35% 30%, #3a2a1c, #100c08 70%);
+  box-shadow: 0 0 0 4px rgba(208, 138, 78, .25), 0 0 20px rgba(208, 138, 78, .7);
+}
+.bande-sombre .planete:hover .planete__nom, .bande-sombre .planete:focus-visible .planete__nom { color: var(--orange-clair); }
+.bande-sombre .systeme::before { background: radial-gradient(circle, rgba(208, 138, 78, .12), transparent 70%); }
+.bande-sombre .systeme__livre { filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .55)); }
+.bande-sombre .systeme__livre .couverture, .bande-sombre .systeme__livre .carte { fill: #1a1712; stroke: var(--orange-fonce); }
+.bande-sombre .systeme__livre .page { fill: #15151c; stroke: var(--orange-clair); }
+.bande-sombre .systeme__livre .lignes { stroke: rgba(219, 168, 122, .45); }
+.bande-sombre .systeme__livre .dos, .bande-sombre .systeme__livre .puce { stroke: var(--orange-clair); }
+body:has(.accueil) { overflow-x: clip; }   /* la bande pleine largeur ne crée pas de défilement horizontal */
+
+/* ----- Icônes (sprite) : trait de la couleur courante ----- */
+.icone {
+  fill: none; stroke: currentColor; stroke-width: 2.2;
+  stroke-linecap: round; stroke-linejoin: round; overflow: visible;
+}
+.cosmos-sprite .plein { fill: currentColor; }
+.cosmos-sprite .fond { fill: var(--icone-fond, #fffaf2); }
+.cosmos-sprite .fin { stroke-width: 1.4; stroke-opacity: .75; }
+.cosmos-sprite .epais { stroke-width: 3.4; }
+.cosmos-sprite .chemin { stroke: var(--icone-trait, var(--orange)); stroke-width: 2.4; }
+.cosmos-sprite .pointilles { stroke: var(--icone-trait, var(--orange)); stroke-width: 1.4; stroke-dasharray: 2 3; }
+
+/* ----- Fiches des thèmes ----- */
+.constellation { padding: 2.5rem 0 3rem; }
+.md-typeset .constellation h2 { font-size: 1.5rem; font-weight: 700; color: var(--encre); margin-top: 0; }
+.md-typeset .constellation h2::before { content: "✦ "; color: var(--orange); }
+.constellation__intro { color: var(--md-default-fg-color--light); }
+.constellation__grille {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); gap: 1rem;
+}
+.fiche {
+  position: relative; display: flex; flex-direction: column;
+  padding: 1rem 1.1rem; border-radius: 1rem; color: var(--texte-lien);
+  background: #ffffff;
+  border: 1px solid rgba(156, 95, 51, .25);
+  box-shadow: 0 4px 14px rgba(90, 60, 30, .07);
+  scroll-margin-top: 5rem;
+  transition: border-color .2s ease;
+}
+.fiche:hover { border-color: rgba(156, 95, 51, .6); }
+.fiche:target { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(208, 138, 78, .3); }
+.md-typeset .fiche__icone { flex: none; width: 2.6rem; height: 2.6rem; margin-bottom: .5rem; }
+.md-typeset .fiche h3 { margin: 0 0 .3rem; font-size: .9rem; color: var(--encre); }
+.md-typeset .fiche p { margin: 0 0 .6rem; font-size: .72rem; color: var(--md-default-fg-color--light); flex: 1; }
+.md-typeset .fiche__lien { align-self: flex-start; font-size: .7rem; font-weight: 700; color: var(--texte-lien); }
+
+/* ----- Petits écrans ----- */
+@media screen and (max-width: 59.984em) {
+  .md-typeset .accueil__nom { font-size: 2.2rem; }
+  .md-typeset .accueil__photo { width: 5.5rem; height: 5.5rem; }
+  .accueil__entete { gap: 1rem; }
+  .systeme { --s: min(34rem, 94vw); }
+  .planete__nom { font-size: .5rem; }
+  .rail { gap: .15rem; padding: .45rem; border-radius: 1.2rem; }
+  .md-typeset .rail__lien { min-width: 0; flex: 1 1 4.2rem; }
+  .rail__trait { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.accueil) { scroll-behavior: auto; }
+  .bande-sombre::before, .bande-sombre .orbite, .bande-sombre .planete__corps { animation: none; }
+  .filante { display: none; }
+  .planete__corps, .planete .icone, .planete__nom, .fiche, .rail__lien, .rail__icone { transition: none; }
+}

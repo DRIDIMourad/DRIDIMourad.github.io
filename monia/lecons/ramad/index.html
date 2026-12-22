@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مرض الرمد – السنة الثالثة – الأستاذة منية الدريدي</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👁️</text></svg>">
+<link rel="stylesheet" href="../../style.css">
+<style>
+.lhero{background:linear-gradient(180deg,#ffe3e8,var(--sky2));padding:34px 0 24px;position:relative;overflow:hidden}
+.crumbs{font-weight:700;color:var(--soft)}
+.crumbs a{text-decoration:none;color:var(--violet)}
+.lhero h1{font-size:clamp(40px,7vw,72px);margin:6px 0 4px;line-height:1.1}
+.lhero h1 .x{display:inline-block;animation:wobble 2.5s ease-in-out infinite}
+.lhero p{margin:0;font-size:20px}
+.tags{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.tags span{color:#fff;font-weight:800;padding:2px 14px;border-radius:999px;font-size:16px}
+.nums{position:absolute;inset:0;pointer-events:none}
+.nums span{position:absolute;font-weight:800;font-size:40px;opacity:.45;animation:float 5s ease-in-out infinite}
+.tabs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:24px 0}
+.tab{border:0;cursor:pointer;font-weight:800;font-size:21px;padding:12px 26px;border-radius:999px;background:#fff;color:var(--ink);box-shadow:0 6px 0 #d4e6f3;transition:transform .15s}
+.tab:hover{transform:translateY(-3px)}
+.tab[aria-selected=true]{background:var(--coral);color:#fff;box-shadow:0 6px 0 #c94848}
+.panel{display:none;padding-bottom:60px}
+.panel.on{display:block;animation:pop .4s both}
+.viewer{background:#fff;border-radius:var(--r);padding:16px;box-shadow:0 10px 30px rgba(43,35,80,.08)}
+.viewer img{width:100%;border-radius:14px;aspect-ratio:16/9;object-fit:contain;background:#f3f1ff}
+.ctrl{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:14px}
+.round{width:58px;height:58px;border-radius:50%;border:0;background:var(--violet);color:#fff;font-size:28px;cursor:pointer;box-shadow:0 5px 0 #5537d6}
+.round:disabled{opacity:.35;cursor:default}
+.count{font-weight:800;font-size:22px;min-width:90px;text-align:center}
+.dl{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.frame{width:100%;height:min(1200px,85vh);border:0;border-radius:var(--r);background:#fff;box-shadow:0 10px 30px rgba(43,35,80,.08)}
+.full{text-align:center;margin:0 0 14px}
+.full a{font-weight:800;color:var(--violet)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="logo" href="../../"><span class="bubble">م</span> قسم الأستاذة منية</a>
+    <nav class="menu" aria-label="القائمة">
+      <a href="../../#about">من أنا؟</a>
+      <a href="../../#subjects">المواد</a>
+      <a href="../../#lessons">الدروس</a>
+    </nav>
+  </div>
+</header>
+
+<div class="lhero">
+  <div class="nums" aria-hidden="true"><span style="top:15%;left:8%;animation-delay:-0s">🪰</span><span style="top:60%;left:22%;animation-delay:-1s">🧼</span><span style="top:25%;left:40%;animation-delay:-2s">💧</span><span style="top:70%;left:5%;animation-delay:-3s">👀</span></div>
+  <div class="wrap" style="position:relative">
+    <div class="crumbs"><a href="../../">الرئيسية</a> › <a href="../../#lessons">الإيقاظ العلمي</a> › السنة الثالثة › الأمراض المعدية</div>
+    <h1>مرض الرمد <span class="x">👁️</span></h1>
+    <p>مرض معدٍ يصيب العين: كيف ينتقل، علاماته، وكيف نحمي عيوننا. درس مصوّر، تمارين تفاعلية وورقة للطباعة مع الإصلاح.</p>
+    <div class="tags"><span style="background:#2ec4a6">🔬 الإيقاظ العلمي</span><span style="background:#ff70a6">السنة الثالثة</span><span style="background:#7c5cff">🦠 الأمراض المعدية</span></div>
+    <p style="font-size:17px;margin-top:10px">إعداد الأستاذة: منية الدريدي (Monia DRIDI)</p>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-p="cours">📘 الدرس</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="ex">🎮 تمارين تفاعلية</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="fiche">🖨️ ورقة التمارين</button>
+  </div>
+
+  <section class="panel on" id="cours" role="tabpanel">
+    <div class="dl" style="margin:0 0 16px"><a class="btn" href="cours-ramad.pdf" target="_blank" rel="noopener">📄 الدرس بصيغة PDF</a><a class="btn alt" href="cours.html" target="_blank" rel="noopener">↗ فتح الدرس في صفحة كاملة</a></div>
+    <iframe class="frame" src="cours.html" title="درس مرض الرمد"></iframe>
+  </section>
+
+  <section class="panel" id="ex" role="tabpanel">
+    <p class="full"><a href="exercices.html" target="_blank" rel="noopener">فتح التمارين في صفحة كاملة ↗</a></p>
+    <iframe class="frame" data-src="exercices.html" title="تمارين تفاعلية: مرض الرمد"></iframe>
+  </section>
+
+  <section class="panel" id="fiche" role="tabpanel">
+    <div class="dl" style="margin:0 0 16px"><a class="btn" href="exercices-eleve.pdf" target="_blank" rel="noopener">📄 ورقة التلميذ (PDF)</a><a class="btn alt" href="exercices-corrige.pdf" target="_blank" rel="noopener">✅ الإصلاح (PDF)</a></div>
+    <p class="full"><a href="fiche-exercices.html" target="_blank" rel="noopener">فتح الورقة في صفحة كاملة ↗</a></p>
+    <iframe class="frame" data-src="fiche-exercices.html" title="ورقة التمارين: مرض الرمد"></iframe>
+  </section>
+</main>
+
+<footer>
+  <p class="stars">★ ★ ★</p>
+  <p><b>قسم الأستاذة منية الدريدي</b></p>
+  <p>المدرسة الابتدائية 4 مكرّر التضامن – أريانة – تونس</p>
+</footer>
+
+<script>
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === t));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("on", p.id === t.dataset.p));
+  const f = document.querySelector(`#${t.dataset.p} iframe`);
+  if (f && !f.src) f.src = f.dataset.src;
+  history.replaceState(null, "", "#" + t.dataset.p);
+}));
+const start = location.hash.slice(1);
+if (["ex","fiche"].includes(start)) document.querySelector(`.tab[data-p=${start}]`).click();
+</script>
+</body>
+</html>

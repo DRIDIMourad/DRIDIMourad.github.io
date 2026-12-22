@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deux PC qui communiquent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un cours pas à pas, clair et calme, pour des débutants
+   IDEA: la planche du professeur : deux machines, l'équipement du milieu, et le message qui voyage
+   PICTURE: trois piles de couches (A, équipement, B), un câble, le contenu du paquet en bas
+   COLOUR and TYPE: blanc, bleu nuit des supports, bordeaux pour le message ; Literata + Lato
+   LAYOUT: titre, choix du cas, grande scène animée, commandes, explication de l'étape */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1520);--ink:light-dark(#18202b,#e6ebf2);--mute:light-dark(#5b6676,#9aa7b8);
+--navy:light-dark(#1f3a5f,#8fb3e0);--navyf:light-dark(#eef2f7,#17243a);--tp:light-dark(#8c1c13,#f08a80);--tpf:light-dark(#f7e9e7,#3a1a18);--line:light-dark(#c9d3df,#33445c);--card:light-dark(#ffffff,#121b29);
+--h1:light-dark(#4a3f7a,#6d60a8);--h2:light-dark(#3b5f8a,#4f7cb3);--h3:light-dark(#5b7a99,#6a8fb8);--h4:light-dark(#2e6b3f,#3f8a55);--dev:light-dark(#f4efe4,#2a2418)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lato,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-family:Literata,Georgia,serif;font-weight:600;color:var(--navy);font-size:clamp(28px,3.6vw,42px);line-height:1.08;margin:0 0 8px;text-wrap:balance}
+.lead{color:var(--mute);max-width:76ch;margin:0 0 16px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.tabs button{font-weight:700}
+.tabs button[aria-selected=true]{background:var(--tp);border-color:var(--tp);color:#fff}
+.ex{border-left:4px solid var(--tp);background:var(--tpf);border-radius:0 10px 10px 0;padding:12px 16px;margin:0 0 12px}.ex h3{margin:0 0 6px;font-size:16px;color:var(--tp)}.ex ul{margin:0;padding-left:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:2px 36px}
+.stage{border:1px solid var(--line);border-radius:10px;background:var(--card);overflow-x:auto}
+.stage svg{display:block;width:100%;min-width:720px;height:auto}
+svg text{font-family:Lato,system-ui,sans-serif}
+.ly{fill:var(--navyf);stroke:var(--line);transition:fill .4s,stroke .4s}.ly.dev{fill:var(--dev)}.ly.dim{fill:none;stroke-dasharray:4 4}
+.ly.on{fill:var(--navy);stroke:var(--navy)}
+.lt{fill:var(--ink);font-size:15px;font-weight:700}.lt.dim{fill:var(--mute);font-weight:400;font-style:italic}
+.lc{fill:var(--mute);font-size:12px}
+.on~.x,.lt.on,.lc.on{fill:var(--bg)}
+.pc{fill:var(--navy);font-size:18px;font-weight:700;font-family:Literata,Georgia,serif}.pc.dev{fill:var(--tp)}
+.cab{stroke:var(--mute);stroke-width:6;stroke-linecap:round;fill:none}
+.seg{stroke:var(--card);stroke-width:2}.st{fill:#fff;font-size:12px;font-weight:700}
+.wave{fill:none;stroke:var(--tp);stroke-width:2.5;opacity:0;transition:opacity .4s}.wave.on{opacity:1;animation:bl 1.2s ease-in-out infinite}
+@keyframes bl{50%{opacity:.4}}
+#pkt{transition:opacity .3s}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 4px}
+button{font:700 15px Lato,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--navy);background:var(--card);color:var(--navy);cursor:pointer}
+button.pri{background:var(--navy);color:var(--bg)}button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--tp);outline-offset:2px}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.dots button{min-height:32px;width:32px;padding:0;font-size:12px;border-radius:50%}
+.dots button.on{background:var(--tp);border-color:var(--tp);color:#fff}
+.panel{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;margin-top:14px}
+.card{border-radius:10px;padding:16px 18px;background:var(--navyf)}.card.why{background:var(--tpf)}
+.card h2{font-family:Literata,Georgia,serif;font-weight:600;font-size:22px;color:var(--navy);margin:0 0 6px;line-height:1.2}
+.card h3{font-size:15px;margin:0 0 6px;color:var(--tp)}
+.card p{margin:0 0 8px}.card p:last-child{margin:0}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:#fff;background:var(--navy);border-radius:20px;padding:2px 10px;margin:0 6px 6px 0}.tag.tp{background:var(--tp)}
+.k{color:var(--mute);font-size:14px;margin:0 0 2px}
+.recap{margin-top:28px}
+.recap h2{font-family:Literata,Georgia,serif;font-weight:600;font-size:24px;color:var(--navy);margin:0 0 10px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{background:var(--navy);color:var(--bg);text-align:left;padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top}td:first-child{font-weight:700}
+@media(max-width:700px){.panel{grid-template-columns:1fr}.dots{margin-left:0}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:400;color:var(--mute)}}
+@media(prefers-reduced-motion:reduce){.ly{transition:none}.wave.on{animation:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="band">
+<h1>Deux machines qui se parlent : à quoi sert chaque notion ?</h1>
+<p class="lead">Le PC A envoie un message au PC B. Choisissez ce qu'il y a entre les deux, puis suivez le message étape par étape. Observez surtout <b>jusqu'à quelle couche</b> l'équipement du milieu doit remonter : c'est ce qui le définit. Le cas 6 montre le problème propre à l'usine : plusieurs équipements qui parlent en même temps sur un bus.</p>
+
+<div class="tabs" role="tablist" id="tabs"></div>
+
+<div class="ex" id="ex"></div>
+
+<div class="stage"><svg id="sc" viewBox="0 0 1200 600" role="img" aria-label="Le PC A, l'équipement du milieu et le PC B, chacun avec sa pile de couches, reliés par des câbles. Le contenu du message est affiché en bas."></svg></div>
+
+<div class="ctl">
+<button id="prev">Précédent</button><button id="next" class="pri">Suivant</button><button id="play">Lecture auto</button>
+<div class="dots" id="dots"></div>
+</div>
+
+<div class="panel">
+<div class="card"><p class="k" id="cnt"></p><h2 id="tt"></h2><div id="tx"></div></div>
+<div class="card why"><h3>Pourquoi cette notion ?</h3><div id="wy"></div><p id="tg" style="margin-top:10px"></p></div>
+</div>
+
+<div class="recap">
+<h2>En résumé : qui lit quoi dans chaque cas ?</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Cas</th><th>Équipement</th><th>Couches traversées</th><th>Ce qu'il lit</th><th>Vu en</th></tr></thead><tbody>
+<tr><td>Câble direct</td><td>aucun</td><td>—</td><td>rien : le signal passe tel quel</td><td>CM1</td></tr>
+<tr><td>Commutateur</td><td>switch</td><td>1 et 2</td><td>l'adresse MAC</td><td>CM2</td></tr>
+<tr><td>Routeur</td><td>routeur</td><td>1 à 3</td><td>l'adresse IP (et refait la trame)</td><td>CM2</td></tr>
+<tr><td>Internet</td><td>chaîne de routeurs</td><td>1 à 3, à chaque saut</td><td>l'adresse IP ; TCP rattrape pertes et désordre</td><td>CM2</td></tr>
+<tr><td>Bus CAN</td><td>aucun : un bus partagé</td><td>1, 2 et 7 sur chaque nœud</td><td>chaque nœud filtre par identificateur ; la priorité règle les conflits</td><td>CM3</td></tr>
+<tr><td>Passerelle</td><td>passerelle Modbus TCP / RTU</td><td>1 à 7</td><td>le message Modbus lui-même</td><td>CM3</td></tr>
+</tbody></table></div>
+</div>
+</div>
+
+<script>
+{
+const AX=30,MX=485,BX=940,LW=230,RY=i=>62+i*62,RH=52,CY=470;
+const STD=[["Application","programme du TP","CM3 · TP"],["Sockets","send / recv","CM2"],["Transport","TCP ou UDP · port","CM2"],["Réseau","IP · adresse","CM2"],["Liaison","Ethernet · MAC · CRC","CM1 · CM2"],["Physique","bits, codage, signal","CM1"]];
+const SG={mac:["MAC B",58,"--h4"],macR:["MAC routeur",96,"--h4"],macB:["MAC B (nouvelle)",124,"--h4"],macN:["MAC saut suivant",130,"--h4"],
+ip:["IP .20",66,"--h3"],ipP:["IP 93.184.x.x",108,"--h3"],ipT:["IP · TTL 61",96,"--h3"],ip10:["IP 10.0.2.20",100,"--h3"],ip9:["IP 10.0.2.20 · TTL 63",158,"--h3"],
+tcp:["TCP :5000",80,"--h2"],tcp502:["TCP :502",76,"--h2"],d:["T = 21 °C",92,"--tp"],ok:["OK",56,"--tp"],
+mbap:["MBAP · unité 17",122,"--h1"],pdu:["03 · lire 2 registres",150,"--tp"],adr:["esclave 17",86,"--h1"],rep:["03 · 2 valeurs",118,"--tp"],crc:["CRC",48,"--h4"],crc16:["CRC 16",62,"--h4"],
+sof:["SOF",44,"--h3"],idAU:["ID 0x010 · arrêt d'urgence",190,"--tp"],idV:["ID 0x2A5 · vitesse",150,"--h1"],dlc:["DLC",44,"--h3"],dAU:["« arrêt »",80,"--tp"],dV:["1 200 tr/min",100,"--h2"],crc15:["CRC 15",62,"--h4"],ack:["ACK",48,"--h4"],
+bAU:["AU : 0 0 0 0 0 0 1 0 … → continue",250,"--tp"],bV:["Vitesse : 0 1 → perd au 2e bit, se tait",270,"--h1"]};
+// étape : [qui, couche, segments, onde ('a' A→milieu, 'b' milieu→B, 'f' tout), titre, texte, pourquoi, tags]
+const A=(o)=>[
+["x",-1,[],0,"Le problème",o.intro,"<p>Une seule couche ne peut pas tout résoudre. Le <b>modèle OSI</b> découpe le problème : chaque couche répond à une question, et un équipement du réseau ne remonte que jusqu'à la couche dont il a besoin.</p>",["CM1 · modèle OSI"]],
+["a",0,o.D,0,"1. Le programme écrit le message",o.app||"<p>Le programme du TP prépare son message. Il ne connaît ni le câble ni les équipements du réseau : il veut juste <b>envoyer des données</b> à un autre programme.</p>","<p>C'est la <b>couche application</b>. À l'usine, elle est normalisée (Modbus, MMS) pour que tous les équipements se comprennent.</p>",["CM3 · couche application","TP"]],
+["a",1,o.D,0,"2. Il le confie au système par un socket","<p>Le programme appelle <b>send()</b> (TCP) ou <b>sendto()</b> (UDP). À partir de là, c'est le système d'exploitation qui travaille.</p>","<p>Le <b>socket</b> est la porte entre le programme et le réseau. Sans lui, il faudrait programmer TCP, IP et Ethernet soi-même.</p>",["CM2 · API sockets","TP"]],
+["a",2,[o.T,...o.D],0,"3. Transport : à quel programme ?",`<p>On ajoute un en-tête <b>TCP</b> avec le <b>port</b> du destinataire (${o.T==="tcp"?"5000":"502, le port de Modbus"}). TCP numérote aussi les octets pour remettre les morceaux dans l'ordre et redemander ceux qui manquent.</p>`,"<p>Sur la machine B tournent plusieurs programmes : le <b>port</b> dit lequel doit recevoir. <b>TCP</b> garantit la livraison, <b>UDP</b> va plus vite sans garantie.</p>",["CM2 · TCP / UDP, ports","TP · P1 et P2"]],
+["a",3,[o.I,o.T,...o.D],0,"4. Réseau : quelle machine ?",o.net,o.netw||"<p>Le port désigne un programme, l'<b>adresse IP</b> désigne une machine. Avec le <b>masque</b>, A sait si B est sur son réseau local ou s'il faut passer par un routeur.</p>",["CM2 · IP, adresse, masque"]],
+["a",4,[o.M,o.I,o.T,...o.D,"crc"],0,"5. Liaison : la trame Ethernet",o.lnk,"<p>L'adresse MAC désigne une carte réseau <b>sur le câble local</b>, pas la destination finale. Le <b>CRC</b> permettra de détecter une erreur. La <b>méthode d'accès</b> organise la parole sur le support.</p>",["CM1 · détection d'erreurs","CM2 · Ethernet"]],
+["a",5,[o.M,o.I,o.T,...o.D,"crc"],"a","6. Physique : des bits au signal","<p>La trame devient une suite de bits, puis un <b>signal électrique</b>. Ethernet 10 Mbit/s utilise le <b>codage Manchester</b> : chaque bit est une transition, ce qui garde l'horloge synchronisée.</p>","<p>Sans codage, une longue suite de 0 serait un signal plat : le récepteur perdrait le rythme. Le CM1 explique les <b>niveaux électriques</b>, le <b>débit</b> et les <b>codages</b>.</p>",["CM1 · transmission, codages"]]];
+const Bstd=(M,I)=>[
+["b",4,[M,I,"tcp","d","crc"],0,"B reçoit et vérifie la trame","<p>La carte de B reconstitue les bits, vérifie que l'<b>adresse MAC</b> est la sienne et recalcule le <b>CRC</b> : la trame est intacte. Elle retire l'en-tête Ethernet et le CRC.</p>","<p>Chaque couche de B <b>vérifie puis retire</b> ce que la couche correspondante de A avait ajouté : c'est l'<b>encapsulation</b> à l'envers.</p>",["CM1 · encapsulation, CRC"]],
+["b",2,["tcp","d"],0,"IP, puis le port 5000","<p>La couche IP confirme que l'adresse est celle de B. La couche transport lit le <b>port 5000</b> et remet les données au bon programme. TCP envoie un <b>acquittement</b> à A.</p>","<p>Sans le port, B ne saurait pas à quel programme donner le message. Sans l'acquittement, A ne saurait pas s'il doit le renvoyer.</p>",["CM2 · TCP, acquittement"]],
+["b",0,["d"],0,"Le programme de B lit le message","<p>Le programme de B appelle <b>recv()</b> et obtient exactement le texte envoyé. Il n'a jamais vu les en-têtes, ni les équipements traversés.</p>","<p>Les deux programmes dialoguent comme si un tuyau direct les reliait : tout le reste est fait par les couches inférieures et le réseau. C'est ce que vous programmerez en TP.</p>",["CM2 · sockets","TP · P1 et P2"]],
+["b",0,["ok"],0,"B répond : question, puis réponse","<p>B renvoie « OK » par le même chemin, dans l'autre sens. Un programme pose une question, l'autre répond : c'est le schéma de la messagerie du TP.</p>","<p>Au CM3, ce schéma porte un nom : <b>maître / esclave</b> (ou client / serveur). Si plusieurs PC interrogent B en même temps, il faut des <b>threads</b> (TP, partie 3).</p>",["CM3 · maître / esclave","TP · P3"]]];
+const SC=[
+{id:"direct",tab:"Câble direct",aN:"PC A",bN:"PC B",dev:null,
+ o:{D:["d"],T:"tcp",I:"ip",M:"mac",intro:"<p>A et B sont reliés par un simple câble. A veut envoyer « T = 21 °C ». Il faut répondre à cinq questions : <b>quel programme</b> ? <b>quelle machine</b> ? le message est-il <b>intact</b> ? <b>qui parle</b> sur le câble ? comment faire un <b>signal électrique</b> ?</p>",
+ net:"<p>On ajoute un en-tête <b>IP</b> avec l'adresse de B, 192.168.1.20. B est sur le même réseau que A : pas besoin de routeur.</p>",
+ lnk:"<p>On encadre le tout : devant, l'<b>adresse MAC</b> de la carte de B ; derrière, un <b>CRC</b> calculé sur toute la trame.</p>"},
+ mid:[["c",-1,["mac","ip","tcp","d","crc"],"f","7. Sur le câble","<p>Le signal traverse le câble. Il peut être <b>perturbé</b> (un moteur à côté) : c'est pour cela qu'on a le CRC et les acquittements de TCP.</p>","<p>Le CM1 compare les <b>supports</b> : paire torsadée, RS485 en atelier, fibre insensible aux parasites.</p>",["CM1 · supports"]]],
+ B:Bstd("mac","ip")},
+{id:"switch",tab:"Commutateur",aN:"PC A",bN:"PC B",dev:{n:"Commutateur (switch)",r:{4:["Liaison","lit la MAC · table MAC → port","CM2"],5:["Physique","un port par machine","CM1"]}},
+ o:{D:["d"],T:"tcp",I:"ip",M:"mac",intro:"<p>A et B sont branchés sur un <b>commutateur</b> (switch), comme dans une salle de TP. D'autres PC y sont aussi branchés. Comment le message arrive-t-il à B, et seulement à B ?</p>",
+ net:"<p>On ajoute un en-tête <b>IP</b> avec l'adresse de B, 192.168.1.20. Le masque montre que B est sur le <b>même réseau</b> : pas besoin de routeur.</p>",
+ lnk:"<p>Devant, l'<b>adresse MAC</b> de B (trouvée par <b>ARP</b>) ; derrière, le <b>CRC</b>. A ne sait même pas qu'il y a un commutateur : il écrit directement à B.</p>"},
+ mid:[["m",4,["mac","ip","tcp","d","crc"],"a","7. Le commutateur lit l'adresse MAC","<p>Le commutateur reçoit la trame, lit <b>uniquement l'adresse MAC</b> de destination et consulte sa <b>table MAC → port</b>. Il ne regarde ni l'IP, ni le port, ni les données.</p>","<p>Il remonte <b>jusqu'à la couche 2 seulement</b>. Sa table s'apprend toute seule en observant les adresses sources (<b>auto-learning</b>).</p>",["CM2 · Ethernet commuté","CM2 · ponts (annexe)"]],
+ ["m",5,["mac","ip","tcp","d","crc"],"b","8. Il renvoie la trame sur le seul port de B","<p>La trame ressort, <b>inchangée</b>, uniquement sur le port où est branché B. Les autres PC ne la voient pas.</p>","<p>Chaque port est un segment à part : <b>plus de collisions</b>, et le full duplex devient possible. Un vieux <b>hub</b>, lui, recopiait tout partout (CSMA/CD).</p>",["CM1 · half / full duplex","CM2 · CSMA/CD"]]],
+ B:Bstd("mac","ip")},
+{id:"routeur",tab:"Routeur",aN:"PC A · 10.0.1.5",bN:"PC B · 10.0.2.20",dev:{n:"Routeur",r:{3:["Réseau","lit l'IP · table de routage","CM2"],4:["Liaison","refait la trame","CM1 · CM2"],5:["Physique","une interface par réseau","CM1"]}},
+ o:{D:["d"],T:"tcp",I:"ip10",M:"macR",intro:"<p>A est sur le réseau 10.0.1.0 (atelier), B sur le réseau 10.0.2.0 (bureau d'études). Un <b>routeur</b> relie les deux réseaux. Que change-t-il pour le message ?</p>",
+ net:"<p>L'en-tête <b>IP</b> porte l'adresse de B, 10.0.2.20. Avec son <b>masque</b> (255.255.255.0), A constate que B n'est <b>pas sur son réseau</b> : il devra passer par sa <b>passerelle par défaut</b>, le routeur.</p>",
+ netw:"<p>Le <b>masque</b> sert exactement à cela : décider « local ou pas local ». C'est une question classique d'examen et une cause classique de panne en TP.</p>",
+ lnk:"<p>Piège : l'adresse MAC de destination est celle du <b>routeur</b>, pas celle de B ! La trame ne voyage que sur le câble local. L'adresse IP, elle, désigne toujours B.</p>"},
+ mid:[["m",4,["macR","ip10","tcp","d","crc"],"a","7. Le routeur reçoit la trame","<p>La trame lui est adressée. Il vérifie le <b>CRC</b>, puis <b>retire l'en-tête Ethernet</b> : elle a fini son travail sur le premier réseau.</p>","<p>Couche 2 = transport <b>d'un câble à l'autre</b>. Couche 3 = transport <b>de bout en bout</b>. Le routeur est la frontière entre les deux.</p>",["CM1 · rôle des couches"]],
+ ["m",3,["ip9","tcp","d"],0,"8. Il lit l'adresse IP et choisit la sortie","<p>Le routeur lit l'<b>IP de destination</b>, consulte sa <b>table de routage</b> (10.0.2.0 → interface 2) et décrémente le <b>TTL</b>. Il ne lit ni le port ni les données.</p>","<p>Le routeur remonte <b>jusqu'à la couche 3</b>. Ses tables sont remplies à la main ou par des protocoles de routage (RIP, OSPF : annexe du CM2).</p>",["CM2 · IP, routage"]],
+ ["m",4,["macB","ip9","tcp","d","crc"],"b","9. Il fabrique une nouvelle trame","<p>Sur le second réseau, il écrit une <b>nouvelle trame</b> : nouvelle MAC de destination (celle de B), nouvelle MAC source (la sienne), <b>nouveau CRC</b>.</p>","<p>À retenir : les <b>adresses MAC changent à chaque saut</b>, les <b>adresses IP ne changent pas</b>. C'est la différence entre couche 2 et couche 3.</p>",["CM2 · MAC et IP"]]],
+ B:Bstd("macB","ip9")},
+{id:"internet",tab:"Internet",aN:"PC A",bN:"Serveur B",dev:{n:"Internet : 10 à 20 routeurs",r:{3:["Réseau","IP · saut suivant · TTL","CM2"],4:["Liaison","Ethernet, fibre, ADSL…","CM1 · CM2"],5:["Physique","supports très variés","CM1"]}},
+ o:{D:["d"],T:"tcp",I:"ipP",M:"macR",intro:"<p>B est un serveur à l'autre bout du pays. Entre les deux : <b>Internet</b>, c'est-à-dire des dizaines de routeurs et toutes sortes de liaisons. Qu'est-ce qui peut arriver au message ?</p>",
+ net:"<p>A ne connaît que le <b>nom</b> du serveur. Il demande d'abord au <b>DNS</b> son adresse IP (93.184.x.x), puis la met dans l'en-tête IP. B est hors du réseau local : direction le routeur de sortie (la box).</p>",
+ netw:"<p>Le <b>DNS</b> traduit un nom en adresse IP (annexe du CM2). Les humains retiennent des noms, le réseau achemine des adresses.</p>",
+ lnk:"<p>Comme pour un routeur, la MAC de destination est celle de la <b>box</b> : la trame ne fait qu'un saut.</p>"},
+ mid:[["m",3,["macN","ipT","tcp","d","crc"],"a","7. De routeur en routeur","<p>Chaque routeur fait la même chose : il lit l'IP, choisit le <b>saut suivant</b>, décrémente le <b>TTL</b> et refait une trame. Les liaisons changent en route : fibre, cuivre, ADSL…</p>","<p>Chaque saut remonte jusqu'à la couche 3. Le <b>multiplexage</b> (FDM, TDM, WDM, annexe du CM1) permet de faire passer des millions de communications sur une même fibre.</p>",["CM2 · routage","CM1 · multiplexage (annexe)"]],
+ ["m",3,["macN","ipT","tcp","d","crc"],"b","8. Ce qui peut mal tourner","<p>Un paquet peut être <b>perdu</b> (routeur saturé), arriver <b>en retard</b> ou <b>dans le désordre</b> (deux chemins différents). Le délai varie d'un paquet à l'autre.</p>","<p><b>TCP</b> renumérote et redemande : le programme de B ne voit rien. <b>UDP</b> ne le fait pas. Et comme le délai n'est <b>pas garanti</b>, on ne pilote pas un arrêt d'urgence par Internet (déterminisme, CM3).</p>",["CM2 · TCP ou UDP","CM3 · déterminisme"]]],
+ B:Bstd("mac","ipP")},
+{id:"passerelle",tab:"Passerelle vers bus de terrain",aN:"PC de supervision",bN:"Variateur (esclave 17)",dev:{n:"Passerelle Modbus TCP / RTU",r:{0:["Application","traduit le message Modbus","CM3"],1:["Sockets","côté Ethernet : serveur","CM2"],2:["Transport","côté Ethernet : TCP :502","CM2"],3:["Réseau","côté Ethernet : IP","CM2"],4:["Liaison","Ethernet | RTU + CRC 16","CM3"],5:["Physique","Ethernet | RS485","CM1"]}},
+ bRows:{0:["Application","Modbus : registres","CM3"],1:["(absente)","OSI allégé",""],2:["(absente)","OSI allégé",""],3:["(absente)","OSI allégé",""],4:["Liaison","adresse esclave · CRC 16","CM3"],5:["Physique","RS485, half duplex","CM1"]},bDim:[1,2,3],
+ o:{D:["mbap","pdu"],T:"tcp502",I:"ip",M:"mac",intro:"<p>À l'usine, le PC de supervision veut lire la vitesse d'un <b>variateur</b>. Mais le variateur n'a pas de port Ethernet : il est sur un <b>bus RS485 en Modbus RTU</b>. Une <b>passerelle</b> fait le lien.</p>",
+ app:"<p>Le superviseur prépare une <b>requête Modbus</b> : code fonction 03, « lire 2 registres », pour l'unité 17. C'est une requête de <b>client Modbus TCP</b>, comme celle de la question finale du TP.</p>",
+ net:"<p>L'en-tête <b>IP</b> porte l'adresse de la <b>passerelle</b> : pour le réseau Ethernet, c'est elle le serveur. Le variateur, lui, n'a pas d'adresse IP.</p>",
+ netw:"<p>Le numéro d'<b>unité 17</b> de l'en-tête MBAP dira à la passerelle à quel esclave transmettre : c'est l'adresse Modbus, pas une adresse réseau.</p>",
+ lnk:"<p>Devant, l'<b>adresse MAC</b> de la passerelle ; derrière, le <b>CRC</b> Ethernet.</p>"},
+ mid:[["m",0,["mbap","pdu"],0,"7. La passerelle remonte jusqu'au message","<p>Elle retire Ethernet, IP, TCP, puis lit l'en-tête <b>MBAP</b> : unité 17. Elle garde intact le cœur du message, le <b>PDU</b> : code fonction 03 et ses paramètres.</p>","<p>Une passerelle remonte <b>jusqu'à la couche 7</b> : elle doit comprendre le message pour le traduire. C'est l'équipement le plus « intelligent » du réseau.</p>",["CM3 · Modbus TCP, MBAP"]],
+ ["m",4,["adr","pdu","crc16"],0,"8. Elle fabrique une trame Modbus RTU","<p>Côté bus : <b>adresse esclave 17</b> + le même PDU + un <b>CRC 16</b>. Pas d'IP, pas de TCP, pas de port : sur un bus de terrain, on n'en a pas besoin.</p>","<p>Le même PDU voyage dans deux enveloppes différentes. Comparez les deux trames : c'est la diapo « Modbus TCP » du CM3.</p>",["CM3 · trame Modbus RTU"]],
+ ["m",5,["adr","pdu","crc16"],"b","9. Sur le bus RS485","<p>La passerelle est le <b>maître</b> du bus : elle seule a le droit d'interroger. Le signal est <b>différentiel</b> sur une paire torsadée, en <b>half duplex</b>.</p>","<p>RS485 résiste aux perturbations de l'atelier (CM1). L'accès <b>maître / esclave</b> rend le délai prévisible : c'est le <b>déterminisme</b> (CM3).</p>",["CM1 · RS485","CM3 · maître / esclave"]]],
+ B:[["b",4,["adr","pdu","crc16"],0,"Le variateur reconnaît son adresse","<p>Tous les esclaves entendent la trame, mais seul le <b>17</b> la prend. Il vérifie le <b>CRC 16</b>.</p>","<p>Le variateur n'a que <b>3 couches</b> : physique, liaison, application. C'est le <b>modèle OSI allégé</b> des bus de terrain : moins de couches, donc des échanges plus courts et plus rapides.</p>",["CM3 · OSI allégé"]],
+ ["b",0,["rep"],0,"Il exécute la fonction 03 et répond","<p>Il lit ses deux registres (vitesse, courant) et renvoie la réponse. La passerelle la remet dans une réponse <b>Modbus TCP</b> pour le superviseur.</p>","<p>Toute la chaîne est un <b>question / réponse</b> : client TCP → passerelle → esclave RTU. C'est la messagerie du TP, version industrielle.</p>",["CM3 · Modbus","TP · question finale"]]]}];
+SC.push({id:"can",tab:"Bus CAN : qui parle en premier ?",aN:"Capteur de vitesse",bN:"Automate (consommateur)",bus:true,
+ aRows:{0:["Application","produit « vitesse »","CM3"],1:["(absente)","OSI allégé",""],2:["(absente)","OSI allégé",""],3:["(absente)","OSI allégé",""],4:["Liaison","CAN · arbitrage · CRC","CM3"],5:["Physique","paire différentielle","CM1"]},aDim:[1,2,3],dev:{n:"Bouton d'arrêt d'urgence",r:{0:["Application","produit « arrêt »","CM3"],1:["(absente)","OSI allégé",""],2:["(absente)","OSI allégé",""],3:["(absente)","OSI allégé",""],4:["Liaison","CAN · arbitrage · CRC","CM3"],5:["Physique","paire différentielle","CM1"]}},mDim:[1,2,3],
+ bRows:{0:["Application","consomme les variables","CM3"],1:["(absente)","OSI allégé",""],2:["(absente)","OSI allégé",""],3:["(absente)","OSI allégé",""],4:["Liaison","CAN · arbitrage · CRC","CM3"],5:["Physique","paire différentielle","CM1"]},bDim:[1,2,3],
+ steps:[
+ ["x",-1,[],0,"Le problème","<p>Dans une machine (ou une voiture), des dizaines de capteurs et d'actionneurs partagent <b>un seul câble</b>. Plusieurs peuvent vouloir parler <b>au même instant</b>. Et quand l'arrêt d'urgence parle, il doit passer <b>en premier, dans un délai garanti</b>.</p>","<p>Avec Ethernet classique (CSMA/CD), deux émissions simultanées font une <b>collision</b> : tout est perdu, chacun attend un temps <b>aléatoire</b>. Impossible de garantir un délai. C'est le problème du <b>déterminisme</b>.</p>",["CM2 · CSMA/CD","CM3 · déterminisme"]],
+ ["a",0,["sof","idV","dlc","dV","crc15","ack"],0,"Le capteur publie la vitesse","<p>Le capteur de vitesse produit sa mesure. Sa trame ne porte <b>pas d'adresse de destinataire</b> : elle porte un <b>identificateur</b> (0x2A5) qui désigne la variable « vitesse ».</p>","<p>C'est le modèle <b>producteur / consommateurs</b> : on dit <i>ce que</i> l'on envoie, pas <i>à qui</i>. Chaque équipement intéressé prendra la valeur.</p>",["CM3 · producteur / consommateurs","CM3 · trame CAN"]],
+ ["m",0,["sof","idAU","dlc","dAU","crc15","ack"],0,"Au même instant, l'arrêt d'urgence","<p>Quelqu'un appuie sur l'arrêt d'urgence. Son nœud prépare sa trame avec l'identificateur <b>0x010</b>. Le bus est libre : les deux nœuds commencent à émettre <b>en même temps</b>.</p>","<p>En CAN, l'identificateur sert <b>aussi de priorité</b> : <b>plus il est petit, plus le message est prioritaire</b>. Le concepteur du réseau attribue les petits numéros aux messages urgents.</p>",["CM3 · identificateur = priorité"]],
+ ["am",4,["bAU","bV"],"a","L'arbitrage bit à bit","<p>Chaque nœud émet son identificateur bit par bit <b>et relit le bus</b>. Un 0 (<b>dominant</b>) écrase un 1 (<b>récessif</b>). Au 2e bit, le capteur de vitesse émet 1 mais lit 0 : il a <b>perdu</b>, il se tait aussitôt.</p>","<p>C'est l'accès <b>CSMA/CA</b> de CAN : il y a bien rencontre, mais <b>pas de destruction</b>. Le gagnant ne s'est même pas aperçu du conflit. La diapo « arbitrage bit à bit » du CM3 détaille le calcul.</p>",["CM3 · arbitrage, CSMA/CA","CM3 · bit dominant / récessif"]],
+ ["m",5,["sof","idAU","dlc","dAU","crc15","ack"],"a","La trame d'arrêt passe intacte","<p>La trame de l'arrêt d'urgence continue sans interruption : données, <b>CRC 15</b>, puis fin de trame. Aucune milliseconde perdue.</p>","<p>Le message le plus prioritaire a un <b>délai maximal calculable</b> : c'est ce que l'on appelle un réseau <b>déterministe</b>. Le signal différentiel sur paire torsadée résiste aux parasites (comme RS485, CM1).</p>",["CM3 · déterminisme","CM1 · liaison différentielle"]],
+ ["b",4,["sof","idAU","dlc","dAU","crc15","ack"],0,"Tous les nœuds reçoivent, chacun filtre","<p>Tous les nœuds du bus voient la trame. Chacun vérifie le <b>CRC</b> et l'acquitte en forçant le bit <b>ACK</b> à 0 dans la trame elle-même. Puis il regarde l'identificateur : l'automate est abonné à 0x010, il garde le message.</p>","<p>Un seul envoi, <b>plusieurs consommateurs</b> en même temps (automate, afficheur, enregistreur). Pas d'adresse, pas de routage : un <b>filtre</b> par identificateur suffit.</p>",["CM3 · producteur / consommateurs","CM3 · ACK dans la trame"]],
+ ["b",0,["dAU"],0,"L'automate coupe le moteur","<p>La couche application de l'automate reçoit « arrêt » et coupe le moteur. Entre l'appui et la réaction : quelques centaines de microsecondes à 1 Mbit/s.</p>","<p>Trois couches seulement : <b>physique, liaison, application</b>. C'est le <b>modèle OSI allégé</b> : sur un seul bus, pas besoin d'IP ni de TCP, et chaque couche en moins fait gagner du temps.</p>",["CM3 · OSI allégé"]],
+ ["a",4,["sof","idV","dlc","dV","crc15","ack"],"a","Le capteur de vitesse retente","<p>Dès que le bus redevient libre, le capteur de vitesse réémet automatiquement sa trame. Personne ne lui dispute le bus : elle passe, et tous les intéressés reçoivent la vitesse.</p>","<p>Le message moins urgent est simplement <b>retardé</b>, jamais perdu. Comparez avec Ethernet : collision, trames détruites, attente aléatoire.</p>",["CM3 · CAN","CM2 · CSMA/CD"]],
+ ["x",-1,[],0,"Ce qu'il faut retenir","<p><b>Ethernet + TCP</b> (cas 1 à 4) : le message arrive à coup sûr, mais <b>on ne sait pas quand</b>. <b>CAN</b> : messages courts (8 octets au plus), priorité par identificateur, délai garanti pour l'urgent, mais distance limitée (40 m à 1 Mbit/s).</p><p>Choisir un réseau, c'est arbitrer entre ces qualités : c'est l'objet de la fin du CM3.</p>","<p>Lien avec le TP : votre diffusion UDP ressemble à un producteur / consommateurs, mais <b>sans priorité ni délai garanti</b>. C'est toute la différence entre un réseau de bureau et un réseau de terrain.</p>",["CM3 · critères de choix","TP · P1 (diffusion UDP)"]]]});
+const EX={
+direct:["Configurer un automate depuis un PC portable, relié par un seul câble","Une caméra industrielle branchée directement sur le PC de vision","Un instrument de mesure relié au PC par une liaison série RS232","Deux PC reliés pour copier rapidement des fichiers"],
+switch:["La salle de TP : tous les PC branchés sur le même switch","Une armoire électrique : automate, écran tactile (IHM) et variateurs sur un switch industriel","Une imprimante réseau partagée dans un bureau","À la maison : la box fait aussi office de switch pour vos appareils"],
+routeur:["Une usine qui sépare le réseau de l'atelier du réseau bureautique (sécurité)","La box internet, entre votre réseau domestique et celui de l'opérateur","Un campus : un sous-réseau par bâtiment, reliés par des routeurs","Un pare-feu industriel qui isole les automates du reste de l'entreprise"],
+internet:["La télémaintenance : le constructeur dépanne une machine depuis l'étranger","La supervision d'éoliennes ou de stations de pompage dispersées sur un territoire","Des capteurs connectés (IoT) qui envoient leurs mesures dans le cloud","Tous les jours : sites web, messagerie, visioconférence"],
+passerelle:["Une ligne de production ancienne en Modbus RTU, reliée à une supervision moderne","Des compteurs d'énergie RS485 lus par la gestion technique d'un bâtiment","Les pompes et variateurs d'une station d'épuration","Le passage Profibus ↔ Profinet lors de la modernisation d'une usine"],
+can:["La voiture : moteur, ABS, airbags, tableau de bord (jusqu'à 70 calculateurs)","Les robots et machines-outils, avec la couche application CANopen","Le matériel médical : tables d'IRM, lits motorisés","Les ascenseurs, les tracteurs (norme ISOBUS), les trains"]};
+const svg=document.getElementById('sc');
+let sc=SC[0],steps=[],cur=0,timer=null;
+const esc=s=>s;
+function scene(){
+ let g='<defs></defs>';
+ const stack=(p,x,name,rows,cls,dim)=>{g+=`<text x="${x+LW/2}" y="40" text-anchor="middle" class="pc${cls?' dev':''}">${name}</text>`;
+  for(let i=0;i<6;i++){const r=rows[i];if(!r)continue;const dm=(dim||[]).includes(i);
+   g+=`<rect id="${p}${i}" x="${x}" y="${RY(i)}" width="${LW}" height="${RH}" rx="6" class="ly${cls?' dev':''}${dm?' dim':''}"/><text id="${p}t${i}" x="${x+14}" y="${RY(i)+22}" class="lt${dm?' dim':''}">${r[0]}</text><text id="${p}c${i}" x="${x+14}" y="${RY(i)+41}" class="lc">${r[1]}</text><text id="${p}k${i}" x="${x+LW-12}" y="${RY(i)+22}" text-anchor="end" class="lc">${r[2]}</text>`}};
+ stack("a",AX,sc.aN,sc.aRows||STD,false,sc.aDim);
+ stack("b",BX,sc.bN,sc.bRows?Object.assign([],STD,sc.bRows):STD,false,sc.bDim);
+ const ax=AX+LW/2,bx=BX+LW/2,mx=MX+LW/2,top=RY(5)+RH;
+ if(sc.bus){stack("m",MX,sc.dev.n,sc.dev.r,true,sc.mDim);g+=`<path d="M${ax-60} ${CY}H${bx+60}M${ax} ${top}V${CY}M${mx} ${top}V${CY}M${bx} ${top}V${CY}" class="cab"/><rect x="${ax-72}" y="${CY-10}" width="12" height="20" class="hd" style="fill:var(--mute)"/><rect x="${bx+60}" y="${CY-10}" width="12" height="20" style="fill:var(--mute)"/><text x="600" y="${CY+30}" text-anchor="middle" class="lc">bus CAN : une paire torsadée partagée par tous (terminaisons 120 Ω aux deux bouts)</text>`;g+=wave("wa",ax+12,bx-12)}
+ else if(sc.dev){stack("m",MX,sc.dev.n,sc.dev.r,true,sc.mDim);
+  g+=`<path d="M${ax} ${top}V${CY}H${mx}V${top}" class="cab"/><path d="M${mx} ${top}V${CY}H${bx}V${top}" class="cab"/>`;
+  const lb=sc.id==="passerelle"?["Ethernet","bus RS485 (Modbus RTU)"]:["câble Ethernet","câble Ethernet"];
+  g+=`<text x="${(ax+mx)/2}" y="${CY+30}" text-anchor="middle" class="lc">${lb[0]}</text><text x="${(mx+bx)/2}" y="${CY+30}" text-anchor="middle" class="lc">${lb[1]}</text>`;
+  g+=wave("wa",ax+12,mx-12)+wave("wb",mx+12,bx-12);
+ }else{g+=`<path d="M${ax} ${top}V${CY}H${bx}V${top}" class="cab"/><text x="600" y="${CY+30}" text-anchor="middle" class="lc">câble Ethernet</text>`;g+=wave("wa",ax+12,bx-12)}
+ g+=`<text x="30" y="535" class="lc" style="font-size:13px;font-weight:700">Contenu du message à cette étape</text><g id="pkt"></g>`;
+ svg.innerHTML=g;
+}
+function wave(id,x1,x2){const b=[1,0,1,1,0,0,1,0,1,1,0,1,0,0,1,0,1,1,0,1,0,1,1,0,1,0,0,1,1,0,1,0];let d=`M${x1} ${CY}`,x=x1;for(const v of b){if(x+24>x2)break;const h=v?CY-12:CY+12,l=v?CY+12:CY-12;d+=`L${x} ${h}H${x+12}V${l}H${x+24}`;x+=24}return `<path id="${id}" d="${d}" class="wave"/>`}
+function draw(i){const[who,lay,segs,wv]=steps[i];
+ svg.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));
+ if(lay>=0)for(const ch of who)if("amb".includes(ch))for(const p of["","t","c","k"]){const el=document.getElementById(ch+p+lay);if(el)el.classList.add('on')}
+ const wa=document.getElementById('wa'),wb=document.getElementById('wb');
+ if(wa)wa.classList.toggle('on',wv==="a"||wv==="f");if(wb)wb.classList.toggle('on',wv==="b");
+ const W=segs.reduce((a,k)=>a+SG[k][1],0);let h='',x=600-W/2;
+ if(!segs.length)h=`<text x="600" y="570" text-anchor="middle" class="lc">(pas encore de message)</text>`;
+ for(const k of segs){const[lab,w,c]=SG[k];h+=`<rect x="${x}" y="548" width="${w}" height="34" rx="4" class="seg" style="fill:var(${c})"/><text x="${x+w/2}" y="570" text-anchor="middle" class="st">${lab}</text>`;x+=w}
+ document.getElementById('pkt').innerHTML=h;
+ document.getElementById('cnt').textContent=`${sc.tab} · étape ${i} sur ${steps.length-1}`;
+ document.getElementById('tt').textContent=steps[i][4].replace(/^\d+\. /,'');
+ document.getElementById('tx').innerHTML=steps[i][5];
+ document.getElementById('wy').innerHTML=steps[i][6];
+ document.getElementById('tg').innerHTML=steps[i][7].map(t=>`<span class="tag${t.startsWith('TP')?' tp':''}">${t}</span>`).join('');
+ document.getElementById('prev').disabled=i===0;document.getElementById('next').disabled=i===steps.length-1;
+ document.querySelectorAll('#dots button').forEach((d,k)=>{d.classList.toggle('on',k===i);d.setAttribute('aria-current',k===i?'step':'false')});
+}
+function load(k){stop();sc=SC[k];document.getElementById('ex').innerHTML=`<h3>Où rencontre-t-on ce cas ?</h3><ul>${EX[sc.id].map(t=>`<li>${t}</li>`).join('')}</ul>`;steps=sc.steps||[...A(sc.o),...sc.mid,...sc.B];cur=0;scene();
+ document.getElementById('dots').innerHTML=steps.map((_,j)=>`<button aria-label="Étape ${j}">${j}</button>`).join('');
+ document.querySelectorAll('#tabs button').forEach((b,j)=>b.setAttribute('aria-selected',j===k?'true':'false'));
+ draw(0)}
+document.getElementById('tabs').innerHTML=SC.map((s,j)=>`<button role="tab" aria-selected="false">${j+1}. ${s.tab}</button>`).join('');
+document.getElementById('tabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)load([...b.parentNode.children].indexOf(b))});
+const go=i=>{cur=Math.max(0,Math.min(steps.length-1,i));draw(cur)};
+document.getElementById('dots').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){stop();go([...b.parentNode.children].indexOf(b))}});
+document.getElementById('prev').onclick=()=>{stop();go(cur-1)};
+document.getElementById('next').onclick=()=>{stop();go(cur+1)};
+const pl=document.getElementById('play');
+function stop(){if(timer){clearInterval(timer);timer=null;pl.textContent='Lecture auto'}}
+pl.onclick=()=>{if(timer){stop();return}if(cur===steps.length-1)go(0);pl.textContent='Pause';timer=setInterval(()=>{if(cur>=steps.length-1){stop();return}go(cur+1)},6000)};
+document.addEventListener('keydown',ev=>{if(ev.target.closest&&ev.target.closest('#tabs'))return;if(ev.key==='ArrowRight'){stop();go(cur+1)}if(ev.key==='ArrowLeft'){stop();go(cur-1)}});
+load(0);
+{const send=()=>{try{parent.postMessage({type:'anim-height',h:document.documentElement.scrollHeight,src:location.pathname},'*')}catch(e){}};addEventListener('load',send);addEventListener('resize',send);if(window.ResizeObserver)new ResizeObserver(send).observe(document.body)}
+}
+</script>
+</body>
+</html>

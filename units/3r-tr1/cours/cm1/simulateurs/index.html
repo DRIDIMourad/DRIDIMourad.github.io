@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CM1 · Simulateurs : numération et arithmétique binaire</title>
+<style>
+  :root {
+    --fond: #ffffff; --carte: #f6f5f2; --texte: #1a1a1a; --doux: #5b6b73; --ligne: #dcdcd8;
+    --or: #c2410c; --or-vif: #f97316; --or-clair: #fde9dc; --bleu: #1d6a84; --bleu-clair: #e3eef2;
+    --vert: #2e7d4f; --vert-clair: #e2f3e8; --rouge: #b42318; --rouge-clair: #fde4e1;
+    --mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+    --blanc: #ffffff; --fonce: #0b0b0c; --sur-fonce: #ffffff; --champ: #bfbfb9;
+  }
+  html.sombre {
+    --fond: #1e2129; --carte: #262a34; --texte: #e8e8ea; --doux: #a3acb3; --ligne: #3a3f4b; --blanc: #1b1e25;
+    --or: #fb923c; --or-clair: #43281a; --bleu: #5fb3d3; --bleu-clair: #1d3440; --vert: #6fcf97; --vert-clair: #18352a;
+    --rouge: #f8877b; --rouge-clair: #42201d; --fonce: #f2f2f2; --sur-fonce: #111; --champ: #4a5060;
+  }
+  html.sombre .info.ok { color: #b7ecc9; } html.sombre .info.neutre { color: #cfe6ef; }
+  html.sombre .case.un { color: #10161a; } html.sombre .case.or { color: #1a0d05; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.5 "IBM Plex Sans", "Segoe UI", Arial, sans-serif; }
+  .app { padding: 14px; }
+  .onglets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .onglets button { border: 1px solid var(--ligne); background: var(--carte); color: var(--texte); border-radius: 999px; padding: 6px 13px; font: inherit; font-size: 13.5px; cursor: pointer; }
+  .onglets button .n { display: inline-block; width: 20px; height: 20px; line-height: 20px; border-radius: 50%; background: var(--ligne); text-align: center; font-size: 12px; font-weight: 700; margin-right: 6px; }
+  .onglets button[aria-selected="true"] { background: var(--fonce); color: var(--sur-fonce); border-color: var(--fonce); }
+  .onglets button[aria-selected="true"] .n { background: var(--or-vif); color: #fff; }
+  .panneau { display: none; }
+  .panneau.actif { display: block; }
+  h2 { font-size: 19px; margin: 0 0 4px; }
+  .chapeau { color: var(--doux); margin: 0 0 14px; font-size: 14px; }
+  .carte { background: var(--carte); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+  .ligne-ctrl { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-bottom: 10px; }
+  label { font-size: 14px; }
+  input[type=text], input[type=number], select { font: inherit; font-family: var(--mono); padding: 5px 8px; border: 1px solid var(--champ); border-radius: 6px; background: var(--blanc); color: var(--texte); }
+  input[type=number] { width: 7.5em; }
+  select { font-family: inherit; }
+  button.act { font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--or); background: var(--or); color: #fff; cursor: pointer; }
+  button.act.sec { background: var(--blanc); color: var(--or); }
+  button.act:disabled { opacity: .45; cursor: default; }
+  .mono { font-family: var(--mono); }
+  .bits { display: inline-flex; gap: 5px; flex-wrap: wrap; }
+  .bit { width: 40px; text-align: center; }
+  .bit .poids { font-size: 11px; color: var(--doux); height: 16px; }
+  .bit .poids.neg { color: var(--or); font-weight: 700; }
+  .case { width: 40px; height: 40px; border: 1.5px solid var(--bleu); border-radius: 6px; display: flex; align-items: center; justify-content: center; font: 700 19px var(--mono); color: var(--bleu); background: var(--blanc); user-select: none; transition: background .2s, color .2s, transform .15s; }
+  .case.un { background: var(--bleu); color: #fff; }
+  .case.cliq { cursor: pointer; }
+  .case.cliq:hover { transform: translateY(-2px); }
+  .case.or { background: var(--or-vif); border-color: var(--or-vif); color: #fff; }
+  .case.pad { border-style: dashed; border-color: var(--or-vif); color: var(--or); background: var(--or-clair); }
+  .case.petit { width: 30px; height: 30px; font-size: 15px; }
+  .case.flash { animation: flash .6s; }
+  @keyframes flash { 0% { transform: scale(1.25); } 100% { transform: scale(1); } }
+  .resultats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 12px; }
+  .res { background: var(--blanc); border-radius: 8px; padding: 8px 10px; border: 1px solid var(--ligne); }
+  .res .t { font-size: 12px; color: var(--doux); }
+  .res .v { font: 700 20px var(--mono); color: var(--bleu); word-break: break-all; }
+  .res.mise .v { color: var(--or); }
+  .note { font-size: 13.5px; color: var(--doux); margin-top: 8px; }
+  .info { border-radius: 8px; padding: 9px 12px; margin-top: 10px; font-size: 14px; }
+  .info.ok { background: var(--vert-clair); color: #14532d; }
+  .info.ko { background: var(--rouge-clair); color: var(--rouge); }
+  .info.neutre { background: var(--bleu-clair); color: #0f3d4c; }
+  table.t { border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+  table.t th, table.t td { border: 1px solid var(--ligne); padding: 4px 10px; text-align: center; background: var(--blanc); }
+  table.t th { background: var(--fonce); color: var(--sur-fonce); font-weight: 600; }
+  table.t td.mono, table.t td .mono { font-family: var(--mono); }
+  .somme { font: 700 17px var(--mono); margin-top: 10px; color: var(--texte); word-break: break-word; }
+  .somme b { color: var(--or); }
+  .div-ligne { font-family: var(--mono); font-size: 16px; padding: 3px 0; opacity: 0; transform: translateX(-8px); transition: opacity .3s, transform .3s; }
+  .div-ligne.vu { opacity: 1; transform: none; }
+  .div-ligne .r { display: inline-block; min-width: 28px; text-align: center; background: var(--or-clair); color: var(--or); border-radius: 5px; font-weight: 700; margin-left: 4px; }
+  .grille-div { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+  .fleche-lect { display: flex; flex-direction: column; align-items: center; color: var(--or); font-size: 13px; }
+  .groupes { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; margin-top: 6px; }
+  .groupe { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .groupe .chiffre { font: 700 22px var(--mono); color: var(--or); }
+  .add { font-family: var(--mono); font-size: 20px; display: inline-grid; gap: 4px 0; margin-top: 6px; }
+  .add .r { display: contents; }
+  .add .c { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 6px; }
+  .add .lab { width: auto; padding-right: 10px; justify-content: flex-end; font-size: 14px; color: var(--doux); font-family: inherit; }
+  .add .ret .c { font-size: 14px; color: var(--or); font-weight: 700; height: 22px; }
+  .add .tot .c { border-top: 2px solid var(--texte); border-radius: 0; font-weight: 700; color: var(--bleu); }
+  .add .cur { background: var(--or-clair); }
+  .add .dec { justify-content: flex-start; padding-left: 14px; width: auto; font-size: 14px; color: var(--doux); font-family: inherit; white-space: nowrap; }
+  .etapes { display: grid; gap: 10px; margin-top: 6px; }
+  .etape { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; opacity: .25; transition: opacity .35s; }
+  .etape.vu { opacity: 1; }
+  .etape .lib { width: 210px; font-size: 14px; }
+  .etape .lib b { color: var(--or); }
+  .axe { position: relative; height: 54px; margin: 18px 8px 4px; }
+  .axe .barre { position: absolute; top: 20px; left: 0; right: 0; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--or-clair) 0 50%, var(--bleu-clair) 50% 100%); }
+  .axe .marq { position: absolute; top: 12px; width: 4px; height: 28px; background: var(--or); border-radius: 2px; transition: left .3s; }
+  .axe .lb { position: absolute; top: 38px; font: 12px var(--mono); color: var(--doux); transform: translateX(-50%); }
+  .seg-zone { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
+  .seg-boite { background: #111; border-radius: 8px; padding: 8px 10px; text-align: center; }
+  .seg-boite svg { display: block; }
+  .seg-boite .code { font: 12px var(--mono); color: #e5e7eb; margin-top: 4px; }
+  .drapeaux { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .drapeau { border-radius: 8px; padding: 6px 14px; font: 700 15px var(--mono); border: 1.5px solid var(--ligne); background: var(--blanc); }
+  .drapeau.on { border-color: var(--rouge); background: var(--rouge-clair); color: var(--rouge); }
+  .drapeau.off { color: var(--vert); }
+  .ex-q { font-size: 18px; margin: 6px 0 10px; }
+  .ex-q .mono { font-weight: 700; color: var(--or); }
+  .score { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .score .res { min-width: 110px; }
+  .corr { white-space: pre-line; }
+  a { color: var(--bleu); }
+  table.t td.diff { color: var(--or); font-weight: 700; }
+  .formule { font-family: var(--mono); background: var(--blanc); border: 1px solid var(--ligne); border-radius: 8px; padding: 8px 12px; display: inline-block; margin-top: 6px; }
+  .sur { text-decoration: overline; }
+  @media (max-width: 600px) { .bit, .case { width: 32px; } .case { height: 34px; font-size: 16px; } .etape .lib { width: 100%; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="onglets" role="tablist">
+    <button role="tab" data-p="octet" aria-selected="true"><span class="n"></span>L'octet et les poids</button>
+    <button role="tab" data-p="unites"><span class="n"></span>Unités de capacité</button>
+    <button role="tab" data-p="versdec"><span class="n"></span>Vers le décimal</button>
+    <button role="tab" data-p="divisions"><span class="n"></span>Divisions successives</button>
+    <button role="tab" data-p="groupes"><span class="n"></span>Binaire ↔ octal ↔ hexa</button>
+    <button role="tab" data-p="addition"><span class="n"></span>Addition binaire</button>
+    <button role="tab" data-p="c2"><span class="n"></span>Complément à 2</button>
+    <button role="tab" data-p="debord"><span class="n"></span>Débordement</button>
+    <button role="tab" data-p="carac"><span class="n"></span>Codage des caractères</button>
+    <button role="tab" data-p="exos"><span class="n">★</span>S'entraîner</button>
+  </div>
+
+  <!-- 1. OCTET -->
+  <section class="panneau actif" id="p-octet">
+    <h2>Un octet, 8 bits, et le même nombre dans les 4 bases</h2>
+    <p class="chapeau">Cliquez sur les bits pour les allumer ou les éteindre. Chaque bit à 1 ajoute son poids. Lancez le compteur pour voir comment on « passe à la dizaine » dans chaque base.</p>
+    <div class="carte">
+      <div class="bits" id="oc-bits"></div>
+      <div class="ligne-ctrl" style="margin-top:12px">
+        <button class="act" id="oc-compter">▶ Compter</button>
+        <button class="act sec" id="oc-plus">+1</button>
+        <button class="act sec" id="oc-zero">Remettre à 0</button>
+        <label><input type="checkbox" id="oc-signe"> lire en signé (complément à 2)</label>
+      </div>
+      <div class="resultats">
+        <div class="res mise"><div class="t">Décimal</div><div class="v" id="oc-dec">0</div></div>
+        <div class="res"><div class="t">Binaire</div><div class="v" id="oc-bin">0b00000000</div></div>
+        <div class="res"><div class="t">Octal</div><div class="v" id="oc-oct">00</div></div>
+        <div class="res"><div class="t">Hexadécimal</div><div class="v" id="oc-hex">0x00</div></div>
+      </div>
+      <div class="somme" id="oc-somme"></div>
+      <p class="note">Préfixes du cours : <span class="mono">0b</span> binaire, <span class="mono">0</span> octal, <span class="mono">0x</span> hexadécimal. Un octet non signé va de 0 à 255.</p>
+    </div>
+  </section>
+
+  <!-- UNITES -->
+  <section class="panneau" id="p-unites">
+    <h2>kB ou kiB : puissances de 10 ou puissances de 2</h2>
+    <p class="chapeau">Le SI compte par 1 000 (k, M, G, T). L'informatique compte souvent par 1 024 = 2¹⁰ (Ki, Mi, Gi, Ti). L'écart grandit avec le préfixe.</p>
+    <div class="carte">
+      <div class="ligne-ctrl">
+        <label>Quantité : <input type="number" id="un-v" value="1" min="0" step="any"></label>
+        <label>Unité : <select id="un-u"></select></label>
+        <span class="note" style="margin:0">Exemples :
+          <a href="#" data-un="1,TB">un disque « 1 To »</a> ·
+          <a href="#" data-un="1,KiB">1 kiB</a> ·
+          <a href="#" data-un="4,GiB">4 GiB de RAM</a></span>
+      </div>
+      <div style="overflow-x:auto"><table class="t" id="un-table"></table></div>
+      <div id="un-msg"></div>
+    </div>
+  </section>
+
+  <!-- 2. VERS LE DECIMAL -->
+  <section class="panneau" id="p-versdec">
+    <h2>N'importe quelle base vers la base 10 : une seule formule</h2>
+    <p class="chapeau">nombre = Σ aᵢ × bⁱ : chaque chiffre est multiplié par une puissance de la base, en partant de 0 à droite. Seule la base b change.</p>
+    <div class="carte">
+      <div class="ligne-ctrl">
+        <label>Nombre : <input type="text" id="vd-n" value="1D5B" size="14" spellcheck="false"></label>
+        <label>Base : <select id="vd-b"><option value="2">2 (binaire)</option><option value="8">8 (octal)</option><option value="10">10 (décimal)</option><option value="16" selected>16 (hexa)</option></select></label>
+        <span class="note" style="margin:0">Exemples :
+          <a href="#" data-ex="1011,2">0b1011</a> ·
+          <a href="#" data-ex="4752,8">04752</a> ·
+          <a href="#" data-ex="1D5B,16">0x1D5B</a> ·
+          <a href="#" data-ex="6813,10">6813</a></span>
+      </div>
+      <div id="vd-sortie"></div>
+    </div>
+  </section>
+
+  <!-- 3. DIVISIONS -->
+  <section class="panneau" id="p-divisions">
+    <h2>Décimal vers base 2, 8 ou 16 : divisions successives</h2>
+    <p class="chapeau">On divise par la base jusqu'à obtenir un quotient nul, puis on lit les restes <b>de bas en haut</b>.</p>
+    <div class="carte">
+      <div class="ligne-ctrl">
+        <label>Nombre décimal : <input type="number" id="dv-n" value="13" min="0" max="1000000"></label>
+        <label>Base : <select id="dv-b"><option value="2">2</option><option value="8">8</option><option value="16">16</option></select></label>
+        <button class="act" id="dv-pas">Étape suivante</button>
+        <button class="act sec" id="dv-tout">Tout afficher</button>
+        <button class="act sec" id="dv-raz">Recommencer</button>
+      </div>
+      <div class="grille-div">
+        <div id="dv-lignes"></div>
+        <div class="fleche-lect" id="dv-fleche" style="visibility:hidden"><span style="font-size:22px">↑</span>lire de bas en haut</div>
+      </div>
+      <div id="dv-res"></div>
+    </div>
+  </section>
+
+  <!-- 4. GROUPES -->
+  <section class="panneau" id="p-groupes">
+    <h2>Entre les bases 2, 8 et 16 : paquets de 3 ou de 4 bits</h2>
+    <p class="chapeau">8 = 2³ et 16 = 2⁴ : chaque chiffre octal correspond à 3 bits, chaque chiffre hexa à 4 bits. On regroupe <b>en partant de la droite</b> et on complète à gauche avec des 0 (en pointillés orange).</p>
+    <div class="carte">
+      <div class="ligne-ctrl">
+        <label>Binaire : <input type="text" id="gr-bin" value="110100111" size="20" spellcheck="false"></label>
+        <span>ou</span>
+        <label>Hexa : <input type="text" id="gr-hex" value="" size="8" placeholder="ex. 2F" spellcheck="false"></label>
+        <label>Octal : <input type="text" id="gr-oct" value="" size="8" placeholder="ex. 647" spellcheck="false"></label>
+      </div>
+      <div style="margin-top:6px"><b>Paquets de 3 bits → octal</b></div>
+      <div class="groupes" id="gr-3"></div>
+      <div style="margin-top:14px"><b>Paquets de 4 bits → hexadécimal</b></div>
+      <div class="groupes" id="gr-4"></div>
+      <div id="gr-res"></div>
+    </div>
+  </section>
+
+  <!-- 5. ADDITION -->
+  <section class="panneau" id="p-addition">
+    <h2>L'addition binaire, colonne par colonne</h2>
+    <p class="chapeau">4 règles : 0+0 = 0, 0+1 = 1, 1+0 = 1, <b>1+1 = 0 et une retenue</b> (et 1+1+1 = 1 et une retenue). On avance de droite à gauche, comme en décimal.</p>
+    <div class="carte">
+      <div class="ligne-ctrl">
+        <label>a = <input type="number" id="ad-a" value="45" min="0"></label>
+        <label>b = <input type="number" id="ad-b" value="27" min="0"></label>
+        <label>sur <select id="ad-n"><option>4</option><option selected>8</option><option>16</option></select> bits</label>
+      </div>
+      <div class="ligne-ctrl">
+        <button class="act" id="ad-pas">Colonne suivante</button>
+        <button class="act sec" id="ad-play">▶ Animer</button>
+        <button class="act sec" id="ad-raz">Recommencer</button>
+      </div>
+      <div style="overflow-x:auto"><div class="add" id="ad-grille"></div></div>
+      <div id="ad-explique" class="info neutre">Cliquez sur « Colonne suivante » pour commencer par le bit de droite.</div>
+    </div>
+  </section>
+
+  <!-- 6. C2 -->
+  <section class="panneau" id="p-c2">
+    <h2>Coder −N en complément à 2 : inverser les bits, puis ajouter 1</h2>
+    <p class="chapeau">Sur n bits, le bit de poids fort pèse −2ⁿ⁻¹. Plage représentable : de −2ⁿ⁻¹ à 2ⁿ⁻¹ − 1.</p>
+    <div class="carte">
+      <div class="ligne-ctrl">
+        <label>Nombre : <input type="number" id="c2-n" value="-12"></label>
+        <label>sur <select id="c2-bits"><option>4</option><option selected>5</option><option>8</option><option>16</option></select> bits</label>
+        <button class="act" id="c2-pas">Étape suivante</button>
+        <button class="act sec" id="c2-tout">Tout afficher</button>
+      </div>
+      <div class="etapes" id="c2-etapes"></div>
+      <div id="c2-verif"></div>
+      <div class="axe" id="c2-axe"><div class="barre"></div><div class="marq" id="c2-marq"></div></div>
+      <p class="note">À gauche du 0 : les négatifs (bit de gauche à 1). À droite : les positifs (bit de gauche à 0).</p>
+    </div>
+  </section>
+
+  <!-- 7. DEBORDEMENT -->
+  <section class="panneau" id="p-debord">
+    <h2>Additionner en complément à 2 : retenue finale et débordement V</h2>
+    <p class="chapeau">Sur 8 bits signés (−128 à 127). La retenue finale est ignorée. Le résultat est faux quand deux nombres de même signe donnent un résultat de signe opposé.</p>
+    <div class="carte">
+      <div class="ligne-ctrl">
+        <label>a = <input type="number" id="db-a" value="120" min="-128" max="127"></label>
+        <label>b = <input type="number" id="db-b" value="10" min="-128" max="127"></label>
+        <span class="note" style="margin:0">Essayer :
+          <a href="#" data-db="120,10">120 + 10</a> ·
+          <a href="#" data-db="100,100">100 + 100</a> ·
+          <a href="#" data-db="-100,-100">−100 + (−100)</a> ·
+          <a href="#" data-db="50,-80">50 + (−80)</a> ·
+          <a href="#" data-db="-1,-1">−1 + (−1)</a></span>
+      </div>
+      <div style="overflow-x:auto"><div class="add" id="db-grille"></div></div>
+      <div class="drapeaux" id="db-drap"></div>
+      <div class="formule">V = <span class="sur">a</span>·<span class="sur">b</span>·s + a·b·<span class="sur">s</span> &nbsp; (a, b, s : bits de signe)</div>
+      <div id="db-msg"></div>
+    </div>
+  </section>
+
+  <!-- 8. CARACTERES -->
+  <section class="panneau" id="p-carac">
+    <h2>Codage des caractères : BCD, 7 segments, ASCII, Unicode</h2>
+    <p class="chapeau">Les mêmes bits peuvent coder des chiffres, des segments allumés ou des lettres : tout dépend du code choisi.</p>
+    <div class="carte">
+      <b>BCD et afficheur 7 segments</b>
+      <div class="ligne-ctrl" style="margin-top:6px">
+        <label>Nombre : <input type="text" id="ca-num" value="59" size="10" spellcheck="false"></label>
+      </div>
+      <div id="ca-bcd" class="somme"></div>
+      <div class="seg-zone" id="ca-seg"></div>
+      <p class="note">BCD : chaque chiffre décimal sur 4 bits (ce n'est pas la conversion en binaire : 59 = 0b111011). 7 segments : un bit par segment allumé, dans l'ordre g f e d c b a.</p>
+    </div>
+    <div class="carte">
+      <b>ASCII et UTF-8</b>
+      <div class="ligne-ctrl" style="margin-top:6px">
+        <label>Texte : <input type="text" id="ca-txt" value="Az9 é" size="22" spellcheck="false"></label>
+      </div>
+      <div style="overflow-x:auto"><table class="t" id="ca-table"></table></div>
+      <p class="note">Repères : chiffre = 0x30 + sa valeur ; minuscule = majuscule + 32. Hors ASCII (é, ñ, 中…), UTF-8 utilise 2 à 4 octets.</p>
+    </div>
+  </section>
+  <!-- EXERCICES -->
+  <section class="panneau" id="p-exos">
+    <h2>S'entraîner : des exercices tirés au hasard</h2>
+    <p class="chapeau">Choisissez un thème, répondez, puis vérifiez. Chaque réponse est corrigée avec la méthode du cours. Les préfixes 0b, 0 et 0x sont facultatifs.</p>
+    <div class="carte">
+      <div class="ligne-ctrl">
+        <label>Thème : <select id="ex-theme">
+          <option value="tout">Tous les thèmes</option>
+          <option value="b2d">Binaire → décimal</option>
+          <option value="d2b">Décimal → binaire</option>
+          <option value="o2d">Octal → décimal</option>
+          <option value="h2d">Hexa → décimal</option>
+          <option value="d2h">Décimal → hexa</option>
+          <option value="b2h">Binaire → hexa</option>
+          <option value="h2b">Hexa → binaire</option>
+          <option value="add">Addition binaire</option>
+          <option value="c2">Complément à 2 (coder)</option>
+          <option value="c2l">Complément à 2 (lire)</option>
+          <option value="v">Débordement V</option>
+          <option value="asc">ASCII</option>
+          <option value="bcd">BCD</option>
+        </select></label>
+        <button class="act sec" id="ex-nouveau">Nouvel exercice</button>
+      </div>
+      <div class="score">
+        <div class="res"><div class="t">Réussis</div><div class="v" id="ex-ok">0 / 0</div></div>
+        <div class="res mise"><div class="t">Série en cours</div><div class="v" id="ex-serie">0</div></div>
+      </div>
+      <div class="ex-q" id="ex-q"></div>
+      <div class="ligne-ctrl">
+        <label>Votre réponse : <input type="text" id="ex-rep" size="18" spellcheck="false" autocomplete="off"></label>
+        <button class="act" id="ex-verif">Vérifier</button>
+        <button class="act sec" id="ex-sol">Voir la correction</button>
+      </div>
+      <div id="ex-retour"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; }
+  function pad(s, n) { while (s.length < n) s = "0" + s; return s; }
+  function sup(n) { return String(n).split("").map(function (c) { return "⁰¹²³⁴⁵⁶⁷⁸⁹"["0123456789".indexOf(c)] || (c === "-" ? "⁻" : c); }).join(""); }
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+  function caseBit(b, cls) { return el("div", "case" + (b === "1" ? " un" : "") + (cls ? " " + cls : ""), b); }
+
+  // ---------- Hauteur pour la page parente ----------
+  function signaleHauteur() {
+    try { parent.postMessage({ type: "anim-height", id: "cm1-simu", h: document.documentElement.scrollHeight }, "*"); } catch (e) {}
+  }
+  try { new ResizeObserver(signaleHauteur).observe(document.body); } catch (e) { setInterval(signaleHauteur, 800); }
+
+  // ---------- Onglets ----------
+  var onglets = Array.prototype.slice.call(document.querySelectorAll(".onglets button"));
+  onglets.forEach(function (b, i) { var n = b.querySelector(".n"); if (!n.textContent) n.textContent = i + 1; });
+  function ouvrir(b, focus) {
+    onglets.forEach(function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); x.tabIndex = x === b ? 0 : -1; });
+    document.querySelectorAll(".panneau").forEach(function (p) { p.classList.toggle("actif", p.id === "p-" + b.dataset.p); });
+    if (typeof stopCompteur === "function") { stopCompteur(); stopAddition(); }
+    try { history.replaceState(null, "", "#" + b.dataset.p); } catch (e) {}
+    if (focus) b.focus();
+    signaleHauteur();
+  }
+  onglets.forEach(function (b, i) {
+    b.addEventListener("click", function () { ouvrir(b); });
+    b.addEventListener("keydown", function (e) {
+      var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (d) { e.preventDefault(); ouvrir(onglets[(i + d + onglets.length) % onglets.length], true); }
+    });
+  });
+
+  // ---------- Mode sombre : suit le thème du site (ou du système si la page est ouverte seule) ----------
+  function appliqueTheme() {
+    var sombre = false;
+    try {
+      if (parent !== window && parent.document.body) sombre = parent.document.body.getAttribute("data-md-color-scheme") === "slate";
+      else sombre = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    } catch (e) { sombre = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches; }
+    document.documentElement.classList.toggle("sombre", sombre);
+  }
+  appliqueTheme();
+  try {
+    if (parent !== window) new MutationObserver(appliqueTheme).observe(parent.document.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
+    else window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", appliqueTheme);
+  } catch (e) {}
+
+  // ================= 1. OCTET =================
+  var octet = 0, compteur = null;
+  function rendOctet(flashIdx) {
+    var signe = $("oc-signe").checked, z = $("oc-bits");
+    z.innerHTML = "";
+    var s = pad(octet.toString(2), 8), termes = [];
+    for (var i = 0; i < 8; i++) {
+      var p = 7 - i, w = (signe && i === 0) ? -128 : Math.pow(2, p);
+      var bloc = el("div", "bit");
+      var po = el("div", "poids" + (w < 0 ? " neg" : ""), (w < 0 ? "−" : "") + "2" + sup(p));
+      po.title = String(w);
+      var c = caseBit(s[i], "cliq" + (flashIdx && flashIdx.indexOf(i) >= 0 ? " flash" : ""));
+      c.setAttribute("role", "button"); c.setAttribute("aria-label", "bit de poids " + w);
+      (function (bit) { c.addEventListener("click", function () { stopCompteur(); octet ^= (1 << bit); rendOctet([7 - bit]); }); })(p);
+      bloc.appendChild(po); bloc.appendChild(c); bloc.appendChild(el("div", "poids", String(w)));
+      z.appendChild(bloc);
+      if (s[i] === "1") termes.push(w);
+    }
+    var val = signe && octet >= 128 ? octet - 256 : octet;
+    $("oc-dec").textContent = val;
+    $("oc-bin").textContent = "0b" + s;
+    $("oc-oct").textContent = "0" + octet.toString(8);
+    $("oc-hex").textContent = "0x" + pad(octet.toString(16).toUpperCase(), 2);
+    $("oc-somme").innerHTML = termes.length ? termes.map(function (t) { return t < 0 ? "(" + t + ")" : t; }).join(" + ") + " = <b>" + val + "</b>" : "Aucun bit à 1 : <b>0</b>";
+  }
+  function plusUn() {
+    var av = octet; octet = (octet + 1) & 255;
+    var ch = []; for (var i = 0; i < 8; i++) if (((av ^ octet) >> (7 - i)) & 1) ch.push(i);
+    rendOctet(ch);
+  }
+  function stopCompteur() { if (compteur) { clearInterval(compteur); compteur = null; $("oc-compter").textContent = "▶ Compter"; } }
+  $("oc-compter").addEventListener("click", function () {
+    if (compteur) return stopCompteur();
+    compteur = setInterval(plusUn, 650); this.textContent = "⏸ Pause";
+  });
+  $("oc-plus").addEventListener("click", function () { stopCompteur(); plusUn(); });
+  $("oc-zero").addEventListener("click", function () { stopCompteur(); octet = 0; rendOctet(); });
+  $("oc-signe").addEventListener("change", function () { rendOctet(); });
+  rendOctet();
+
+  // ================= 2. VERS LE DECIMAL =================
+  var CHIFFRES = "0123456789ABCDEF";
+  function rendVersDec() {
+    var b = +$("vd-b").value, n = $("vd-n").value.trim().toUpperCase().replace(/^0X|^0B/, ""), z = $("vd-sortie");
+    z.innerHTML = "";
+    if (!n) return;
+    for (var k = 0; k < n.length; k++) {
+      var v = CHIFFRES.indexOf(n[k]);
+      if (v < 0 || v >= b) {
+        var e = el("div", "info ko", "« " + n[k] + " » n'est pas un chiffre de la base " + b + ". Symboles autorisés : " + CHIFFRES.slice(0, b).split("").join(" "));
+        z.appendChild(e); return;
+      }
+    }
+    if (n.length > 16) { z.appendChild(el("div", "info ko", "Nombre trop long pour cet exemple (16 chiffres au plus).")); return; }
+    var t = el("table", "t"), h = el("tr");
+    ["Chiffre", "Valeur aᵢ", "Position i", "Poids bⁱ", "aᵢ × bⁱ"].forEach(function (x) { h.appendChild(el("th", "", x)); });
+    t.appendChild(h);
+    var total = 0, termes = [];
+    for (var i = 0; i < n.length; i++) {
+      var pos = n.length - 1 - i, val = CHIFFRES.indexOf(n[i]), poids = Math.pow(b, pos), prod = val * poids;
+      total += prod; if (val) termes.push(fmt(prod));
+      var r = el("tr");
+      [n[i], String(val), String(pos), b + sup(pos) + " = " + fmt(poids), fmt(prod)].forEach(function (x, j) { var c = el("td", j === 0 ? "mono" : "", x); if (j === 0) c.style.fontWeight = "700"; r.appendChild(c); });
+      t.appendChild(r);
+    }
+    z.appendChild(t);
+    var s = el("div", "somme");
+    var prefixe = { 2: "0b", 8: "0", 10: "", 16: "0x" }[b];
+    s.innerHTML = prefixe + n + " = " + (termes.length ? termes.join(" + ") : "0") + " = <b>" + fmt(total) + "</b>";
+    z.appendChild(s);
+  }
+  $("vd-n").addEventListener("input", rendVersDec);
+  $("vd-b").addEventListener("change", rendVersDec);
+  document.querySelectorAll("[data-ex]").forEach(function (a) {
+    a.addEventListener("click", function (e) { e.preventDefault(); var p = a.dataset.ex.split(","); $("vd-n").value = p[0]; $("vd-b").value = p[1]; rendVersDec(); });
+  });
+  rendVersDec();
+
+  // ================= 3. DIVISIONS =================
+  var dvLignes = [], dvVu = 0;
+  function prepDiv() {
+    var n = Math.floor(Math.abs(+$("dv-n").value || 0)), b = +$("dv-b").value, z = $("dv-lignes");
+    dvLignes = []; dvVu = 0; z.innerHTML = ""; $("dv-res").innerHTML = ""; $("dv-fleche").style.visibility = "hidden";
+    if (n > 1000000) n = 1000000;
+    var q = n;
+    do {
+      var r = q % b, nq = Math.floor(q / b);
+      var d = el("div", "div-ligne");
+      d.innerHTML = fmt(q) + " ÷ " + b + " = " + fmt(nq) + " &nbsp;reste<span class='r'>" + CHIFFRES[r] + "</span>";
+      z.appendChild(d); dvLignes.push({ e: d, r: CHIFFRES[r] });
+      q = nq;
+    } while (q > 0);
+    $("dv-pas").disabled = false;
+  }
+  function pasDiv() {
+    if (dvVu < dvLignes.length) { dvLignes[dvVu].e.classList.add("vu"); dvVu++; }
+    if (dvVu === dvLignes.length) finDiv();
+  }
+  function finDiv() {
+    $("dv-pas").disabled = true;
+    $("dv-fleche").style.visibility = "visible";
+    var b = +$("dv-b").value, res = dvLignes.map(function (l) { return l.r; }).reverse().join("");
+    var prefixe = { 2: "0b", 8: "0", 16: "0x" }[b];
+    var n = Math.floor(Math.abs(+$("dv-n").value || 0));
+    $("dv-res").innerHTML = "";
+    var s = el("div", "somme"); s.innerHTML = fmt(n) + " = <b>" + prefixe + res + "</b>";
+    $("dv-res").appendChild(s);
+    $("dv-res").appendChild(el("div", "info ok", "Vérification : " + prefixe + res + " vaut bien " + fmt(parseInt(res, b)) + " en décimal."));
+  }
+  $("dv-pas").addEventListener("click", pasDiv);
+  $("dv-tout").addEventListener("click", function () { while (dvVu < dvLignes.length) pasDiv(); });
+  $("dv-raz").addEventListener("click", prepDiv);
+  $("dv-n").addEventListener("input", prepDiv);
+  $("dv-b").addEventListener("change", prepDiv);
+  prepDiv();
+
+  // ================= 4. GROUPES =================
+  function rendGroupes(bin) {
+    bin = bin.replace(/^0b/i, "").replace(/\s/g, "");
+    var r3 = $("gr-3"), r4 = $("gr-4"), res = $("gr-res");
+    r3.innerHTML = r4.innerHTML = res.innerHTML = "";
+    if (!bin) return;
+    if (!/^[01]+$/.test(bin)) { res.appendChild(el("div", "info ko", "Le binaire ne contient que des 0 et des 1.")); return; }
+    if (bin.length > 32) { res.appendChild(el("div", "info ko", "32 bits au plus pour cet exemple.")); return; }
+    function groupes(zone, k) {
+      var lg = Math.ceil(bin.length / k) * k, p = pad(bin, lg), ajout = lg - bin.length, out = "";
+      for (var g = 0; g < lg; g += k) {
+        var bloc = el("div", "groupe"), bs = el("div", "bits");
+        for (var i = g; i < g + k; i++) bs.appendChild(caseBit(p[i], "petit" + (i < ajout ? " pad" : "")));
+        var ch = CHIFFRES[parseInt(p.substr(g, k), 2)]; out += ch;
+        bloc.appendChild(bs); bloc.appendChild(el("div", "chiffre", ch));
+        zone.appendChild(bloc);
+      }
+      return out;
+    }
+    var o = groupes(r3, 3), h = groupes(r4, 4);
+    var s = el("div", "somme");
+    s.innerHTML = "0b" + bin + " = <b>0" + o.replace(/^0+(?=.)/, "") + "</b> (octal) = <b>0x" + h.replace(/^0+(?=.)/, "") + "</b> (hexa) = " + fmt(parseInt(bin, 2)) + " (décimal)";
+    res.appendChild(s);
+  }
+  $("gr-bin").addEventListener("input", function () { $("gr-hex").value = ""; $("gr-oct").value = ""; rendGroupes(this.value); });
+  $("gr-hex").addEventListener("input", function () {
+    var h = this.value.trim().replace(/^0x/i, ""); $("gr-oct").value = "";
+    if (!/^[0-9a-f]+$/i.test(h)) { if (h) { $("gr-res").innerHTML = ""; $("gr-res").appendChild(el("div", "info ko", "Chiffres hexa : 0 à 9 et A à F.")); } return; }
+    var b = h.toUpperCase().split("").map(function (c) { return pad(parseInt(c, 16).toString(2), 4); }).join("").replace(/^0+(?=.)/, "");
+    $("gr-bin").value = b; rendGroupes(b);
+  });
+  $("gr-oct").addEventListener("input", function () {
+    var o = this.value.trim(); $("gr-hex").value = "";
+    if (!/^[0-7]+$/.test(o)) { if (o) { $("gr-res").innerHTML = ""; $("gr-res").appendChild(el("div", "info ko", "Chiffres octaux : 0 à 7.")); } return; }
+    var b = o.split("").map(function (c) { return pad((+c).toString(2), 3); }).join("").replace(/^0+(?=.)/, "");
+    $("gr-bin").value = b; rendGroupes(b);
+  });
+  rendGroupes($("gr-bin").value);
+
+  // ================= 5. ADDITION =================
+  var ad = null, adTimer = null;
+  function addGrille(z, n, A, B, S, R, curCol, nbFaites, decA, decB, decS, labels) {
+    z.innerHTML = ""; z.style.gridTemplateColumns = "auto repeat(" + (n + 1) + ", 34px) auto";
+    function ligne(cls, lab, cellule, dec) {
+      var r = el("div", "r " + cls);
+      r.appendChild(el("div", "c lab", lab));
+      for (var j = 0; j <= n; j++) r.appendChild(cellule(j));
+      r.appendChild(el("div", "c dec", dec || ""));
+      z.appendChild(r);
+    }
+    // colonnes : j = 0 est la colonne de la retenue finale (au-delà du bit n-1), puis bits n-1 … 0
+    function bitCol(j) { return n - j; } // j=1 -> bit n-1 ; j=n -> bit 0 ; j=0 -> bit n
+    function fait(bitIdx) { return bitIdx < nbFaites; }
+    ligne("ret", labels[0], function (j) {
+      var k = bitCol(j), c = el("div", "c" + (k === curCol ? " cur" : ""));
+      c.textContent = (k >= 1 && k < n && fait(k - 1) && R[k] === 1) ? "1" : "";
+      return c;
+    }, "");
+    ligne("op", labels[1], function (j) { var k = bitCol(j); var c = el("div", "c" + (k === curCol ? " cur" : "")); c.textContent = k < n ? A[n - 1 - k] : ""; return c; }, decA);
+    ligne("op", labels[2], function (j) { var k = bitCol(j); var c = el("div", "c" + (k === curCol ? " cur" : "")); c.textContent = k < n ? B[n - 1 - k] : ""; return c; }, decB);
+    ligne("tot", labels[3], function (j) {
+      var k = bitCol(j), c = el("div", "c" + (k === curCol ? " cur" : ""));
+      if (k === n) { c.textContent = nbFaites >= n && R[n] === 1 ? "1" : ""; if (c.textContent) { c.style.color = "var(--or)"; c.title = "retenue finale"; } }
+      else c.textContent = fait(k) ? S[n - 1 - k] : "";
+      return c;
+    }, nbFaites >= n ? decS : "");
+  }
+  function calculAdd(A, B, n) {
+    var S = "", R = [0]; // R[k] = retenue entrante dans la colonne k
+    for (var k = 0; k < n; k++) {
+      var s = (+A[n - 1 - k]) + (+B[n - 1 - k]) + R[k];
+      S = (s & 1) + S; R[k + 1] = s >> 1;
+    }
+    return { S: S, R: R };
+  }
+  function prepAdd() {
+    stopAddition();
+    var n = +$("ad-n").value, max = Math.pow(2, n) - 1;
+    var a = Math.max(0, Math.min(max, Math.floor(+$("ad-a").value || 0))), b = Math.max(0, Math.min(max, Math.floor(+$("ad-b").value || 0)));
+    var A = pad(a.toString(2), n), B = pad(b.toString(2), n), c = calculAdd(A, B, n);
+    ad = { n: n, a: a, b: b, A: A, B: B, S: c.S, R: c.R, k: 0, max: max };
+    rendAdd(-1);
+    $("ad-explique").className = "info neutre";
+    $("ad-explique").textContent = (a !== +$("ad-a").value || b !== +$("ad-b").value) ? "Sur " + n + " bits, a et b vont de 0 à " + max + " : valeurs ajustées." : "Cliquez sur « Colonne suivante » pour commencer par le bit de droite.";
+    $("ad-pas").disabled = false;
+  }
+  function rendAdd(cur) {
+    addGrille($("ad-grille"), ad.n, ad.A, ad.B, ad.S, ad.R, cur, ad.k, "(" + ad.a + ")", "(" + ad.b + ")", "(" + parseInt(ad.S, 2) + ")", ["retenues", "a", "+ b", "= s"]);
+  }
+  function pasAdd() {
+    if (!ad || ad.k >= ad.n) return;
+    var k = ad.k, x = +ad.A[ad.n - 1 - k], y = +ad.B[ad.n - 1 - k], r = ad.R[k], s = x + y + r;
+    ad.k++;
+    rendAdd(k);
+    var txt = "Bit " + k + " : " + x + " + " + y + (r ? " + 1 (retenue)" : "") + " = " + s + " → on écrit " + (s & 1) + (s >> 1 ? " et on retient 1." : ".");
+    var e = $("ad-explique"); e.className = "info neutre"; e.textContent = txt;
+    if (ad.k === ad.n) {
+      $("ad-pas").disabled = true; stopAddition();
+      var tot = ad.a + ad.b, ok = tot <= ad.max;
+      e.className = "info " + (ok ? "ok" : "ko");
+      e.textContent = txt + (ok ? "  Terminé : " + ad.a + " + " + ad.b + " = " + tot + ", le résultat tient sur " + ad.n + " bits."
+        : "  Terminé : retenue finale à 1. Sur " + ad.n + " bits on lit " + parseInt(ad.S, 2) + " au lieu de " + tot + " : le résultat (non signé) ne tient pas sur " + ad.n + " bits.");
+      rendAdd(-1);
+    }
+  }
+  function stopAddition() { if (adTimer) { clearInterval(adTimer); adTimer = null; $("ad-play").textContent = "▶ Animer"; } }
+  $("ad-pas").addEventListener("click", function () { stopAddition(); pasAdd(); });
+  $("ad-play").addEventListener("click", function () {
+    if (adTimer) return stopAddition();
+    if (ad.k >= ad.n) prepAdd();
+    adTimer = setInterval(function () { pasAdd(); if (ad.k >= ad.n) stopAddition(); }, 1100);
+    this.textContent = "⏸ Pause"; pasAdd();
+  });
+  $("ad-raz").addEventListener("click", prepAdd);
+  ["ad-a", "ad-b"].forEach(function (id) { $(id).addEventListener("input", prepAdd); });
+  $("ad-n").addEventListener("change", prepAdd);
+  prepAdd();
+
+  // ================= 6. COMPLEMENT A 2 =================
+  var c2Etapes = [], c2Vu = 0;
+  function rangee(bits, diff) {
+    var z = el("div", "bits");
+    for (var i = 0; i < bits.length; i++) z.appendChild(caseBit(bits[i], "petit" + (diff && diff.indexOf(i) >= 0 ? " or" : "")));
+    return z;
+  }
+  function prepC2() {
+    var nb = +$("c2-bits").value, N = Math.trunc(+$("c2-n").value || 0), min = -Math.pow(2, nb - 1), max = Math.pow(2, nb - 1) - 1;
+    var z = $("c2-etapes"), v = $("c2-verif"); z.innerHTML = ""; v.innerHTML = ""; c2Etapes = []; c2Vu = 0;
+    // axe
+    var axe = $("c2-axe"); axe.querySelectorAll(".lb").forEach(function (x) { x.remove(); });
+    [[min, 0], [0, 50], [max, 100]].forEach(function (p) { var l = el("div", "lb", String(p[0])); l.style.left = p[1] + "%"; axe.appendChild(l); });
+    if (N < min || N > max) {
+      $("c2-marq").style.display = "none";
+      z.appendChild(el("div", "info ko", "Sur " + nb + " bits, on ne peut coder que de " + min + " à " + max + ". " + N + " est hors plage : prenez plus de bits."));
+      $("c2-pas").disabled = true; return;
+    }
+    $("c2-marq").style.display = "block";
+    $("c2-marq").style.left = "calc(" + ((N - min) / (max - min) * 100) + "% - 2px)";
+    function etape(lib, bits, diff) {
+      var e = el("div", "etape"), l = el("div", "lib"); l.innerHTML = lib;
+      e.appendChild(l); e.appendChild(rangee(bits, diff)); z.appendChild(e); c2Etapes.push(e);
+    }
+    var abs = Math.abs(N), B = pad(abs.toString(2), nb);
+    if (N >= 0) {
+      etape("<b>N ≥ 0</b> : écriture binaire habituelle, bit de signe = 0", B, [0]);
+    } else {
+      var C1 = B.split("").map(function (b) { return b === "1" ? "0" : "1"; }).join("");
+      var C2 = pad(((parseInt(C1, 2) + 1) % Math.pow(2, nb)).toString(2), nb);
+      var tous = []; for (var i = 0; i < nb; i++) tous.push(i);
+      var chg = []; for (i = 0; i < nb; i++) if (C1[i] !== C2[i]) chg.push(i);
+      etape("<b>①</b> |N| = " + abs + " en binaire sur " + nb + " bits", B, []);
+      etape("<b>②</b> Complément à 1 : on inverse tous les bits", C1, tous);
+      etape("<b>③</b> On ajoute 1 : complément à 2", C2, chg);
+      B = C2;
+    }
+    var termes = []; for (var j = 0; j < nb; j++) if (B[j] === "1") termes.push(j === 0 ? "(−" + fmt(Math.pow(2, nb - 1)) + ")" : fmt(Math.pow(2, nb - 1 - j)));
+    v.dataset.html = "Vérification par les poids (le bit de gauche pèse −2" + sup(nb - 1) + " = −" + fmt(Math.pow(2, nb - 1)) + ") : " + (termes.length ? termes.join(" + ") : "0") + " = <b>" + N + "</b>";
+    $("c2-pas").disabled = false;
+    pasC2();
+  }
+  function pasC2() {
+    if (c2Vu < c2Etapes.length) { c2Etapes[c2Vu].classList.add("vu"); c2Vu++; }
+    if (c2Vu === c2Etapes.length) {
+      $("c2-pas").disabled = true;
+      var v = $("c2-verif"); v.innerHTML = ""; var d = el("div", "info ok"); d.innerHTML = v.dataset.html; v.appendChild(d);
+    }
+  }
+  $("c2-pas").addEventListener("click", pasC2);
+  $("c2-tout").addEventListener("click", function () { while (c2Vu < c2Etapes.length) pasC2(); });
+  $("c2-n").addEventListener("input", prepC2);
+  $("c2-bits").addEventListener("change", prepC2);
+  prepC2();
+
+  // ================= 7. DEBORDEMENT =================
+  function c2bits(v, n) { return pad(((v + Math.pow(2, n)) % Math.pow(2, n)).toString(2), n); }
+  function lireC2(b) { var n = b.length, v = parseInt(b, 2); return b[0] === "1" ? v - Math.pow(2, n) : v; }
+  function rendDeb() {
+    var n = 8, a = Math.trunc(+$("db-a").value || 0), b = Math.trunc(+$("db-b").value || 0), msg = $("db-msg");
+    msg.innerHTML = "";
+    if (a < -128 || a > 127 || b < -128 || b > 127) {
+      $("db-grille").innerHTML = ""; $("db-drap").innerHTML = "";
+      msg.appendChild(el("div", "info ko", "Sur 8 bits signés, a et b doivent rester entre −128 et 127.")); return;
+    }
+    var A = c2bits(a, n), B = c2bits(b, n), c = calculAdd(A, B, n), S = c.S, s = lireC2(S);
+    addGrille($("db-grille"), n, A, B, S, c.R, n - 1, n, "(" + a + ")", "(" + b + ")", "(" + s + ")", ["retenues", "a", "+ b", "= s"]);
+    var sa = +A[0], sb = +B[0], ss = +S[0], C = c.R[n], V = ((!sa && !sb && ss) || (sa && sb && !ss)) ? 1 : 0;
+    var m = function (x) { return x < 0 ? "−" + (-x) : String(x); }, pb = b < 0 ? "(" + m(b) + ")" : m(b);
+    var d = $("db-drap"); d.innerHTML = "";
+    d.appendChild(el("div", "drapeau " + (C ? "on" : "off"), "retenue finale C = " + C));
+    d.appendChild(el("div", "drapeau " + (V ? "on" : "off"), "débordement V = " + V));
+    var info = el("div", "info " + (V ? "ko" : "ok"));
+    var signes = "Bits de signe : a = " + sa + ", b = " + sb + ", s = " + ss + ". ";
+    if (V) info.textContent = signes + (sa ? "Deux négatifs donnent un positif" : "Deux positifs donnent un négatif") + " : V = 1, le résultat est faux. " + m(a) + " + " + pb + " = " + m(a + b) + " sort de la plage [−128 ; 127], on lit " + m(s) + ".";
+    else info.textContent = signes + (sa !== sb ? "Signes différents : pas de débordement possible. " : "Le signe du résultat est cohérent : V = 0. ") + (C ? "La retenue finale (C = 1) est simplement ignorée. " : "") + "Résultat juste : " + m(a) + " + " + pb + " = " + m(s) + ".";
+    msg.appendChild(info);
+  }
+  ["db-a", "db-b"].forEach(function (id) { $(id).addEventListener("input", rendDeb); });
+  document.querySelectorAll("[data-db]").forEach(function (x) {
+    x.addEventListener("click", function (e) { e.preventDefault(); var p = x.dataset.db.split(","); $("db-a").value = p[0]; $("db-b").value = p[1]; rendDeb(); });
+  });
+  rendDeb();
+
+  // ================= 8. CARACTERES =================
+  // segments a b c d e f g
+  var SEG = { 0: "1111110", 1: "0110000", 2: "1101101", 3: "1111001", 4: "0110011", 5: "1011011", 6: "1011111", 7: "1110000", 8: "1111111", 9: "1111011" };
+  var POLY = {
+    a: "14,6 46,6 40,12 20,12", b: "48,8 48,46 42,42 42,14", c: "48,54 48,92 42,86 42,58",
+    d: "14,94 46,94 40,88 20,88", e: "12,54 18,58 18,86 12,92", f: "12,8 18,14 18,42 12,46", g: "14,50 20,45 40,45 46,50 40,55 20,55"
+  };
+  function afficheur(ch) {
+    var code = SEG[ch], svg = '<svg width="60" height="100" viewBox="0 0 60 100" role="img" aria-label="chiffre ' + ch + ' sur un afficheur 7 segments">';
+    "abcdefg".split("").forEach(function (s, i) {
+      svg += '<polygon points="' + POLY[s] + '" fill="' + (code[i] === "1" ? "#f97316" : "#2a2a2a") + '"><title>segment ' + s + '</title></polygon>';
+    });
+    svg += "</svg>";
+    var b = el("div", "seg-boite"); b.innerHTML = svg;
+    b.appendChild(el("div", "code", "gfedcba"));
+    b.appendChild(el("div", "code", code.split("").reverse().join("")));
+    return b;
+  }
+  function rendBCD() {
+    var t = $("ca-num").value.replace(/\D/g, "").slice(0, 10), z = $("ca-bcd"), seg = $("ca-seg");
+    seg.innerHTML = "";
+    if (!t) { z.textContent = "Entrez des chiffres de 0 à 9."; return; }
+    z.innerHTML = t + " → BCD : <b>" + t.split("").map(function (c) { return pad((+c).toString(2), 4); }).join(" ") + "</b>";
+    t.split("").forEach(function (c) { seg.appendChild(afficheur(+c)); });
+  }
+  function utf8(cp) {
+    if (cp < 0x80) return [cp];
+    if (cp < 0x800) return [0xC0 | (cp >> 6), 0x80 | (cp & 63)];
+    if (cp < 0x10000) return [0xE0 | (cp >> 12), 0x80 | ((cp >> 6) & 63), 0x80 | (cp & 63)];
+    return [0xF0 | (cp >> 18), 0x80 | ((cp >> 12) & 63), 0x80 | ((cp >> 6) & 63), 0x80 | (cp & 63)];
+  }
+  function rendASCII() {
+    var t = $("ca-txt").value, tb = $("ca-table"); tb.innerHTML = "";
+    var h = el("tr"); ["Caractère", "Décimal", "Hexa", "Binaire (7 bits)", "Code", "Octets UTF-8"].forEach(function (x) { h.appendChild(el("th", "", x)); }); tb.appendChild(h);
+    Array.from(t).slice(0, 24).forEach(function (ch) {
+      var cp = ch.codePointAt(0), r = el("tr"), ascii = cp < 128;
+      var nom = ch === " " ? "espace" : ch;
+      var octs = utf8(cp).map(function (o) { return pad(o.toString(16).toUpperCase(), 2); }).join(" ");
+      [nom, String(cp), "0x" + pad(cp.toString(16).toUpperCase(), 2), ascii ? pad(cp.toString(2), 7) : "—", ascii ? "ASCII" : "Unicode U+" + pad(cp.toString(16).toUpperCase(), 4), octs + " (" + utf8(cp).length + " octet" + (utf8(cp).length > 1 ? "s" : "") + ")"]
+        .forEach(function (x, j) { var c = el("td", j >= 1 ? "mono" : "", x); if (j === 0) c.style.fontWeight = "700"; if (j === 4 && !ascii) c.style.color = "var(--or)"; r.appendChild(c); });
+      tb.appendChild(r);
+    });
+  }
+  $("ca-num").addEventListener("input", rendBCD);
+  $("ca-txt").addEventListener("input", rendASCII);
+  rendBCD(); rendASCII();
+
+  // ================= UNITES =================
+  var UNITES = [["B", 1], ["kB", 1e3], ["KiB", 1024], ["MB", 1e6], ["MiB", Math.pow(2, 20)], ["GB", 1e9], ["GiB", Math.pow(2, 30)], ["TB", 1e12], ["TiB", Math.pow(2, 40)]];
+  UNITES.forEach(function (u) { var o = el("option", "", u[0]); o.value = u[0]; $("un-u").appendChild(o); });
+  $("un-u").value = "TB";
+  function nombre(x) {
+    if (x === 0) return "0";
+    if (Math.abs(x) >= 1e15 || Math.abs(x) < 1e-6) return x.toExponential(3).replace("e+", " × 10^");
+    var r = Math.abs(x) >= 100 ? x.toFixed(2) : x.toPrecision(6);
+    r = String(parseFloat(r));
+    var p = r.split("."); return fmt(p[0]) + (p[1] ? "," + p[1] : "");
+  }
+  function rendUnites() {
+    var v = +$("un-v").value || 0, u = $("un-u").value, octets = v * UNITES.filter(function (x) { return x[0] === u; })[0][1];
+    var t = $("un-table"); t.innerHTML = "";
+    var h = el("tr"); ["Préfixe", "SI (puissances de 10)", "Informatique (puissances de 2)", "Écart"].forEach(function (x) { h.appendChild(el("th", "", x)); }); t.appendChild(h);
+    var r0 = el("tr"); [ "octets", "", "", ""].forEach(function (x, k) { r0.appendChild(el("td", k ? "mono" : "", k === 1 ? nombre(octets) + " B" : x)); }); t.appendChild(r0);
+    [["kilo", "kB", "KiB", "10³", "2¹⁰"], ["méga", "MB", "MiB", "10⁶", "2²⁰"], ["giga", "GB", "GiB", "10⁹", "2³⁰"], ["téra", "TB", "TiB", "10¹²", "2⁴⁰"]].forEach(function (p, k) {
+      var si = Math.pow(1000, k + 1), bi = Math.pow(1024, k + 1), r = el("tr");
+      r.appendChild(el("td", "", p[0]));
+      r.appendChild(el("td", "mono", nombre(octets / si) + " " + p[1]));
+      r.appendChild(el("td", "mono", nombre(octets / bi) + " " + p[2]));
+      r.appendChild(el("td", "diff", "1 " + p[2] + " = " + (bi / si).toFixed(3).replace(".", ",") + " " + p[1] + " (+" + ((bi / si - 1) * 100).toFixed(1).replace(".", ",") + " %)"));
+      t.appendChild(r);
+    });
+    var m = $("un-msg"); m.innerHTML = "";
+    if (u === "TB" || u === "GB") {
+      m.appendChild(el("div", "info neutre", "Un disque vendu « " + nombre(v) + " " + u + " » (puissances de 10) s'affiche souvent « " + nombre(octets / Math.pow(1024, 3)) + " Go » dans le système d'exploitation : c'est la même taille, comptée en GiB (puissances de 2). Rien n'a disparu !"));
+    }
+  }
+  $("un-v").addEventListener("input", rendUnites);
+  $("un-u").addEventListener("change", rendUnites);
+  document.querySelectorAll("[data-un]").forEach(function (a) {
+    a.addEventListener("click", function (e) { e.preventDefault(); var q = a.dataset.un.split(","); $("un-v").value = q[0]; $("un-u").value = q[1]; rendUnites(); });
+  });
+  rendUnites();
+
+  // ================= EXERCICES =================
+  function alea(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function poidsDetail(str, base) {
+    var t = [];
+    for (var i = 0; i < str.length; i++) { var d = CHIFFRES.indexOf(str[i]), p = str.length - 1 - i; if (d) t.push(d + "×" + base + sup(p)); }
+    return t.join(" + ");
+  }
+  function divDetail(n, b) {
+    var l = [], q = n;
+    do { l.push(q + " ÷ " + b + " = " + Math.floor(q / b) + " reste " + CHIFFRES[q % b]); q = Math.floor(q / b); } while (q > 0);
+    return l.join("\n") + "\nOn lit les restes de bas en haut.";
+  }
+  var GEN = {
+    b2d: function () { var n = alea(5, 255), b = n.toString(2); return { q: "Écrire en base 10 :", v: "0b" + b, base: 10, rep: n, sol: "0b" + b + " = " + poidsDetail(b, 2) + " = " + n }; },
+    d2b: function () { var n = alea(5, 255); return { q: "Écrire en binaire :", v: String(n), base: 2, rep: n, sol: divDetail(n, 2) + "\n" + n + " = 0b" + n.toString(2) }; },
+    o2d: function () { var n = alea(20, 4095), o = n.toString(8); return { q: "Écrire en base 10 le nombre octal :", v: "0" + o, base: 10, rep: n, sol: "0" + o + " = " + poidsDetail(o, 8) + " = " + n }; },
+    h2d: function () { var n = alea(20, 4095), h = n.toString(16).toUpperCase(); return { q: "Écrire en base 10 :", v: "0x" + h, base: 10, rep: n, sol: "0x" + h + " = " + poidsDetail(h, 16) + " = " + n + "\n(A = 10, B = 11, C = 12, D = 13, E = 14, F = 15)" }; },
+    d2h: function () { var n = alea(20, 4095); return { q: "Écrire en hexadécimal :", v: String(n), base: 16, rep: n, sol: divDetail(n, 16) + "\n" + n + " = 0x" + n.toString(16).toUpperCase() }; },
+    b2h: function () { var n = alea(64, 4095), b = n.toString(2), lg = Math.ceil(b.length / 4) * 4, pb = pad(b, lg), g = [];
+      for (var i = 0; i < lg; i += 4) g.push(pb.substr(i, 4) + " → " + CHIFFRES[parseInt(pb.substr(i, 4), 2)]);
+      return { q: "Convertir en hexadécimal (paquets de 4 bits) :", v: "0b" + b, base: 16, rep: n, sol: g.join("\n") + "\n0b" + b + " = 0x" + n.toString(16).toUpperCase() }; },
+    h2b: function () { var n = alea(16, 4095), h = n.toString(16).toUpperCase();
+      return { q: "Convertir en binaire (4 bits par chiffre) :", v: "0x" + h, base: 2, rep: n, sol: h.split("").map(function (c) { return c + " → " + pad(parseInt(c, 16).toString(2), 4); }).join("\n") + "\n0x" + h + " = 0b" + n.toString(2) }; },
+    add: function () { var a = alea(5, 120), b = alea(5, 120), A = pad(a.toString(2), 8), B = pad(b.toString(2), 8), S = pad((a + b).toString(2), 8);
+      return { q: "Calculer en binaire sur 8 bits (réponse en binaire) :", v: A + " + " + B, base: 2, rep: a + b, sol: "  " + A + "   (" + a + ")\n+ " + B + "   (" + b + ")\n= " + S + "   (" + (a + b) + ")\nVérification en décimal : " + a + " + " + b + " = " + (a + b) }; },
+    c2: function () { var n = -alea(1, 128), A = pad((-n).toString(2), 8), C1 = A.split("").map(function (c) { return c === "1" ? "0" : "1"; }).join(""), C2 = c2bits(n, 8);
+      return { q: "Coder en complément à 2 sur 8 bits :", v: String(n).replace("-", "−"), base: 2, rep: parseInt(C2, 2), longueur: 8, sol: "① |" + n + "| = " + (-n) + " = " + A + "\n② on inverse : " + C1 + "\n③ on ajoute 1 : " + C2 }; },
+    c2l: function () { var n = -alea(1, 128), B = c2bits(n, 8), t = []; for (var i = 1; i < 8; i++) if (B[i] === "1") t.push(Math.pow(2, 7 - i));
+      return { q: "Quelle valeur décimale représente cet octet en complément à 2 ?", v: B, base: 10, signe: true, rep: n, sol: "Le bit de gauche pèse −128 : (−128)" + (t.length ? " + " + t.join(" + ") : "") + " = " + n }; },
+    v: function () { var a = alea(-128, 127), b = alea(-128, 127); if (Math.random() < .5) { a = alea(60, 127) * (Math.random() < .5 ? -1 : 1); b = (a > 0 ? 1 : -1) * alea(60, 127); }
+      var s = a + b, V = (s > 127 || s < -128) ? 1 : 0, A = c2bits(a, 8), B = c2bits(b, 8), S = c2bits(((s % 256) + 256) % 256 > 127 ? s : s, 8);
+      return { q: "Sur 8 bits en complément à 2, que vaut le débordement V (0 ou 1) ?", v: A + " + " + B, base: 10, rep: V, sol: "a = " + a + ", b = " + b + ", s = " + S + "\nBits de signe : a = " + A[0] + ", b = " + B[0] + ", s = " + S[0] + "\n" + (V ? "Même signe pour a et b, signe opposé pour s : V = 1 (" + a + " + " + b + " = " + s + " sort de [−128 ; 127])." : (A[0] !== B[0] ? "Signes différents : V = 0." : "Le signe de s est le même que celui de a et b : V = 0.")) }; },
+    asc: function () { var pool = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", ch = pool[alea(0, pool.length - 1)], c = ch.charCodeAt(0);
+      var rep = /[a-z]/.test(ch) ? "Minuscule = majuscule + 32 : " + ch.toUpperCase() + " = 0x" + ch.toUpperCase().charCodeAt(0).toString(16).toUpperCase() + ", donc " + ch + " = 0x" + c.toString(16).toUpperCase()
+        : /[0-9]/.test(ch) ? "Chiffre = 0x30 + sa valeur : " + ch + " = 0x" + c.toString(16).toUpperCase() : "A = 0x41, puis on avance dans l'alphabet : " + ch + " = 0x" + c.toString(16).toUpperCase();
+      return { q: "Code ASCII en hexadécimal du caractère :", v: "« " + ch + " »", base: 16, rep: c, sol: rep + " (" + c + " en décimal)" }; },
+    bcd: function () { var n = alea(10, 999), t = String(n);
+      return { q: "Coder en BCD (4 bits par chiffre décimal) :", v: t, base: 2, rep: parseInt(t.split("").map(function (c) { return pad((+c).toString(2), 4); }).join(""), 2), longueur: 4 * t.length,
+        sol: t.split("").map(function (c) { return c + " → " + pad((+c).toString(2), 4); }).join("\n") + "\n" + t + " = " + t.split("").map(function (c) { return pad((+c).toString(2), 4); }).join(" ") + " (BCD)" }; }
+  };
+  var exo = null, nbOk = 0, nbTot = 0, serie = 0, dejaCompte = false;
+  function nouvelExo() {
+    var th = $("ex-theme").value, cles = Object.keys(GEN);
+    exo = GEN[th === "tout" ? cles[alea(0, cles.length - 1)] : th]();
+    dejaCompte = false;
+    var q = $("ex-q"); q.innerHTML = ""; q.appendChild(document.createTextNode(exo.q + " ")); q.appendChild(el("span", "mono", exo.v));
+    $("ex-rep").value = ""; $("ex-retour").innerHTML = ""; $("ex-rep").focus({ preventScroll: true });
+    $("ex-rep").placeholder = { 2: "en binaire", 10: "en décimal", 16: "en hexa" }[exo.base];
+  }
+  function lireRep(t, ex) {
+    t = t.trim().replace(/\s+/g, "").replace(/−/g, "-");
+    if (!t) return null;
+    if (ex.base === 2) { t = t.replace(/^0b/i, ""); if (!/^[01]+$/.test(t)) return NaN; if (ex.longueur && t.length !== ex.longueur) return "long"; return parseInt(t, 2); }
+    if (ex.base === 16) { t = t.replace(/^0x/i, ""); if (!/^[0-9a-f]+$/i.test(t)) return NaN; return parseInt(t, 16); }
+    if (!/^-?\d+$/.test(t)) return NaN; return parseInt(t, 10);
+  }
+  function majScore() { $("ex-ok").textContent = nbOk + " / " + nbTot; $("ex-serie").textContent = serie; }
+  function verifier() {
+    if (!exo) return;
+    var r = lireRep($("ex-rep").value, exo), z = $("ex-retour"); z.innerHTML = "";
+    if (r === null) { z.appendChild(el("div", "info neutre", "Écrivez une réponse d'abord.")); return; }
+    if (r === "long") { z.appendChild(el("div", "info ko", "La réponse doit faire exactement " + exo.longueur + " bits (n'oubliez pas les 0 de gauche).")); return; }
+    if (isNaN(r)) { z.appendChild(el("div", "info ko", "Réponse illisible : écrivez " + { 2: "des 0 et des 1", 10: "un nombre entier", 16: "des chiffres 0-9 et A-F" }[exo.base] + ".")); return; }
+    var bon = r === exo.rep;
+    if (!dejaCompte) { nbTot++; if (bon) { nbOk++; serie++; } else serie = 0; dejaCompte = true; majScore(); }
+    var d = el("div", "info corr " + (bon ? "ok" : "ko"));
+    d.textContent = (bon ? "Bravo, c'est juste !\n" : "Pas tout à fait. Correction :\n") + exo.sol;
+    z.appendChild(d);
+    var n = el("button", "act", "Exercice suivant →"); n.style.marginTop = "8px"; n.addEventListener("click", nouvelExo); z.appendChild(n);
+  }
+  $("ex-verif").addEventListener("click", verifier);
+  $("ex-rep").addEventListener("keydown", function (e) { if (e.key === "Enter") verifier(); });
+  $("ex-sol").addEventListener("click", function () {
+    if (!exo) return;
+    if (!dejaCompte) { nbTot++; serie = 0; dejaCompte = true; majScore(); }
+    var z = $("ex-retour"); z.innerHTML = ""; var d = el("div", "info corr neutre"); d.textContent = "Correction :\n" + exo.sol; z.appendChild(d);
+    var n = el("button", "act", "Exercice suivant →"); n.style.marginTop = "8px"; n.addEventListener("click", nouvelExo); z.appendChild(n);
+  });
+  $("ex-nouveau").addEventListener("click", nouvelExo);
+  $("ex-theme").addEventListener("change", nouvelExo);
+  nouvelExo();
+  $("ex-rep").blur();
+
+  // Ouvrir l'onglet demandé dans l'adresse (#c2, #exos…)
+  var h = location.hash.slice(1), cible = onglets.filter(function (b) { return b.dataset.p === h; })[0];
+  if (cible) ouvrir(cible); else onglets.forEach(function (x, i) { x.tabIndex = i ? -1 : 0; });
+
+  signaleHauteur();
+})();
+</script>
+</body>
+</html>

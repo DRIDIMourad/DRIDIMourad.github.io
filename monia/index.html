@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قسم الأستاذة منية الدريدي</title>
+<meta name="description" content="موقع الأستاذة منية الدريدي، معلّمة بالمدرسة الابتدائية 4 مكرّر التضامن، أريانة: دروس السنة الثالثة والسنة الرابعة ابتدائي.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍎</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="logo" href="#"><span class="bubble">م</span> قسم الأستاذة منية</a>
+    <nav class="menu" aria-label="القائمة">
+      <a href="#about">من أنا؟</a>
+      <a href="#subjects">المواد</a>
+      <a href="#lessons">الدروس</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+  <span class="floaty" style="top:12%;right:46%;color:var(--coral)">★</span>
+  <span class="floaty" style="top:70%;right:6%;color:var(--violet);animation-delay:-2s">✎</span>
+  <span class="floaty" style="top:24%;left:4%;color:var(--mint);animation-delay:-3s">×</span>
+  <span class="floaty" style="top:64%;left:40%;color:var(--orange);animation-delay:-1s">أ</span>
+  <span class="floaty" style="top:80%;left:30%;color:var(--blue);animation-delay:-4s">ABC</span>
+
+  <div class="wrap">
+    <div>
+      <span class="hello">👋 مرحبًا يا أبطال!</span>
+      <h1 aria-label="أهلًا وسهلًا"><span>أهلًا</span> <span>وسهلًا</span></h1>
+      <p class="ar-name">الأستاذة منية الدريدي</p>
+      <p class="lead">معلّمة بالمدرسة الابتدائية 4 مكرّر التضامن – أريانة. هنا نتعلّم ونلعب معًا: دروس وتمارين وألعاب لتلاميذ السنة الثالثة والسنة الرابعة.</p>
+      <div class="btns">
+        <a class="btn" href="#lessons">🚀 هيّا إلى الدروس</a>
+        <a class="btn alt" href="lecons/tables-multiplication/">✖️ جدول الضرب</a>
+      </div>
+    </div>
+    <div class="teacher">
+      <span class="badge b1">+10 سنوات خبرة</span>
+      <span class="badge b2">3 و 4 ابتدائي</span>
+      <div class="photo-frame">
+        <div class="ring" aria-hidden="true"></div>
+        <img src="monia.jpg" alt="الأستاذة منية الدريدي" width="640" height="640">
+        <span class="mini m1" aria-hidden="true">✏️</span>
+        <span class="mini m2" aria-hidden="true">📚</span>
+        <span class="mini m3" aria-hidden="true">🎨</span>
+      </div>
+    </div>
+  </div>
+  <svg class="grass" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50 Q 180 10 360 45 T 720 45 T 1080 40 T 1440 45 V90 H0z" fill="#7ed957"/><path d="M0 65 Q 240 35 480 62 T 960 60 T 1440 58 V90 H0z" fill="#5cc23b"/></svg>
+</div>
+
+<section id="about" class="about">
+  <div class="wrap">
+    <div class="title reveal"><h2>من أنا؟</h2><p>تعرّفوا على معلّمتكم</p></div>
+    <div class="about-grid">
+      <div class="fact reveal"><span class="ico">🏫</span><h3>مدرستي</h3><p>المدرسة الابتدائية 4 مكرّر التضامن، ولاية أريانة، تونس</p></div>
+      <div class="fact reveal"><span class="ico">⭐</span><b>+10</b><h3>سنوات خبرة</h3><p>في تعليم الأطفال بحبّ وصبر</p></div>
+      <div class="fact reveal"><span class="ico">🎒</span><b>3 · 4</b><h3>السنة الثالثة والرابعة</h3><p>العربية، الإيقاظ العلمي، الإنجليزية، التربية التشكيلية والرياضيات</p></div>
+    </div>
+    <p class="quote reveal">التعلّم مغامرة جميلة! كلّ يوم نكتشف شيئًا جديدًا، نلعب ونفكّر ونبدع معًا.</p>
+  </div>
+</section>
+
+<section id="subjects">
+  <div class="wrap">
+    <div class="title reveal"><h2>المواد</h2><p>اضغط على مادّة لترى دروسها</p></div>
+    <div class="subjects-grid" id="subjectButtons"></div>
+  </div>
+</section>
+
+<section id="lessons" class="lessons">
+  <div class="wrap">
+    <div class="title reveal"><h2>الدروس</h2><p id="lessonsHint">كلّ الدروس حسب السنة</p></div>
+    <div class="filters" id="yearFilters" role="group" aria-label="اختر السنة">
+      <button class="chip" data-year="all" aria-pressed="true">كلّ السنوات</button>
+      <button class="chip" data-year="3" aria-pressed="false">السنة الثالثة</button>
+      <button class="chip" data-year="4" aria-pressed="false">السنة الرابعة</button>
+    </div>
+    <div id="lessonList"></div>
+  </div>
+</section>
+
+<footer>
+  <p class="stars">★ ★ ★</p>
+  <p><b>قسم الأستاذة منية الدريدي</b></p>
+  <p>المدرسة الابتدائية 4 مكرّر التضامن – أريانة – تونس</p>
+</footer>
+
+<script>
+const SUBJECTS = {
+  math:    {name:"الرياضيات",        sub:"Mathématiques", e:"🔢", c:"#ff6b6b"},
+  arabic:  {name:"العربية",          sub:"لغتي الجميلة",   e:"📖", c:"#3a86ff"},
+  science: {name:"الإيقاظ العلمي",   sub:"أكتشف العالم",   e:"🔬", c:"#2ec4a6"},
+  english: {name:"الإنجليزية",       sub:"English",       e:"🇬🇧", c:"#7c5cff"},
+  art:     {name:"التربية التشكيلية", sub:"أرسم وألوّن",    e:"🎨", c:"#ff9f1c"}
+};
+const YEARS = {"3":{name:"السنة الثالثة", c:"#ff70a6"}, "4":{name:"السنة الرابعة", c:"#3a86ff"}};
+// لإضافة درس جديد: أضف سطرًا هنا (url فارغ = قريبًا)
+const LESSONS = [
+  {year:"4", subject:"english", title:"زملائي – My Classmates", desc:"زملائي في القسم وأدواتي المدرسية: كلمات بالصور والصوت، درس مصوّر، ألعاب وتمارين وورقة للطباعة مع الإصلاح", url:"lecons/classmates/"},
+  {year:"3", subject:"science", title:"مرض الرمد", desc:"الأمراض المعدية: مرض يصيب العين، كيف ينتقل وكيف نحمي عيوننا: درس مصوّر، تمارين تفاعلية بالنجوم وورقة للطباعة مع الإصلاح", url:"lecons/ramad/"},
+  {year:"3", subject:"science", title:"مرض الكلب", desc:"الأمراض المعدية: العضّة، علامات الحيوان المريض، ماذا أفعل إذا عضّني حيوان، التلقيح: درس مصوّر، تمارين تفاعلية وورقة للطباعة", url:"lecons/kalb/"},
+  {year:"3", subject:"science", title:"عالم النباتات", desc:"فوائد النباتات، كيف تنظّف الهواء، كيف تنمو من البذرة، كيف نحميها: ألعاب واختبار بالنجوم", url:"lecons/plantes/"},
+  {year:"3", subject:"science", title:"رحلة في المجموعة الشمسية", desc:"محاكي متحرّك للكواكب، بطاقات، مقارنة الأحجام، وزني وعمري في الفضاء، رحلة بالصاروخ ومسابقة", url:"lecons/systeme-solaire/"},
+  {year:"3", subject:"math", title:"جدول الضرب", desc:"درس، محاكي تفاعلي وتمارين مع الإصلاح", url:"lecons/tables-multiplication/"},
+  {year:"3", subject:"science", title:"التغذية عند الإنسان", desc:"أنواع الأغذية، وجبات اليوم، درس مصوّر، محاكي وتمارين مع الإصلاح", url:"lecons/alimentation/"},
+  {year:"4", subject:"english", title:"أقدّم نفسي – Introducing myself", desc:"اسمي، عمري، ولد أو بنت، مدينتي: درس مصوّر، محاكي بالصوت، وتمارين", url:"lecons/se-presenter/"}
+];
+
+const state = {subject:null, year:"all"};
+const subjBox = document.getElementById("subjectButtons");
+for (const [key, s] of Object.entries(SUBJECTS)) {
+  const b = document.createElement("button");
+  b.className = "subj reveal"; b.style.background = s.c; b.dataset.subject = key;
+  b.setAttribute("aria-pressed", "false");
+  b.innerHTML = `<span class="e" aria-hidden="true">${s.e}</span><span class="fr">${s.name}</span><span class="ar">${s.sub}</span>`;
+  b.addEventListener("click", () => {
+    state.subject = state.subject === key ? null : key;
+    render();
+    document.getElementById("lessons").scrollIntoView({behavior:"smooth"});
+  });
+  subjBox.appendChild(b);
+}
+document.querySelectorAll("#yearFilters .chip").forEach(ch => ch.addEventListener("click", () => { state.year = ch.dataset.year; render(); }));
+
+function card(l) {
+  const s = SUBJECTS[l.subject];
+  const el = document.createElement(l.url ? "a" : "div");
+  el.className = "card" + (l.url ? "" : " soon");
+  if (l.url) el.href = l.url;
+  el.innerHTML = `<span class="tag" style="background:${s.c}">${s.e} ${s.name}</span><h4>${l.title}</h4><span class="ar">${l.desc}</span><span class="go">${l.url ? "هيّا نتعلّم ←" : "قريبًا… ⏳"}</span>`;
+  return el;
+}
+function render() {
+  document.querySelectorAll(".subj").forEach(b => b.setAttribute("aria-pressed", b.dataset.subject === state.subject));
+  document.querySelectorAll("#yearFilters .chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.year === state.year));
+  document.getElementById("lessonsHint").textContent = state.subject ? "دروس " + SUBJECTS[state.subject].name : "كلّ الدروس حسب السنة";
+  const list = document.getElementById("lessonList"); list.innerHTML = "";
+  for (const [y, Y] of Object.entries(YEARS)) {
+    if (state.year !== "all" && state.year !== y) continue;
+    const block = document.createElement("div"); block.className = "year-block";
+    block.innerHTML = `<h3><span class="num" style="background:${Y.c}">${y}</span>${Y.name}</h3>`;
+    const grid = document.createElement("div"); grid.className = "cards";
+    const subs = state.subject ? [state.subject] : Object.keys(SUBJECTS);
+    for (const sk of subs) {
+      const ls = LESSONS.filter(l => l.year === y && l.subject === sk);
+      if (ls.length) ls.forEach(l => grid.appendChild(card(l)));
+      else grid.appendChild(card({year:y, subject:sk, title:"دروس " + SUBJECTS[sk].name, desc:"دروس جديدة في الطريق", url:""}));
+    }
+    block.appendChild(grid); list.appendChild(block);
+  }
+}
+render();
+
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold:.15});
+document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+</script>
+</body>
+</html>

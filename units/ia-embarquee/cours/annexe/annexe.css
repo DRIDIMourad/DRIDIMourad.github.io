@@ -1,0 +1,47 @@
+/* Animations interactives de l'annexe NPU (annexe.js) */
+.npu-anim {
+  --na-fg: var(--md-default-fg-color);
+  --na-muted: var(--md-default-fg-color--light);
+  --na-line: var(--md-default-fg-color--lightest);
+  --na-bg: var(--md-default-bg-color);
+  --na-card: var(--md-code-bg-color);
+  --na-a: #4f46e5;      /* A, NPU, calcul */
+  --na-b: #0891b2;      /* B, DMA */
+  --na-ok: #16a34a;     /* terminé */
+  --na-warn: #ea580c;   /* CPU, attention */
+  --na-bad: #dc2626;
+  --na-a-soft: rgba(79, 70, 229, .14);
+  --na-b-soft: rgba(8, 145, 178, .14);
+  --na-ok-soft: rgba(22, 163, 74, .16);
+  --na-warn-soft: rgba(234, 88, 12, .14);
+  margin: 1.2em 0 1.6em;
+  padding: .9em 1em 1em;
+  border: 1px solid var(--na-line);
+  border-radius: .6em;
+  background: var(--na-card);
+}
+.npu-anim svg { display: block; width: 100%; height: auto; font-family: var(--md-text-font-family, sans-serif); }
+.npu-anim svg text { fill: var(--na-fg); }
+.npu-anim .na-title { font-weight: 700; margin: 0 0 .5em; font-size: .85rem; }
+.npu-anim .na-bar { display: flex; flex-wrap: wrap; gap: .4em; align-items: center; margin: .6em 0 0; }
+.npu-anim button {
+  font: inherit; font-size: .72rem; cursor: pointer;
+  padding: .35em .8em; border-radius: .4em;
+  border: 1px solid var(--na-line); background: var(--na-bg); color: var(--na-fg);
+}
+.npu-anim button:hover { border-color: var(--md-accent-fg-color); }
+.npu-anim button.na-on { background: var(--md-accent-fg-color); color: #fff; border-color: var(--md-accent-fg-color); }
+.npu-anim button:disabled { opacity: .4; cursor: default; }
+.npu-anim .na-step { font-size: .72rem; color: var(--na-muted); margin-left: auto; }
+.npu-anim .na-msg {
+  margin: .7em 0 0; padding: .55em .8em; border-left: 3px solid var(--md-accent-fg-color);
+  background: var(--na-bg); font-size: .78rem; line-height: 1.5; min-height: 3.2em;
+}
+.npu-anim label { font-size: .75rem; display: inline-flex; gap: .4em; align-items: center; }
+.npu-anim input[type=range] { width: 11em; accent-color: var(--md-accent-fg-color); }
+.npu-anim .na-tok { transition: transform .55s ease, opacity .4s ease; }
+.npu-anim .na-fade { transition: fill .35s ease, stroke .35s ease, opacity .35s ease, width .35s ease, x .35s ease; }
+.npu-anim .na-click { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) {
+  .npu-anim .na-tok, .npu-anim .na-fade { transition: none; }
+}
