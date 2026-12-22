@@ -156,9 +156,9 @@ table.ev td .sq{display:inline-block;width:22px;height:22px;border:2px solid #9a
 
 /* ---------- print (A4) ---------- */
 @page{size:A4;margin:11mm 11mm 15mm;
- @bottom-center{content:"إعداد الأستاذة: منية الدريدي (Monia DRIDI)  ·  أقدّم نفسي – Introducing myself  ·  الصّفحة " counter(page) " من " counter(pages);font:12px Tajawal,"DejaVu Sans",sans-serif;color:#6b6456;direction:rtl}}
+ @bottom-center{content:"إعداد الأستاذة: منية الدريدي (Dridi Monia)  ·  السّنة الرّابعة  ·  أقدّم نفسي – Introducing myself  ·  الصّفحة " counter(page) " من " counter(pages);font:12px Tajawal,"DejaVu Sans",sans-serif;color:#6b6456;direction:rtl}}
 @page key{
- @bottom-center{content:"إعداد الأستاذة: منية الدريدي (Monia DRIDI)  ·  الإصلاح  ·  الصّفحة " counter(page) " من " counter(pages);font:12px Tajawal,"DejaVu Sans",sans-serif;color:#6b6456;direction:rtl}}
+ @bottom-center{content:"إعداد الأستاذة: منية الدريدي (Dridi Monia)  ·  السّنة الرّابعة  ·  الإصلاح  ·  الصّفحة " counter(page) " من " counter(pages);font:12px Tajawal,"DejaVu Sans",sans-serif;color:#6b6456;direction:rtl}}
 @media print{
 :root{color-scheme:light}
 .key header,.key main{page:key}
@@ -208,15 +208,19 @@ table.ev th .em{font-size:18px}
 table.ev td{padding:2px 8px}
 .score{margin-top:6px}
 }
+/* --- consignes en anglais --- */
+.ex h2.q{direction:ltr;text-align:left}
+.ask{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0 16px;direction:ltr;color:var(--ink)}
+.help{direction:rtl;color:var(--soft);font-size:.92em}
 </style>
 </head>
 <body>
 <header>
  <div class="top">
   <div>
-   <h1>أقدّم نفسي – <bdi class="t" dir="ltr">Introducing myself</bdi>: تمارين تطبيقية <span class="k">– الإصلاح</span></h1>
+   <h1><bdi class="t" dir="ltr">Introducing myself – Exercises</bdi> <span class="k">– الإصلاح</span></h1>
    <p class="sub">اللّغة الإنجليزيّة · السّنة الرّابعة من التّعليم الأساسي</p>
-   <p class="tch">إعداد الأستاذة: <b>منية الدريدي</b> <bdi dir="ltr">(Monia DRIDI)</bdi></p>
+   <p class="tch">إعداد الأستاذة: <b>منية الدريدي</b> <bdi dir="ltr">(Dridi Monia)</bdi></p>
    <div class="who"><span>الاسم واللّقب:</span><span>القسم:</span><span>التّاريخ:</span></div>
   </div>
   <div class="hero" aria-hidden="true"><span class="em">👋</span><span class="em">👦</span><span class="em">👧</span><br><span class="em">🇹🇳</span><span class="em">✏️</span></div>
@@ -233,10 +237,10 @@ table.ev td{padding:2px 8px}
 
 <!-- 1 numbers -->
 <section class="ex">
- <h2><span class="n">1</span>الأعداد <bdi class="t" dir="ltr">(one … twelve)</bdi> <span class="lv">مستوى <b>★</b></span></h2>
- <p class="ask">أ) أكتب العدد بالحروف الإنجليزيّة. &nbsp; ب) أكتب العدد بالأرقام.</p>
+ <h2 class="q"><span class="n">1</span><span lang="en">Write the numbers.</span> <span class="lv">Level <b>★</b></span></h2>
+ <p class="ask"><span class="t" lang="en">a) Write the number in words. &nbsp; b) Write the number in figures.</span><span class="help">أكتب العدد بالحروف ثمّ بالأرقام.</span></p>
  <div class="nums">
-  <div><h3>أ) <bdi class="t" dir="ltr">3 → three</bdi></h3>
+  <div><h3 dir="ltr">a) <bdi class="t" dir="ltr">3 → three</bdi></h3>
    <div class="nl">
     <div><span class="d">3</span><span class="ar">→</span><span class="b"><i>three</i></span></div>
     <div><span class="d">7</span><span class="ar">→</span><span class="b"><i>seven</i></span></div>
@@ -245,7 +249,7 @@ table.ev td{padding:2px 8px}
     <div><span class="d">9</span><span class="ar">→</span><span class="b"><i>nine</i></span></div>
     <div><span class="d">11</span><span class="ar">→</span><span class="b"><i>eleven</i></span></div>
    </div></div>
-  <div><h3>ب) <bdi class="t" dir="ltr">eight → 8</bdi></h3>
+  <div><h3 dir="ltr">b) <bdi class="t" dir="ltr">eight → 8</bdi></h3>
    <div class="nl">
     <div><span class="w">two</span><span class="ar">→</span><span class="b s"><i>2</i></span></div>
     <div><span class="w">ten</span><span class="ar">→</span><span class="b s"><i>10</i></span></div>
@@ -260,8 +264,8 @@ table.ev td{padding:2px 8px}
 
 <!-- 2 matching -->
 <section class="ex">
- <h2><span class="n">2</span>أربط السّؤال بجوابه <span class="lv">مستوى <b>★</b></span></h2>
- <p class="ask">أربط كلّ سؤال بالجواب المناسب بخطّ، ثمّ أكتب حرف الجواب في الخانة.</p>
+ <h2 class="q"><span class="n">2</span><span lang="en">Match the question with the answer.</span> <span class="lv">Level <b>★</b></span></h2>
+ <p class="ask"><span class="t" lang="en">What is the answer? Draw a line and write the letter.</span><span class="help">أربط السّؤال بجوابه.</span></p>
  <div class="match">
   <ul class="q">
    <li><span>1</span>What's your name?<span class="b"><i>c</i></span><span class="dt"></span></li>
@@ -285,13 +289,13 @@ table.ev td{padding:2px 8px}
    <li><span class="dt"></span><span class="lt">e</span>I'm 9 years old.</li>
   </ul>
  </div>
- <p class="tip"><strong>الأزواج:</strong> <bdi class="t" dir="ltr">1 → c · 2 → e · 3 → a · 4 → b · 5 → d</bdi></p>
+ <p class="tip"><strong>الأزواج (Answers):</strong> <bdi class="t" dir="ltr">1 → c · 2 → e · 3 → a · 4 → b · 5 → d</bdi></p>
 </section>
 
 <!-- 3 word bank -->
 <section class="ex">
- <h2><span class="n">3</span>أُكمل بالكلمة المناسبة <span class="lv">مستوى <b>★</b></span></h2>
- <p class="ask">أختار من الكلمات التّالية وأكتبها في الخانة:</p>
+ <h2 class="q"><span class="n">3</span><span lang="en">Complete the sentence.</span> <span class="lv">Level <b>★</b></span></h2>
+ <p class="ask"><span class="t" lang="en">Which word is missing? Use these words:</span><span class="help">أُكمل بالكلمة المناسبة.</span></p>
  <div class="bank"><span>live</span><span>name</span><span>from</span><span>old</span><span>boy</span></div>
  <div class="two"><ol class="fill">
   <li><span class="em">👦</span>My <span class="b"><i>name</i></span> is Sami.</li>
@@ -305,8 +309,8 @@ table.ev td{padding:2px 8px}
 
 <!-- 4 circle -->
 <section class="ex">
- <h2><span class="n">4</span>أُحيط الكلمة المناسبة <span class="lv">مستوى <b>★</b></span></h2>
- <p class="ask">أقرأ الجملة وأتأمّل الصّورة، ثمّ أحيط الكلمة الصّحيحة بدائرة.</p>
+ <h2 class="q"><span class="n">4</span><span lang="en">Circle the correct word.</span> <span class="lv">Level <b>★</b></span></h2>
+ <p class="ask"><span class="t" lang="en">Look at the picture. Which word is correct?</span><span class="help">أُحيط الكلمة الصّحيحة.</span></p>
  <div class="two">
   <ol class="fill">
    <li><span class="em">👧</span>( <span class="op">I'm</span><span class="sl">/</span><span class="op ok">My</span> ) name is Sara.</li>
@@ -324,8 +328,8 @@ table.ev td{padding:2px 8px}
 
 <!-- 5 reorder -->
 <section class="ex">
- <h2><span class="n">5</span>أرتّب الكلمات لأكوّن جملة <span class="lv">مستوى <b>★★</b></span></h2>
- <p class="ask">أرتّب الكلمات وأكتب الجملة. لا أنسى الحرف الكبير في البداية والنّقطة في النّهاية.<br>مثال: <bdi class="t" dir="ltr">name / My / is / Sami → My name is Sami.</bdi></p>
+ <h2 class="q"><span class="n">5</span><span lang="en">Put the words in order.</span> <span class="lv">Level <b>★★</b></span></h2>
+ <p class="ask"><span class="t" lang="en">Can you make a sentence? Example: name / My / is / Sami → My name is Sami.</span><span class="help">أرتّب الكلمات.</span></p>
  <ol class="ro">
   <li><div class="rw"><div class="cards"><span>years</span><span>I'm</span><span>old</span><span>9</span></div><span class="b xl"><i>I'm 9 years old.</i></span></div></li>
   <li><div class="rw"><div class="cards"><span>in</span><span>live</span><span>Nabeul</span><span>I</span></div><span class="b xl"><i>I live in Nabeul.</i></span></div></li>
@@ -338,8 +342,8 @@ table.ev td{padding:2px 8px}
 
 <!-- 6 dialogue -->
 <section class="ex">
- <h2><span class="n">6</span>أُكمل الحوار بين سامي وسارة <span class="lv">مستوى <b>★★</b></span></h2>
- <p class="ask">أختار من الكلمات التّالية لأكمل الحوار:</p>
+ <h2 class="q"><span class="n">6</span><span lang="en">Complete the dialogue.</span> <span class="lv">Level <b>★★</b></span></h2>
+ <p class="ask"><span class="t" lang="en">What do Sami and Sara say? Use these words:</span><span class="help">أُكمل الحوار.</span></p>
  <div class="bank"><span>old</span><span>meet</span><span>Hi</span><span>name</span><span>Sfax</span><span>Bye</span><span>ten</span></div>
  <div class="dlg">
   <div class="dl"><span class="who2"><span class="em">👦</span>Sami</span><p>Hello! I'm Sami. What's your <span class="b"><i>name</i></span> ?</p></div>
@@ -355,8 +359,8 @@ table.ev td{padding:2px 8px}
 
 <!-- 7 ID card -->
 <section class="ex">
- <h2><span class="n">7</span>أقرأ بطاقة ياسين <span class="lv">مستوى <b>★★</b></span></h2>
- <p class="ask">أقرأ البطاقة، ثمّ أتكلّم مكان ياسين: أُكمل الجمل.</p>
+ <h2 class="q"><span class="n">7</span><span lang="en">Read Yassine's ID card.</span> <span class="lv">Level <b>★★</b></span></h2>
+ <p class="ask"><span class="t" lang="en">Who is Yassine? Complete the sentences.</span><span class="help">أقرأ البطاقة وأُكمل الجمل.</span></p>
  <div class="idrow">
   <div class="idc"><h3>ID card <span class="em">🪪</span></h3>
    <div class="bd"><div class="ph"><span class="em">👦</span></div>
@@ -376,8 +380,8 @@ table.ev td{padding:2px 8px}
 
 <!-- 8 me -->
 <section class="ex">
- <h2><span class="n">8</span>أُقدّم نفسي <span class="em">🎤</span> <span class="lv">مستوى <b>★★★</b></span><span class="mdl">مثال</span></h2>
- <p class="ask">أ) أملأ بطاقتي وأرسم صورتي. &nbsp; ب) أكتب 4 جمل أقدّم فيها نفسي.</p>
+ <h2 class="q"><span class="n">8</span><span lang="en">Introduce yourself.</span> <span class="lv">Level <b>★★★</b></span><span class="mdl">مثال</span></h2>
+ <p class="ask"><span class="t" lang="en">a) Complete your ID card and draw your face. &nbsp; b) Who are you? Write 4 sentences.</span><span class="help">أملأ بطاقتي وأقدّم نفسي.</span></p>
  <div class="idrow">
   <div class="idc"><h3>My ID card <span class="em">🪪</span></h3>
    <div class="bd"><div class="ph"><span class="em" style="visibility:hidden">🙂</span></div>
@@ -410,7 +414,7 @@ table.ev td{padding:2px 8px}
 
 </main>
 <p class="note">للطّباعة: اختر «ورقة التّلميذ» أو «إظهار الإصلاح» ثمّ اطبع من المتصفّح (Ctrl + P). الشّريط الأزرق لا يظهر في الورقة المطبوعة.</p>
-<p class="foot">إعداد الأستاذة: منية الدريدي <bdi dir="ltr">(Monia DRIDI)</bdi> · أقدّم نفسي – <bdi class="t" dir="ltr">Introducing myself</bdi></p>
+<p class="foot">إعداد الأستاذة: منية الدريدي <bdi dir="ltr">(Dridi Monia)</bdi> · أقدّم نفسي – <bdi class="t" dir="ltr">Introducing myself</bdi></p>
 
 <script>
 {

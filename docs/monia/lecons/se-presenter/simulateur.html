@@ -177,6 +177,11 @@ footer b{color:var(--violet)}
   body{font-size:17px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.intro .q{margin:0;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:21px}
+.help{color:var(--soft);font-size:16px;font-weight:600;margin:0}
+.fq{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fq .snd{width:40px;height:40px;font-size:18px}
+.qask{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:6px;font-size:24px}
+.qask .qtype{font-size:20px}
 </style>
 </head>
 <body>
@@ -184,9 +189,9 @@ footer b{color:var(--violet)}
   <div class="wrap">
     <div class="logo" aria-hidden="true">🙋</div>
     <div class="titles">
-      <h1>أقدّم نفسي – <span class="en" dir="ltr" lang="en">Introducing myself</span></h1>
+      <h1><span class="en" dir="ltr" lang="en">Introducing myself – Activities</span></h1>
       <p class="lvl">السنة الرابعة ابتدائي – اللغة الإنجليزية</p>
-      <p class="teacher">إعداد الأستاذة: منية الدريدي (<span dir="ltr" lang="en">Monia DRIDI</span>)</p>
+      <p class="teacher">إعداد الأستاذة: منية الدريدي (<span dir="ltr" lang="en">Dridi Monia</span>)</p>
     </div>
     <div class="stars" id="stars" aria-live="polite">⭐ <span id="starN">0</span></div>
   </div>
@@ -194,48 +199,48 @@ footer b{color:var(--violet)}
 
 <div class="wrap">
 <nav class="tabs" role="tablist" aria-label="الأنشطة">
-  <button class="tab" role="tab" data-tab="listen" aria-selected="true"><span class="ic">🗣️</span>أستمع وأكرّر</button>
-  <button class="tab" role="tab" data-tab="card" aria-selected="false"><span class="ic">🪪</span>بطاقتي</button>
-  <button class="tab" role="tab" data-tab="dialogue" aria-selected="false"><span class="ic">💬</span>حوار</button>
-  <button class="tab" role="tab" data-tab="build" aria-selected="false"><span class="ic">🧩</span>رتّب الجملة</button>
-  <button class="tab" role="tab" data-tab="quiz" aria-selected="false"><span class="ic">⭐</span>تحدَّ نفسك</button>
+  <button class="tab" role="tab" data-tab="listen" aria-selected="true"><span class="ic">🗣️</span><bdi lang="en">Listen and repeat</bdi></button>
+  <button class="tab" role="tab" data-tab="card" aria-selected="false"><span class="ic">🪪</span><bdi lang="en">My ID card</bdi></button>
+  <button class="tab" role="tab" data-tab="dialogue" aria-selected="false"><span class="ic">💬</span><bdi lang="en">Dialogue</bdi></button>
+  <button class="tab" role="tab" data-tab="build" aria-selected="false"><span class="ic">🧩</span><bdi lang="en">Make a sentence</bdi></button>
+  <button class="tab" role="tab" data-tab="quiz" aria-selected="false"><span class="ic">⭐</span><bdi lang="en">Quiz</bdi></button>
 </nav>
 
 <!-- 1. Listen & repeat -->
 <section class="panel on" id="p-listen" role="tabpanel">
-  <div class="intro">👂 أضغط على <b>🔊</b> لأستمع إلى الجملة، ثمّ أكرّرها بصوت عالٍ مرّتين!</div>
+  <div class="intro"><p class="q en" lang="en" dir="ltr" data-say="Click on the button. Listen and repeat the sentence.">Click on 🔊. Listen and repeat the sentence.</p><p class="help">أستمع إلى الجملة، ثمّ أكرّرها بصوت عالٍ مرّتين.</p></div>
   <div class="grid" id="phraseGrid"></div>
-  <h2 style="margin-top:22px">🔢 الأعداد من 1 إلى 12 – <span class="en" dir="ltr" lang="en">Numbers 1 – 12</span></h2>
-  <div class="intro" style="border-color:var(--mint)">أضغط على العدد لأسمعه وأكرّره.</div>
+  <h2 style="margin-top:22px">🔢 <span class="en" dir="ltr" lang="en">Numbers 1 – 12</span></h2>
+  <div class="intro" style="border-color:var(--mint)"><p class="q en" lang="en" dir="ltr" data-say="Click on a number. Listen and repeat.">Click on a number. Listen and repeat.</p><p class="help">أضغط على العدد لأسمعه وأكرّره.</p></div>
   <div class="numrow" id="numRow"></div>
 </section>
 
 <!-- 2. ID card -->
 <section class="panel" id="p-card" role="tabpanel">
-  <div class="intro">✍️ أملأ بطاقتي: أكتب اسمي <b>بالحروف اللاتينية</b> (مثل: <span class="en" dir="ltr" lang="en">Sami</span>)، أختار عمري ومدينتي، فتظهر بطاقتي وجملة تقديمي بالإنجليزية!</div>
+  <div class="intro"><p class="q en" lang="en" dir="ltr" data-say="Complete your ID card. Answer the questions.">Complete your ID card. Answer the questions.</p><p class="help">أملأ بطاقتي: أكتب اسمي بالحروف اللاتينية، وأختار عمري ومدينتي.</p></div>
   <div class="idwrap">
     <div class="form">
       <div class="field">
-        <label for="fFirst">1️⃣ اسمي – <span class="en" dir="ltr" lang="en">First name</span></label>
+        <label for="fFirst"><span class="fq" dir="ltr" data-say="What's your first name?">1️⃣ <span class="en" lang="en">What's your first name?</span></span> <span class="help">اسمي</span></label>
         <input class="inp" id="fFirst" maxlength="18" autocomplete="off" placeholder="Sami" lang="en" dir="ltr">
       </div>
       <div class="field">
-        <label for="fLast">2️⃣ لقبي – <span class="en" dir="ltr" lang="en">Last name</span></label>
+        <label for="fLast"><span class="fq" dir="ltr" data-say="What's your last name?">2️⃣ <span class="en" lang="en">What's your last name?</span></span> <span class="help">لقبي</span></label>
         <input class="inp" id="fLast" maxlength="20" autocomplete="off" placeholder="Ben Ali" lang="en" dir="ltr">
       </div>
       <div class="field">
-        <span class="lab">3️⃣ عمري – <span class="en" dir="ltr" lang="en">Age</span></span>
+        <span class="lab"><span class="fq" dir="ltr" data-say="How old are you?">3️⃣ <span class="en" lang="en">How old are you?</span></span> <span class="help">عمري</span></span>
         <div class="chips" id="ageChips" dir="ltr"></div>
       </div>
       <div class="field">
-        <span class="lab">4️⃣ أنا… – <span class="en" dir="ltr" lang="en">Boy or girl?</span></span>
+        <span class="lab"><span class="fq" dir="ltr" data-say="Are you a boy or a girl?">4️⃣ <span class="en" lang="en">Are you a boy or a girl?</span></span> <span class="help">ولد أم بنت؟</span></span>
         <div class="gender">
           <button class="gbtn boy" data-g="boy" aria-pressed="false"><span class="e">👦</span><span class="en" dir="ltr" lang="en">a boy</span><br><small>ولد</small></button>
           <button class="gbtn girl" data-g="girl" aria-pressed="false"><span class="e">👧</span><span class="en" dir="ltr" lang="en">a girl</span><br><small>بنت</small></button>
         </div>
       </div>
       <div class="field">
-        <span class="lab">5️⃣ مدينتي – <span class="en" dir="ltr" lang="en">My city</span></span>
+        <span class="lab"><span class="fq" dir="ltr" data-say="Where do you live?">5️⃣ <span class="en" lang="en">Where do you live?</span></span> <span class="help">مدينتي</span></span>
         <div class="chips" id="cityChips"></div>
       </div>
     </div>
@@ -255,8 +260,8 @@ footer b{color:var(--violet)}
         </div>
         <div class="speech" id="speech" lang="en" dir="ltr"></div>
         <div class="actions">
-          <button class="bigbtn v tts-only" id="sayMe">🔊 اسمع تقديمك</button>
-          <p class="muted" style="margin:8px 0 0;font-size:15px">ثمّ أقرأ تقديمي بصوت عالٍ أمام القسم 🎤</p>
+          <button class="bigbtn v tts-only" id="sayMe">🔊 Listen</button>
+          <p class="muted" style="margin:8px 0 0;font-size:15px"><span class="en" lang="en">Now read it aloud! 🎤</span> أقرأ بصوت عالٍ أمام القسم.</p>
         </div>
       </div>
     </div>
@@ -265,18 +270,18 @@ footer b{color:var(--violet)}
 
 <!-- 3. Dialogue -->
 <section class="panel" id="p-dialogue" role="tabpanel">
-  <div class="intro">🤖 الروبوت <b>Sam</b> يريد أن يتعرّف عليك! أستمع إلى سؤاله، ثمّ أختار الجواب الصحيح.</div>
+  <div class="intro"><p class="q en" lang="en" dir="ltr" data-say="Talk to Sam the robot. Listen to the question. What is your answer?">Talk to Sam the robot. Listen to the question. What is your answer?</p><p class="help">أستمع إلى سؤال الروبوت، ثمّ أختار الجواب الصحيح.</p></div>
   <div class="chat">
     <div id="chatLog"></div>
     <div class="opts" id="chatOpts"></div>
     <div class="fb" id="chatFb" aria-live="polite"></div>
-    <div class="center" id="chatStart"><button class="bigbtn m" id="startChat">▶️ ابدأ الحوار</button></div>
+    <div class="center" id="chatStart"><button class="bigbtn m" id="startChat">▶️ Start</button></div>
   </div>
 </section>
 
 <!-- 4. Build the sentence -->
 <section class="panel" id="p-build" role="tabpanel">
-  <div class="intro">🧩 أضغط على الكلمات <b>بالترتيب الصحيح</b> لأكوّن الجملة. (أضغط على كلمة في الخانة لأرجعها.)</div>
+  <div class="intro"><p class="q en" lang="en" dir="ltr" data-say="Put the words in order. Can you make the sentence?">Put the words in order. Can you make the sentence?</p><p class="help">أضغط على الكلمات بالترتيب. أضغط على كلمة في الخانة لأرجعها.</p></div>
   <div class="builder">
     <div class="prog" id="bProg"></div>
     <div class="hint" id="bHint"></div>
@@ -284,21 +289,21 @@ footer b{color:var(--violet)}
     <div class="bank" id="bBank"></div>
     <div class="fb" id="bFb" aria-live="polite"></div>
     <div class="row-btns">
-      <button class="bigbtn v" id="bReset">🔄 أعيد المحاولة</button>
-      <button class="bigbtn m" id="bNext" hidden>التالي ⬅️</button>
+      <button class="bigbtn v" id="bReset">🔄 Try again</button>
+      <button class="bigbtn m" id="bNext" hidden>Next ➡️</button>
     </div>
   </div>
 </section>
 
 <!-- 5. Quiz -->
 <section class="panel" id="p-quiz" role="tabpanel">
-  <div class="intro">⭐ 10 أسئلة لأتحدّى نفسي! كلّ جواب صحيح = نجمة.</div>
+  <div class="intro"><p class="q en" lang="en" dir="ltr" data-say="Answer the 10 questions. One correct answer is one star.">Answer the 10 questions. One correct answer is one star.</p><p class="help">أجيب عن 10 أسئلة. كلّ جواب صحيح = نجمة ⭐</p></div>
   <div class="quiz" id="quiz"></div>
 </section>
 </div>
 
 <footer>
-  السنة الرابعة ابتدائي – اللغة الإنجليزية · إعداد الأستاذة: <b>منية الدريدي</b> (<span dir="ltr" lang="en">Monia DRIDI</span>)
+  السنة الرابعة ابتدائي – اللغة الإنجليزية · إعداد الأستاذة: <b>منية الدريدي</b> (<span dir="ltr" lang="en">Dridi Monia</span>)
 </footer>
 
 <script>
@@ -342,6 +347,9 @@ function sndBtn(text,label){
   return b;
 }
 
+/* consignes en anglais : bouton 🔊 */
+document.querySelectorAll("[data-say]").forEach(function(p){p.appendChild(sndBtn(p.dataset.say))});
+
 /* ---------- étoiles & fête ---------- */
 var stars=parseInt(store.get("intro-stars")||"0",10)||0;
 function showStars(){$("#starN").textContent=stars}
@@ -355,8 +363,8 @@ function burst(x,y){
     document.body.appendChild(s);setTimeout(function(n){return function(){n.remove()}}(s),1100)}
 }
 function centerOf(e){var r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}
-var PRAISE=["أحسنت! 🌟","رائع! 👏","ممتاز! 🎉","برافو! ⭐","هايل! 💪"];
-var TRYAGAIN="حاول مرّة أخرى 💪";
+var PRAISE=["Well done! أحسنت! 🌟","Great! رائع! 👏","Excellent! ممتاز! 🎉","Bravo! برافو! ⭐","Good job! هايل! 💪"];
+var TRYAGAIN="Try again! حاول مرّة أخرى 💪";
 
 /* ---------- onglets ---------- */
 var tabs=document.querySelectorAll(".tab");
@@ -484,14 +492,14 @@ function addMsg(who,text,tr){
 }
 function resetChat(){
   steps=buildSteps();step=0;chatLog.textContent="";chatOpts.textContent="";chatFb.textContent="";chatFb.className="fb";
-  $("#chatStart").hidden=false;$("#startChat").textContent="▶️ ابدأ الحوار";
+  $("#chatStart").hidden=false;$("#startChat").textContent="▶️ Start";
   addMsg("sam","Hi! Let's talk!","مرحبًا! هيّا نتحدّث!");
 }
 function showStep(){
   chatOpts.textContent="";chatFb.textContent="";chatFb.className="fb";
   if(step>=steps.length){
-    chatFb.textContent="🎉 أحسنت! أكملت الحوار مع Sam!";chatFb.className="fb good";burst();
-    $("#chatStart").hidden=false;$("#startChat").textContent="🔄 أعيد الحوار";return;
+    chatFb.textContent="🎉 Well done! أحسنت!";chatFb.className="fb good";burst();
+    $("#chatStart").hidden=false;$("#startChat").textContent="🔄 Try again";return;
   }
   var s=steps[step];addMsg("sam",s.q,s.tr);say(s.q);
   var tried=false;
@@ -513,7 +521,7 @@ function showStep(){
   });
 }
 $("#startChat").addEventListener("click",function(){
-  if(step>=steps.length||$("#startChat").textContent.indexOf("أعيد")>=0){steps=buildSteps();step=0;chatLog.textContent=""}
+  if(step>=steps.length||$("#startChat").textContent.indexOf("again")>=0){steps=buildSteps();step=0;chatLog.textContent=""}
   $("#chatStart").hidden=true;chatOpts.dataset.lock="0";showStep();
 });
 resetChat();
@@ -551,7 +559,7 @@ function bCheck(){
   if(got.join(" ")===s.w.join(" ")){
     bDone=true;bSlot.className="slot ok";bFb.textContent=pick(PRAISE);bFb.className="fb good";
     if(!bTried)addStar();var c=centerOf(bSlot);burst(c[0],c[1]);say(s.w.join(" "));
-    $("#bNext").hidden=false;$("#bNext").textContent=bi<SENTS.length-1?"التالي ⬅️":"🏁 أعيد من البداية";
+    $("#bNext").hidden=false;$("#bNext").textContent=bi<SENTS.length-1?"Next ➡️":"🏁 Start again";
   }else{bTried=true;void bSlot.offsetWidth;bSlot.className="slot bad";bFb.textContent=TRYAGAIN+" – أضغط على كلمة لأرجعها";bFb.className="fb bad"}
 }
 $("#bReset").addEventListener("click",function(){bLoad()});
@@ -571,16 +579,16 @@ var MEAN=[["ما اسمك؟","What's your name?"],["كم عمرك؟","How old ar
 var LISTEN=["My name is Sami.","I live in Tunis.","I'm 9 years old.","How old are you?","Nice to meet you!","What's your name?","I'm a girl.","Where do you live?"];
 function makeQuiz(){
   var qs=[];
-  shuffle(QA).slice(0,3).forEach(function(x){qs.push({t:"qa",label:"🔗 أختار الجواب المناسب",q:x[0],a:x[1],o:shuffle([x[1]].concat(x[2]))})});
+  shuffle(QA).slice(0,3).forEach(function(x){qs.push({t:"qa",label:"🔗",say:"Choose the correct answer.",ar:"أختار الجواب المناسب.",q:x[0],a:x[1],o:shuffle([x[1]].concat(x[2]))})});
   var L=shuffle(LISTEN);
-  for(var i=0;i<2;i++){var right=L[i];var others=shuffle(LISTEN.filter(function(s){return s!==right})).slice(0,2);qs.push({t:"listen",label:"🎧 أستمع وأختار الجملة",a:right,o:shuffle([right].concat(others))})}
+  for(var i=0;i<2;i++){var right=L[i];var others=shuffle(LISTEN.filter(function(s){return s!==right})).slice(0,2);qs.push({t:"listen",label:"🎧",say:"Listen and choose the sentence.",ar:"أستمع وأختار الجملة.",a:right,o:shuffle([right].concat(others))})}
   shuffle([["👦","I'm a boy."],["👧","I'm a girl."]]).forEach(function(x){
-    qs.push({t:"pic",label:"🖼️ ماذا يقول الطفل؟",pic:x[0],a:x[1],o:shuffle(["I'm a boy.","I'm a girl.","I'm Tunisian."])})});
+    qs.push({t:"pic",label:"🖼️",say:"Look at the picture. What does the child say?",ar:"ماذا يقول الطفل؟",pic:x[0],a:x[1],o:shuffle(["I'm a boy.","I'm a girl.","I'm Tunisian."])})});
   var ns=shuffle([1,2,3,4,5,6,7,8,9,10,11,12]);
   for(var k=0;k<2;k++){var n=ns[k];var dis=shuffle(ns.filter(function(m){return m!==n})).slice(0,3);
-    qs.push({t:"num",label:"🔢 أستمع إلى العدد وأختار الرقم",n:n,a:String(n),o:shuffle([String(n)].concat(dis.map(String)))})}
+    qs.push({t:"num",label:"🔢",say:"Listen and choose the number.",ar:"أستمع إلى العدد وأختار الرقم.",n:n,a:String(n),o:shuffle([String(n)].concat(dis.map(String)))})}
   var m=pick(MEAN);var mo=shuffle(MEAN.filter(function(x){return x!==m})).slice(0,2).map(function(x){return x[1]});
-  qs.push({t:"mean",label:"🇹🇳➡️🇬🇧 أختار الجملة بالإنجليزية",q:m[0],a:m[1],o:shuffle([m[1]].concat(mo))});
+  qs.push({t:"mean",label:"🇬🇧",say:"Choose the sentence in English.",ar:"أختار الجملة بالإنجليزية.",q:m[0],a:m[1],o:shuffle([m[1]].concat(mo))});
   return shuffle(qs);
 }
 var quiz=$("#quiz"),Q=[],qi=0,score=0;
@@ -590,8 +598,8 @@ function renderQ(){
   if(qi>=Q.length)return renderResult();
   var q=Q[qi];
   var bar=el("div","bar");var bi2=el("i");bi2.style.width=(qi/Q.length*100)+"%";bar.appendChild(bi2);quiz.appendChild(bar);
-  quiz.appendChild(el("div","muted","السؤال "+(qi+1)+" من "+Q.length));
-  quiz.appendChild(el("span","qtype",q.label));
+  quiz.appendChild(enSpan("Question "+(qi+1)+" / "+Q.length,"muted"));
+  var ql=el("div","qask");ql.dir="ltr";ql.appendChild(el("span",null,q.label));ql.appendChild(enSpan(q.say,"qtype"));ql.appendChild(sndBtn(q.say));quiz.appendChild(ql);quiz.appendChild(el("div","help",q.ar));
   var main=el("div","qmain");
   var speakTxt=null;
   if(q.t==="qa"){main.appendChild(enSpan(q.q));speakTxt=q.q;main.appendChild(sndBtn(q.q))}
@@ -608,7 +616,7 @@ function renderQ(){
     b.addEventListener("click",function(){
       if(locked)return;locked=true;
       if(o===q.a){b.classList.add("ok");score++;addStar();fb.textContent=pick(PRAISE);fb.className="fb good";var c=centerOf(b);burst(c[0],c[1])}
-      else{b.classList.add("no");fb.textContent="الجواب الصحيح هو المُلوَّن بالأخضر 💚";fb.className="fb bad";
+      else{b.classList.add("no");fb.textContent="Look at the green answer 💚 الجواب الصحيح بالأخضر";fb.className="fb bad";
         [].forEach.call(box.children,function(x){if(x.textContent===q.a)x.classList.add("ok")})}
       if(q.t!=="num")say(q.a);
       setTimeout(function(){qi++;renderQ()},1600);
@@ -625,8 +633,8 @@ function renderResult(){
   var r=el("div","result");
   r.appendChild(el("div","big",("⭐".repeat(n))+("☆".repeat(3-n))));
   var sc=el("div","score",score+" / "+Q.length);sc.dir="ltr";r.appendChild(sc);
-  r.appendChild(el("p",null,score>=9?"ممتاز! أنت بطل الإنجليزية! 🏆":score>=6?"عمل جيّد! واصل التدرّب 👏":"لا بأس! أعيد التدرّب في «أستمع وأكرّر» ثمّ أحاول من جديد 💪"));
-  var b=el("button","bigbtn","🔄 أعيد التحدّي");b.type="button";b.addEventListener("click",startQuiz);r.appendChild(b);
+  r.appendChild(el("p",null,score>=9?"Excellent! ممتاز! 🏆":score>=6?"Good job! عمل جيّد! 👏":"Try again! أتدرّب ثمّ أحاول من جديد 💪"));
+  var b=el("button","bigbtn","🔄 Try again");b.type="button";b.addEventListener("click",startQuiz);r.appendChild(b);
   quiz.appendChild(r);if(score>=6)burst();
 }
 startQuiz();

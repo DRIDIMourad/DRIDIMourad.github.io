@@ -86,17 +86,24 @@ select{font:700 18px Tajawal,sans-serif;padding:4px 8px;border-radius:10px;borde
 footer{text-align:center;color:var(--soft);padding:10px 16px 30px;font-size:16px}
 @media (max-width:620px){.match{gap:10px 12px}.card{font-size:16px;padding:8px}.sent,.bub{font-size:18px}.slot{min-width:84px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.ex h2{direction:ltr}
+p.ask{text-align:left;color:var(--ink);font-size:20px;margin:6px 0 0}
+.help{margin:0 0 14px;color:var(--soft);font-size:16px}
+.fb{unicode-bidi:plaintext}
+.q,.ord{direction:ltr}
 </style>
 </head>
 <body>
 <header>
-  <h1>أقدّم نفسي <bdi class="en">Introducing myself</bdi> ✏️</h1>
-  <p>تمارين تفاعلية: أجيب، أضغط على «تحقّق»، وأجمع النجوم! اضغط 🔊 لتسمع الجملة.</p>
-  <span class="tch">إعداد الأستاذة: منية الدريدي (Monia DRIDI)</span>
+  <h1><bdi class="en" lang="en">Introducing myself – Exercises</bdi> ✏️</h1>
+  <p class="en" lang="en">Read the questions and answer. Click on 🔊 to listen.</p>
+  <p>أجيب، أضغط على <bdi class="en">Check</bdi>، وأجمع النجوم!</p>
+  <p>اللغة الإنجليزية · السنة الرابعة ابتدائي</p>
+  <span class="tch">إعداد الأستاذة: منية الدريدي (Dridi Monia)</span>
 </header>
 
 <div class="score"><div>
-  <b>نتيجتي: <span id="tot">0</span> / <span id="max">0</span></b>
+  <b dir="ltr">My score: <span id="tot">0</span> / <span id="max">0</span></b>
   <div class="prog" aria-hidden="true"><i id="bar"></i></div>
   <span class="stars" id="stars" aria-label="النجوم"><span>★</span><span>★</span><span>★</span></span>
 </div></div>
@@ -105,65 +112,72 @@ footer{text-align:center;color:var(--soft);padding:10px 16px 30px;font-size:16px
 
 <!-- 1 listen -->
 <section class="ex" data-ex="1">
-  <h2><span class="n">1</span> أستمع وأختار الصورة 🎧 <span class="res"></span></h2>
-  <p class="ask">أضغط على 🔊، أستمع جيّدًا، ثمّ أختار الصورة المناسبة.</p>
+  <h2 data-say="Listen and choose the picture. Click on the button and listen. Which picture is correct?"><span class="n">1</span> <span lang="en">Listen and choose the picture.</span> <span aria-hidden="true">🎧</span> <span class="res"></span></h2>
+  <p class="ask en" lang="en">Click on 🔊 and listen. Which picture is correct?</p>
+  <p class="help">أستمع وأختار الصورة المناسبة.</p>
   <div id="ex1"></div>
-  <button class="check">تحقّق ✔</button><button class="again">أعيد ↺</button>
+  <button class="check">Check ✔</button><button class="again">Try again ↺</button>
   <div class="fb" role="status"></div>
 </section>
 
 <!-- 2 QCM -->
 <section class="ex" data-ex="2">
-  <h2><span class="n">2</span> أختار الجواب الصحيح ✅ <span class="res"></span></h2>
-  <p class="ask">أقرأ السؤال وأضغط على الجواب المناسب.</p>
+  <h2 data-say="Choose the correct answer. Read the question. What is the answer?"><span class="n">2</span> <span lang="en">Choose the correct answer.</span> <span aria-hidden="true">✅</span> <span class="res"></span></h2>
+  <p class="ask en" lang="en">Read the question. What is the answer?</p>
+  <p class="help">أقرأ السؤال وأختار الجواب المناسب.</p>
   <div id="ex2"></div>
-  <button class="check">تحقّق ✔</button><button class="again">أعيد ↺</button>
+  <button class="check">Check ✔</button><button class="again">Try again ↺</button>
   <div class="fb" role="status"></div>
 </section>
 
 <!-- 3 numbers match -->
 <section class="ex" data-ex="3">
-  <h2><span class="n">3</span> أربط العدد بكلمته 🔢 <span class="res"></span></h2>
-  <p class="ask">أضغط على عدد، ثمّ على الكلمة التي تناسبه.</p>
+  <h2 data-say="Match the number with the word. Click on a number, then click on its word."><span class="n">3</span> <span lang="en">Match the number with the word.</span> <span aria-hidden="true">🔢</span> <span class="res"></span></h2>
+  <p class="ask en" lang="en">Click on a number, then click on its word.</p>
+  <p class="help">أربط العدد بكلمته.</p>
   <div class="match" id="ex3"><div class="col" dir="ltr"></div><div class="col" dir="ltr"></div></div>
-  <button class="check">تحقّق ✔</button><button class="again">أعيد ↺</button>
+  <button class="check">Check ✔</button><button class="again">Try again ↺</button>
   <div class="fb" role="status"></div>
 </section>
 
 <!-- 4 Q/A match -->
 <section class="ex" data-ex="4">
-  <h2><span class="n">4</span> أربط السؤال بجوابه 🔗 <span class="res"></span></h2>
-  <p class="ask">أضغط على سؤال، ثمّ على جوابه.</p>
+  <h2 data-say="Match the question with the answer. Click on a question, then click on its answer."><span class="n">4</span> <span lang="en">Match the question with the answer.</span> <span aria-hidden="true">🔗</span> <span class="res"></span></h2>
+  <p class="ask en" lang="en">Click on a question, then click on its answer.</p>
+  <p class="help">أربط السؤال بجوابه.</p>
   <div class="match" id="ex4"><div class="col" dir="ltr"></div><div class="col" dir="ltr"></div></div>
-  <button class="check">تحقّق ✔</button><button class="again">أعيد ↺</button>
+  <button class="check">Check ✔</button><button class="again">Try again ↺</button>
   <div class="fb" role="status"></div>
 </section>
 
 <!-- 5 fill -->
 <section class="ex" data-ex="5">
-  <h2><span class="n">5</span> أسحب الكلمة إلى مكانها 🧩 <span class="res"></span></h2>
-  <p class="ask">أسحب الكلمة إلى الفراغ (أو أضغط على الكلمة ثمّ على الفراغ).</p>
+  <h2 data-say="Complete the sentence. Which word is missing? Click on a word, then click on the blank."><span class="n">5</span> <span lang="en">Complete the sentence.</span> <span aria-hidden="true">🧩</span> <span class="res"></span></h2>
+  <p class="ask en" lang="en">Which word is missing? Click on a word, then click on the blank.</p>
+  <p class="help">أكمل الجملة بالكلمة المناسبة (يمكن سحبها إلى الفراغ).</p>
   <div class="bank" id="bank5"></div>
   <div id="ex5"></div>
-  <button class="check">تحقّق ✔</button><button class="again">أعيد ↺</button>
+  <button class="check">Check ✔</button><button class="again">Try again ↺</button>
   <div class="fb" role="status"></div>
 </section>
 
 <!-- 6 order -->
 <section class="ex" data-ex="6">
-  <h2><span class="n">6</span> أرتّب الكلمات لأكوّن جملة 🧱 <span class="res"></span></h2>
-  <p class="ask">أضغط على الكلمات بالترتيب. للتراجع، أضغط على الكلمة في السطر.</p>
+  <h2 data-say="Put the words in order. Can you make a sentence? Click on the words in order."><span class="n">6</span> <span lang="en">Put the words in order.</span> <span aria-hidden="true">🧱</span> <span class="res"></span></h2>
+  <p class="ask en" lang="en">Can you make a sentence? Click on the words in order.</p>
+  <p class="help">أرتّب الكلمات لأكوّن جملة. للتراجع، أضغط على الكلمة في السطر.</p>
   <div id="ex6"></div>
-  <button class="check">تحقّق ✔</button><button class="again">أعيد ↺</button>
+  <button class="check">Check ✔</button><button class="again">Try again ↺</button>
   <div class="fb" role="status"></div>
 </section>
 
 <!-- 7 dialogue -->
 <section class="ex" data-ex="7">
-  <h2><span class="n">7</span> أكمل الحوار بين سامي وسارة 💬 <span class="res"></span></h2>
-  <p class="ask">أختار الكلمة المناسبة في كلّ خانة، ثمّ أستمع إلى الحوار 🔊.</p>
+  <h2 data-say="Complete the dialogue. What do Sami and Sara say? Choose the correct words."><span class="n">7</span> <span lang="en">Complete the dialogue.</span> <span aria-hidden="true">💬</span> <span class="res"></span></h2>
+  <p class="ask en" lang="en">What do Sami and Sara say? Choose the correct words.</p>
+  <p class="help">أكمل الحوار بين سامي وسارة، ثمّ أستمع إليه.</p>
   <div class="dlg" id="ex7"></div>
-  <button class="check">تحقّق ✔</button><button class="again">أعيد ↺</button>
+  <button class="check">Check ✔</button><button class="again">Try again ↺</button>
   <div class="fb" role="status"></div>
 </section>
 
@@ -171,11 +185,11 @@ footer{text-align:center;color:var(--soft);padding:10px 16px 30px;font-size:16px
   <div class="big" id="fstars">⭐⭐⭐</div>
   <h2 id="ftitle">Well done! أحسنت!</h2>
   <p id="ftext"></p>
-  <button class="check" id="resetAll">أعيد كلّ التمارين ↺</button>
+  <button class="check" id="resetAll">Start again ↺</button>
 </div>
 </main>
 
-<footer>إعداد الأستاذة: منية الدريدي (Monia DRIDI) · اللغة الإنجليزية · السنة الرابعة</footer>
+<footer>إعداد الأستاذة: منية الدريدي (Dridi Monia) · اللغة الإنجليزية · السنة الرابعة</footer>
 
 <script>
 /* ---------- helpers ---------- */
@@ -193,6 +207,8 @@ function speak(t) {
 }
 const sayBtn = t => { const b = el("button", "say", "🔊"); b.type = "button"; b.setAttribute("aria-label", "استمع: " + t); b.onclick = () => speak(t); return b; };
 
+$$("h2[data-say]").forEach(h => $(".res", h).before(sayBtn(h.dataset.say)));
+
 const scores = {}, maxes = {};
 function setScore(id, got, max) {
   scores[id] = got; maxes[id] = max;
@@ -200,8 +216,8 @@ function setScore(id, got, max) {
   $(".res", sec).textContent = `${got} / ${max}`;
   sec.classList.toggle("done", got === max);
   const fb = $(".fb", sec);
-  if (got === max) { fb.className = "fb ok"; fb.textContent = "🎉 ممتاز! كلّ الأجوبة صحيحة. Excellent!"; }
-  else { fb.className = "fb ko"; fb.textContent = `👍 ${got} أجوبة صحيحة من ${max}. أنظر إلى الأجوبة باللون الأخضر، ثمّ أعيد المحاولة.`; }
+  if (got === max) { fb.className = "fb ok"; fb.textContent = "🎉 Excellent! All correct! ممتاز!"; }
+  else { fb.className = "fb ko"; fb.textContent = `👍 ${got} / ${max}. Look at the green answers and try again! الأجوبة الصحيحة بالأخضر.`; }
   updateTotal();
 }
 function updateTotal() {
@@ -215,7 +231,7 @@ function updateTotal() {
     $("#final").classList.add("on");
     $("#fstars").textContent = "⭐".repeat(n) + "☆".repeat(3 - n);
     $("#ftitle").textContent = n === 3 ? "Well done! أحسنت! 🏆" : n === 2 ? "Good job! عمل جيّد! 👏" : "Try again! حاول من جديد 💪";
-    $("#ftext").textContent = `مجموعي: ${T} من ${M}. ` + (n === 3 ? "أنا أعرف كيف أقدّم نفسي بالإنجليزية!" : "أعيد التمارين التي فيها أخطاء لأحصل على 3 نجوم.");
+    $("#ftext").textContent = `My score: ${T} / ${M}`;
     if (n === 3) speak("Well done!");
   }
 }
@@ -282,7 +298,7 @@ function buildChoice(box, items, kind) {
   box.innerHTML = "";
   items.forEach((it, qi) => {
     const q = el("div", "q");
-    if (kind === "listen") { q.append(sayBtn(it.t)); q.append(el("span", "qt", `الجملة ${qi + 1}`)); }
+    if (kind === "listen") { q.append(sayBtn(it.t)); q.append(el("span", "qt", `<bdi class="en" lang="en">Sentence ${qi + 1}. Which one?</bdi>`)); }
     else { q.append(sayBtn(it.q)); q.append(el("span", "qt", `<bdi class="en">${it.q}</bdi>`)); }
     const opts = el("div", "opts");
     shuffle(it.o.map((o, i) => [o, i])).forEach(([o, i]) => {
@@ -388,7 +404,7 @@ function buildOrder() {
     sh.forEach(w => { const b = el("button", "w", w); b.type = "button";
       b.onclick = () => { (b.parentNode === pool ? line : pool).append(b); d.classList.remove("ok-b", "ko-b"); line.classList.remove("ok-b", "ko-b"); $(".right-hint", d)?.remove(); };
       pool.append(b); });
-    const head = el("div", "sent"); head.style.fontSize = "17px"; head.append(sayBtn(s), el("span", null, `<span dir="rtl">الجملة ${i + 1}</span>`));
+    const head = el("div", "sent"); head.style.fontSize = "17px"; head.append(sayBtn(s), el("span", null, `Sentence ${i + 1}`));
     d.append(head, line, pool); box.append(d);
   });
 }

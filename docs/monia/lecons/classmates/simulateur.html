@@ -8,48 +8,59 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="interactif.css">
+<style>
+.inst h2,.inst .ask{display:flex;justify-content:flex-start;align-items:center;gap:10px;direction:ltr;text-align:left}
+.inst .ask{color:var(--ink);font-size:20px;margin:4px 0 0;flex-wrap:wrap}
+.help{color:var(--soft);font-size:16px;font-weight:500;direction:rtl;unicode-bidi:isolate}
+.inst .help{margin:0 0 14px}
+h3.instr,.task.instr{direction:ltr;display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;text-align:left}
+.task.instr{justify-content:center}.instr .help{flex:1 1 100%;text-align:right}.task.instr .help{text-align:center}
+.bubble b{direction:ltr;text-align:left}
+.fb{unicode-bidi:plaintext}
+</style>
 </head>
 <body>
 <header>
-  <h1>أقدّم زميلي – <bdi class="en" lang="en">My Classmates</bdi></h1>
+  <h1><bdi class="en" lang="en">My Classmates – Activities</bdi></h1>
+  <p class="en" lang="en">Listen, speak and play! Click on 🔊 to listen.</p>
   <p>أستمع، أتكلّم وألعب مع زملائي في القسم!</p>
   <p>اللغة الإنجليزية · السنة الرابعة ابتدائي</p>
   <span class="tch">إعداد الأستاذة: منية الدريدي (<bdi>Dridi Monia</bdi>)</span>
 </header>
 <main>
   <div class="tabs" role="tablist" aria-label="الأنشطة">
-    <button class="tab" role="tab" type="button" data-p="words">🔊 كلماتي</button>
-    <button class="tab" role="tab" type="button" data-p="maker">🧑‍🤝‍🧑 أقدّم زميلي</button>
-    <button class="tab" role="tab" type="button" data-p="talk">💬 حوار</button>
-    <button class="tab" role="tab" type="button" data-p="pack">🎒 لعبة المحفظة</button>
+    <button class="tab" role="tab" type="button" data-p="words">🔊 <bdi lang="en">My words</bdi></button>
+    <button class="tab" role="tab" type="button" data-p="maker">🧑‍🤝‍🧑 <bdi lang="en">My classmate</bdi></button>
+    <button class="tab" role="tab" type="button" data-p="talk">💬 <bdi lang="en">Dialogue</bdi></button>
+    <button class="tab" role="tab" type="button" data-p="pack">🎒 <bdi lang="en">My bag</bdi></button>
   </div>
 
   <section class="box" id="words" role="tabpanel">
-    <h2>كلماتي الجديدة</h2><p class="ask">أضغط على البطاقة، أستمع إلى الكلمة، ثمّ أكرّرها بصوت عالٍ.</p>
+    <div class="inst"><h2 class="en" lang="en">My new words.</h2><p class="ask en" lang="en" data-say="My new words. Click on a card. Listen and repeat the word.">Click on a card. Listen and repeat the word.</p><p class="help">أضغط على البطاقة، أستمع وأكرّر.</p></div>
     <div class="words" id="wgrid"></div>
   </section>
 
   <section class="box" id="maker" role="tabpanel" hidden>
-    <h2>أقدّم زميلي أو زميلتي</h2><p class="ask">أختار زميلًا أو زميلة، ثمّ أقدّمه إلى القسم بالإنجليزية.</p>
+    <div class="inst"><h2 class="en" lang="en">Introduce your classmate.</h2><p class="ask en" lang="en" data-say="Introduce your classmate. Choose a boy or a girl. Then complete the sentences.">Choose a boy or a girl. Then complete the sentences.</p><p class="help">أختار زميلًا أو زميلة، ثمّ أقدّمه إلى القسم.</p></div>
     <div class="maker">
       <div>
-        <div class="step"><h3>1. زميلي ولد أم بنت؟</h3><div class="row" id="mG"></div></div>
+        <div class="step"><h3 id="mH1"></h3><div class="row" id="mG"></div></div>
         <div class="step"><h3 id="mH2"></h3><div class="row" id="mN" dir="ltr"></div>
-          <input id="mI" maxlength="16" autocomplete="off" placeholder="Name" aria-label="أو أكتب الاسم بالحروف اللاتينية" lang="en"><span class="hint">أو أكتب الاسم بالحروف اللاتينية.</span></div>
+          <input id="mI" maxlength="16" autocomplete="off" placeholder="Name" aria-label="أو أكتب الاسم بالحروف اللاتينية" lang="en"><span class="hint"><bdi class="en" lang="en">Or write the name.</bdi> أو أكتب الاسم بالحروف اللاتينية.</span></div>
         <div class="step"><h3 id="mH3"></h3><div class="row" id="mO"></div></div>
-        <div class="step"><h3>4. أختار: <bdi class="en">He</bdi> أم <bdi class="en">She</bdi>؟</h3><div class="row" id="mP" dir="ltr"></div><div class="fb" id="mF" role="status"></div></div>
+        <div class="step"><h3 id="mH4"></h3><div class="row" id="mP" dir="ltr"></div><div class="fb" id="mF" role="status"></div></div>
       </div>
       <div class="stage">
         <div class="bubble"><b id="mL1"></b><span class="en" id="mS1" lang="en"></span></div>
         <div id="mPic"></div>
         <div class="bubble" style="margin-top:10px;background:#dff5e7"><b id="mL2"></b><span class="en" id="mS2" lang="en"></span></div>
-        <button class="btn tts" id="mPlay" type="button">🔊 أستمع إلى التقديم</button>
+        <button class="btn tts" id="mPlay" type="button">🔊 <bdi lang="en">Listen</bdi></button>
       </div>
     </div>
   </section>
 
   <section class="box" id="talk" role="tabpanel" hidden>
-    <h2>حوار مع زميل جديد</h2><p class="ask">زميل جديد في القسم! أتعرّف عليه، ثمّ أقدّمه إلى المعلّمة.</p>
+    <div class="inst"><h2 class="en" lang="en">Talk to a new classmate.</h2><p class="ask en" lang="en" data-say="Talk to a new classmate. Read the question. What do you say?">Read the question. What do you say?</p><p class="help">أتعرّف على زميل جديد، ثمّ أقدّمه إلى المعلّمة.</p></div>
     <div class="chat" id="tLog" aria-live="polite"></div>
     <div class="task" id="tTask"></div>
     <div class="opts" id="tOpts"></div>
@@ -57,7 +68,7 @@
   </section>
 
   <section class="box" id="pack" role="tabpanel" hidden>
-    <h2>أحضّر محفظتي</h2><p class="ask">أقرأ الجملة أو أستمع إليها، ثمّ أضغط على الأداة المناسبة لأضعها في المحفظة.</p>
+    <div class="inst"><h2 class="en" lang="en">Pack your bag.</h2><p class="ask en" lang="en" data-say="Pack your bag. Read or listen to the sentence. Then click on the correct picture.">Read or listen to the sentence. Then click on the correct picture.</p><p class="help">أضغط على الأداة المناسبة لأضعها في المحفظة.</p></div>
     <div id="pGame"></div>
   </section>
 </main>
@@ -82,6 +93,14 @@ Object.entries(WORDS).forEach(([w, [ar, pr]]) => {
 /* ---------- 2. présenter un camarade ---------- */
 const NAMES = { boy: ["Sami", "Adam", "Yassine", "Omar"], girl: ["Sara", "Mariem", "Lina", "Nour"] };
 const THINGS = ["book", "pencil", "ruler", "eraser", "bag"];
+/* consigne : anglais écrit + 🔊 + aide en arabe */
+function inst(node, t, ar, pre = "") {
+  node.textContent = ""; node.classList.add("instr");
+  node.append(en(pre + t), sayBtn(t), el("span", "help", ar));
+}
+$$("[data-say]").forEach(p => p.append(" ", sayBtn(p.dataset.say)));
+inst($("#mH1"), "Is your classmate a boy or a girl?", "زميلي ولد أم بنت؟", "1. ");
+inst($("#mH4"), "Choose: He or She?", "He للولد و She للبنت", "4. ");
 const S = { g: "boy", n: "Sami", o: "pencil", p: "" };
 const press = (b, on) => b.setAttribute("aria-pressed", !!on);
 function maker() {
@@ -97,11 +116,11 @@ const lines = () => [`Hello! My name is ${S.n}. I have ${art(S.o)}.`, `This is m
 function text() {
   const [a, b] = lines(), f = $("#mF"); $("#mS1").textContent = a; $("#mS2").textContent = b;
   const f1 = S.g === "girl";
-  $("#mL1").textContent = f1 ? "زميلتي تقول:" : "زميلي يقول:"; $("#mL2").textContent = f1 ? "أنا أقدّمها:" : "أنا أقدّمه:";
-  $("#mH2").textContent = f1 ? "2. ما اسمها؟" : "2. ما اسمه؟"; $("#mH3").textContent = f1 ? "3. ماذا عندها في المحفظة؟" : "3. ماذا عنده في المحفظة؟";
+  $("#mL1").textContent = "My classmate says:"; $("#mL2").textContent = "I say:";
+  inst($("#mH2"), f1 ? "What is her name?" : "What is his name?", f1 ? "ما اسمها؟" : "ما اسمه؟", "2. "); inst($("#mH3"), f1 ? "What is in her bag?" : "What is in his bag?", f1 ? "ماذا عندها في المحفظة؟" : "ماذا عنده في المحفظة؟", "3. ");
   const p = $("#mPic"); p.innerHTML = ""; p.append(pic(S.g, "l"), pic(S.o, "s"));
   f.className = "fb " + (!S.p ? "" : ok() ? "ok" : "ko");
-  f.textContent = !S.p ? "" : ok() ? "🎉 أحسنت! أقرأ التقديم بصوت عالٍ أمام القسم." : "✘ أفكّر: He للولد و She للبنت.";
+  f.textContent = !S.p ? "" : ok() ? "🎉 Well done! Now read it aloud. أقرأ بصوت عالٍ." : "✘ Try again! He للولد و She للبنت.";
   $("#mPlay").disabled = !ok(); $("#mPlay").style.opacity = ok() ? 1 : .45;
 }
 $("#mI").oninput = e => {
@@ -119,12 +138,12 @@ function talk() {
   const me = "Yassine", f = g === "girl";
   /* t = consigne, a = réponse juste, d = distracteurs, r = répliques suivantes [qui, texte, sens] */
   const steps = [
-    { t: `${f ? "زميلة جديدة تسلّم" : "زميل جديد يسلّم"} عليّ. ماذا أقول؟`, a: "Hello!", ar: "مرحبًا!", d: ["I have a desk.", "She is a teacher."], r: [[g, "What's your name?", "ما اسمك؟"]] },
-    { t: `${f ? "تسألني" : "يسألني"} عن اسمي (أنا ياسين). ماذا أجيب؟`, a: `My name is ${me}.`, ar: "اسمي ياسين.", d: ["This is my bag.", "I have a ruler."], r: [] },
-    { t: `أسأل ${f ? "زميلتي عن اسمها" : "زميلي عن اسمه"}.`, a: "What's your name?", ar: "ما اسمك؟", d: ["I have a book.", "He is a boy."], r: [[g, `My name is ${n}.`, f ? "اسمي سارة." : "اسمي آدم."], [g, "I have a pencil.", "عندي قلم رصاص."]] },
-    { t: "عندي ممحاة. ماذا أقول؟", a: "I have an eraser.", ar: "عندي ممحاة.", d: ["I have a book.", "I have a bag."], r: [["teacher", "Hello, Yassine!", "مرحبًا يا ياسين!"]] },
-    { t: `أقدّم ${f ? "صديقتي سارة" : "صديقي آدم"} إلى المعلّمة.`, a: `This is my friend, ${n}.`, ar: f ? "هذه صديقتي سارة." : "هذا صديقي آدم.", d: ["This is my desk.", `My name is ${n}.`], r: [] },
-    { t: `${n}: ولد أم بنت؟ أكمل التقديم.`, a: `${P} is a ${g}.`, ar: f ? "هي بنت." : "هو ولد.", d: [`${O} is a ${og}.`, "I have a pencil."], r: [["teacher", `Hello, ${n}!`, f ? "مرحبًا يا سارة!" : "مرحبًا يا آدم!"]] },
+    { e: "Your new classmate says hello. What do you say?", t: `${f ? "زميلة جديدة تسلّم" : "زميل جديد يسلّم"} عليّ. ماذا أقول؟`, a: "Hello!", ar: "مرحبًا!", d: ["I have a desk.", "She is a teacher."], r: [[g, "What's your name?", "ما اسمك؟"]] },
+    { e: `Your name is ${me}. Answer the question.`, t: `${f ? "تسألني" : "يسألني"} عن اسمي (أنا ياسين). ماذا أجيب؟`, a: `My name is ${me}.`, ar: "اسمي ياسين.", d: ["This is my bag.", "I have a ruler."], r: [] },
+    { e: f ? "Ask her name. What do you say?" : "Ask his name. What do you say?", t: `أسأل ${f ? "زميلتي عن اسمها" : "زميلي عن اسمه"}.`, a: "What's your name?", ar: "ما اسمك؟", d: ["I have a book.", "He is a boy."], r: [[g, `My name is ${n}.`, f ? "اسمي سارة." : "اسمي آدم."], [g, "I have a pencil.", "عندي قلم رصاص."]] },
+    { e: "You have an eraser. What do you say?", t: "عندي ممحاة. ماذا أقول؟", a: "I have an eraser.", ar: "عندي ممحاة.", d: ["I have a book.", "I have a bag."], r: [["teacher", "Hello, Yassine!", "مرحبًا يا ياسين!"]] },
+    { e: `Introduce your friend ${n} to the teacher.`, t: `أقدّم ${f ? "صديقتي سارة" : "صديقي آدم"} إلى المعلّمة.`, a: `This is my friend, ${n}.`, ar: f ? "هذه صديقتي سارة." : "هذا صديقي آدم.", d: ["This is my desk.", `My name is ${n}.`], r: [] },
+    { e: `Is ${n} a boy or a girl? Choose the correct sentence.`, t: `${n}: ولد أم بنت؟ أكمل التقديم.`, a: `${P} is a ${g}.`, ar: f ? "هي بنت." : "هو ولد.", d: [`${O} is a ${og}.`, "I have a pencil."], r: [["teacher", `Hello, ${n}!`, f ? "مرحبًا يا سارة!" : "مرحبًا يا آدم!"]] },
   ];
   const log = $("#tLog"), opts = $("#tOpts"), fb = $("#tFb"), task = $("#tTask"); let i = 0, good = 0;
   log.innerHTML = opts.innerHTML = fb.textContent = ""; fb.className = "fb";
@@ -137,16 +156,16 @@ function talk() {
     if (id !== run) return;
     opts.innerHTML = "";
     if (i === steps.length) {
-      task.textContent = `🎉 أحسنت! قدّمت ${f ? "زميلتي" : "زميلي"} بالإنجليزية. (${good} من ${steps.length} من أوّل محاولة)`;
-      const b = el("button", "btn", "أعيد الحوار ↺"); b.onclick = talk; opts.append(b); return;
+      task.textContent = ""; task.append(en(`🎉 Well done! ${good} / ${steps.length}`));
+      const b = el("button", "btn", "Try again ↺"); b.onclick = talk; opts.append(b); return;
     }
-    const st = steps[i]; let first = true; task.textContent = `${i + 1}. ${st.t}`;
+    const st = steps[i]; let first = true; inst(task, st.e, st.t, `${i + 1}. `);
     shuffle([st.a, ...st.d]).forEach(v => {
       const b = en(v, "button", "opt"); b.type = "button";
       b.onclick = () => {
-        if (v !== st.a) { first = false; b.disabled = true; b.classList.add("ko-b"); shake(b); fb.className = "fb ko"; fb.textContent = "✘ ليست الجملة المناسبة. أحاول مرّة أخرى!"; return; }
+        if (v !== st.a) { first = false; b.disabled = true; b.classList.add("ko-b"); shake(b); fb.className = "fb ko"; fb.textContent = "✘ Try again! أحاول مرّة أخرى!"; return; }
         if (first) good++;
-        i++; fb.className = "fb ok"; fb.textContent = "✔ أحسنت!"; add("me", v, st.ar); speak(v);
+        i++; fb.className = "fb ok"; fb.textContent = "✔ Well done! أحسنت!"; add("me", v, st.ar); speak(v);
         st.r.forEach(r => { add(...r); speak(r[1], true); }); next();
       };
       opts.append(b);
@@ -165,16 +184,16 @@ function pack() {
   const ask = () => {
     task.innerHTML = "";
     if (i === need.length) {
-      task.textContent = `🎒 محفظتي جاهزة! (${good} من ${need.length} من أوّل محاولة)`; items.innerHTML = "";
-      const b = el("button", "btn", "ألعب من جديد ↺"); b.onclick = pack; items.append(b); return;
+      task.textContent = ""; task.append(en(`🎒 My bag is ready! ${good} / ${need.length}`)); items.innerHTML = "";
+      const b = el("button", "btn", "Play again ↺"); b.onclick = pack; items.append(b); return;
     }
     const s = `I have ${art(need[i])}.`, l = en(s); l.style.fontSize = "26px"; task.append(sayBtn(s), " ", l); first = true;
   };
   all.forEach(w => {
     const b = el("button", "opt p"); b.append(pic(w)); b.setAttribute("aria-label", "صورة: " + WORDS[w][0]);
     b.onclick = () => {
-      if (w === need[i]) { if (first) good++; i++; b.remove(); zone.append(pic(w, "s")); fb.className = "fb ok"; fb.textContent = "✔ أحسنت!"; speak(`I have ${art(w)}.`); ask(); }
-      else { first = false; shake(b); fb.className = "fb ko"; fb.textContent = "✘ هذه "; fb.append(en(w), `: ${WORDS[w][0]}. أحاول مرّة أخرى!`); }
+      if (w === need[i]) { if (first) good++; i++; b.remove(); zone.append(pic(w, "s")); fb.className = "fb ok"; fb.textContent = "✔ Well done! أحسنت!"; speak(`I have ${art(w)}.`); ask(); }
+      else { first = false; shake(b); fb.className = "fb ko"; fb.textContent = ""; fb.append("✘ ", en(`This is ${art(w)}. Try again!`), ` (${WORDS[w][0]})`); }
     };
     items.append(b);
   });

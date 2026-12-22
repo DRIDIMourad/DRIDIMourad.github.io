@@ -24,7 +24,7 @@ p.ask{text-align:left;color:var(--ink);font-size:20px;font-weight:700;margin:6px
   <span class="tch">إعداد الأستاذة: منية الدريدي (<bdi>Dridi Monia</bdi>)</span>
 </header>
 <div class="score"><div>
-  <b>نتيجتي: <bdi dir="ltr"><span id="tot">0</span> / <span id="max">0</span></bdi></b>
+  <b dir="ltr"><bdi lang="en">My score</bdi>: <bdi dir="ltr"><span id="tot">0</span> / <span id="max">0</span></bdi></b>
   <div class="prog" aria-hidden="true"><i id="bar"></i></div>
   <span class="stars" id="stars" aria-hidden="true"><span>★</span><span>★</span><span>★</span></span>
 </div></div>
@@ -76,10 +76,10 @@ function section(i, max, build) {
   x.right = first => {
     x.solved++; if (first) x.got++;
     fb.className = "fb ok";
-    fb.textContent = x.solved === max ? (x.got === max ? "🎉 ممتاز! كلّ الأجوبة صحيحة من أوّل محاولة. Excellent!" : `👏 أنهيت التمرين: ${x.got} من ${max} من أوّل محاولة.`) : "✔ " + PRAISE[Math.random() * 3 | 0];
+    fb.textContent = x.solved === max ? (x.got === max ? "🎉 Excellent! All correct! ممتاز!" : `👏 Finished! ${x.got} / ${max}`) : "✔ " + PRAISE[Math.random() * 3 | 0];
     refresh(x);
   };
-  x.wrong = msg => { fb.className = "fb ko"; fb.textContent = msg || "✘ ليس هذا الجواب. أحاول مرّة أخرى! Try again!"; };
+  x.wrong = msg => { fb.className = "fb ko"; fb.textContent = msg || "✘ Try again! أحاول مرّة أخرى!"; };
   again.onclick = x.start;
   EX.push(x);
 }
@@ -92,8 +92,8 @@ function refresh(x) {
   $("#final")?.remove();
   if (EX.length === 7 && EX.every(e => e.solved === e.max)) {
     const f = el("div", "final"); f.id = "final";
-    f.append(el("div", "big", "⭐".repeat(n) + "☆".repeat(3 - n)), el("h2", null, n === 3 ? "Well done! أحسنت! 🏆" : n === 2 ? "Good job! عمل جيّد! 👏" : "أعيد التمارين لأتحسّن 💪"), el("p", null, `مجموعي: ${T} من ${M}`));
-    const b = el("button", "btn", "أعيد كلّ التمارين ↺"); b.onclick = () => { EX.forEach(e => e.start()); scrollTo({ top: 0 }); };
+    f.append(el("div", "big", "⭐".repeat(n) + "☆".repeat(3 - n)), el("h2", null, n === 3 ? "Well done! أحسنت! 🏆" : n === 2 ? "Good job! عمل جيّد! 👏" : "Try again! أحاول من جديد 💪"), el("p", null, `My score: ${T} / ${M}`));
+    const b = el("button", "btn", "Start again ↺"); b.onclick = () => { EX.forEach(e => e.start()); scrollTo({ top: 0 }); };
     f.append(b); $("#main").append(f);
   }
 }
@@ -160,7 +160,7 @@ section(5, L6.length, (b, x) => {
     slot.tabIndex = 0; slot.setAttribute("role", "button"); slot.setAttribute("aria-label", "فراغ: " + ar);
     slot.onclick = () => {
       if (done) return;
-      if (!sel) { x.wrong("أختار كلمة من الإطار أوّلًا، ثمّ أضغط على الفراغ."); return; }
+      if (!sel) { x.wrong("Choose a word first. أختار كلمة أوّلًا."); return; }
       if (sel.textContent === a) {
         done = true; slot.textContent = a; slot.classList.add("ok-b"); slot.removeAttribute("aria-label"); slot.removeAttribute("role"); slot.tabIndex = -1;
         sel.classList.add("used"); sel.classList.remove("sel"); sel = null; speak(`${pre} ${a}${/^\w/.test(post) ? " " : ""}${post}`); x.right(first);
@@ -183,8 +183,8 @@ section(6, L7.length, (b, x) => L7.forEach(([s, ar]) => {
     if ($$(".w", line).map(e => e.textContent).join() === words.join()) {
       line.classList.add("ok-b"); $$(".w", line).forEach(e => e.disabled = true); h.prepend(sayBtn(s)); hint.textContent = ""; speak(s); x.right(tries === 0);
     } else {
-      tries++; line.classList.add("ko-b"); shake(line); x.wrong("✘ الترتيب غير صحيح. أضغط على كلمة لأرجعها، وأحاول مرّة أخرى.");
-      hint.textContent = "مساعدة: "; hint.append(tries < 2 ? "الجملة تبدأ بـ " : "الجملة هي ", en(tries < 2 ? words[0] : s));
+      tries++; line.classList.add("ko-b"); shake(line); x.wrong("✘ Wrong order. Try again! أضغط على كلمة لأرجعها.");
+      hint.textContent = ""; hint.append(en(tries < 2 ? `Help: start with "${words[0]}"` : `Answer: ${s}`));
     }
   }; pool.append(k); });
   d.append(h, line, pool, hint); b.append(d);

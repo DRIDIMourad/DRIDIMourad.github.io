@@ -44,6 +44,8 @@
 .voc .pr{display:block;color:#b83b0b;font-size:17px}
 .voc .ar{display:block;font-weight:800}
 .hint{text-align:center;margin:0 0 14px}
+.ssay{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 0;font-weight:800;font-size:20px}
+.ssay .round{flex:none;width:50px;height:50px;font-size:22px}
 </style>
 </head>
 <body>
@@ -83,6 +85,7 @@
   <section class="panel on" id="cours" role="tabpanel">
     <div class="viewer">
       <img id="slide" src="diapos/d-01.jpg" alt="الشريحة 1 من الدرس">
+      <p class="ssay" dir="ltr" lang="en"><button class="round" id="ssay" type="button" aria-label="Listen">🔊</button> <span id="ssayT"></span></p>
       <div class="ctrl">
         <button class="round" id="next" aria-label="الشريحة السابقة">→</button>
         <span class="count" id="count">1 / 21</span>
@@ -94,7 +97,7 @@
       <a class="btn alt" href="cours-classmates.pdf" target="_blank" rel="noopener">📄 الدرس بصيغة PDF</a>
     </div>
     <h2 class="exh" style="margin-top:34px">🔊 الكلمات الجديدة</h2>
-    <p class="hint">اضغط على الصورة، استمع إلى الكلمة، ثم أعِدها بصوت عالٍ.</p>
+    <p class="hint"><b dir="ltr" lang="en">Click on a picture. Listen and repeat the word.</b><br>اضغط على الصورة، استمع إلى الكلمة، ثم أعِدها بصوت عالٍ.</p>
     <div class="voc" id="voc"></div>
   </section>
 
@@ -124,7 +127,17 @@ const N = 21; let i = 1;
 const img = document.getElementById("slide"), count = document.getElementById("count");
 const prev = document.getElementById("prev"), next = document.getElementById("next");
 for (let k = 2; k <= N; k++) { const p = new Image(); p.src = `diapos/d-${String(k).padStart(2,"0")}.jpg`; }
+/* consigne de chaque diapo, lue à voix haute */
+const SAY = ["My Classmates.", "What will I learn today?", "My classmate and my friend.", "A boy or a girl?", "The teacher and the student.", "My school things.", "My school things.", "What's your name? Ask your classmate. What is the answer?", "Introduce your friend. Point to your friend and say.", "He or She?", "What do you have? What is in your bag? Say.", "A little secret: a or an?", "Make a sentence. Take one piece of each colour. Read the sentence aloud.", "Read the dialogue.", "Read the dialogue.", "My picture dictionary.", "Remember the sentences.", "My friend's card. Draw your friend. Complete the sentences. Read them aloud.", "Game: Choose the correct word.", "Game: He or She? Look at the picture. Choose the correct word.", "Well done!"];
+document.getElementById("ssay").addEventListener("click", () => {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(SAY[i - 1]); u.lang = "en-GB"; u.rate = .8;
+  const v = speechSynthesis.getVoices().find(v => v.lang.startsWith("en")); if (v) u.voice = v;
+  speechSynthesis.speak(u);
+});
 function show() {
+  document.getElementById("ssayT").textContent = SAY[i - 1];
   img.src = `diapos/d-${String(i).padStart(2,"0")}.jpg`; img.alt = `الشريحة ${i} من الدرس`;
   count.textContent = `${i} / ${N}`; prev.disabled = i === N; next.disabled = i === 1;
 }
